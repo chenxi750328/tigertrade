@@ -313,10 +313,10 @@ def _fetch_backend_orders_and_match(records):
         return [], {}
     start_time, end_time = _today_range_local()
     orders = []
-    for sym in ("SIL2603", "SIL2605"):
+    for sym in ("SIL2603", "SIL2605", "SIL2607", "SIL2609"):
         orders.extend(fetch_orders_from_tiger(account, sym, limit=300, start_time=start_time, end_time=end_time) or [])
     if not orders:
-        for sym in ("SIL2603", "SIL2605"):
+        for sym in ("SIL2603", "SIL2605", "SIL2607", "SIL2609"):
             orders.extend(fetch_orders_from_tiger(account, sym, limit=200) or [])
     seen = set()
     unique = []

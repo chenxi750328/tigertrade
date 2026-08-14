@@ -338,8 +338,10 @@ def main():
     if verbose:
         print("fetch_tiger_yield: 查询 symbol=%s start=%s end=%s → %s 条" % (symbol_api, start_time, end_time, len(orders or [])), file=sys.stderr)
 
-    # 2) 另一合约 + 时间（避免 7 单在 2603 而只查了 2605）
-    other = "SIL2603" if "2605" in str(symbol_api) else "SIL2605"
+    # 2) 近月合约 + 时间（避免单在旧合约而只查了当期）
+    _sym = str(symbol_api)
+    _alts = ["SIL2603", "SIL2605", "SIL2607", "SIL2609"]
+    other = next((s for s in _alts if s not in _sym), "SIL2605")
     other_orders = fetch_orders_from_tiger(account, other, limit=200, start_time=start_time, end_time=end_time)
     _merge(orders, other_orders or [])
     if verbose:
