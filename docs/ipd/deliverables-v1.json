@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "tiger-ipd-deliverables-v1",
+  "projectId": "tigertrade",
+  "venue": "tigertrade-only",
+  "updatedAt": "2026-08-15",
+  "namingRule": "docs/ 或 docs/ipd/ 下相对路径；id 本仓唯一",
+  "deliverables": [
+    {
+      "id": "DEL-TT-TEST-PLAN",
+      "kind": "test-plan",
+      "title": "测试方案（换月/门禁）",
+      "path": "docs/reports/IPD质量活动补充_合约滚动与上库_20260814.md",
+      "status": "planned",
+      "owner": "陈正霞"
+    },
+    {
+      "id": "DEL-TT-TEST-REPORT-CONTRACT",
+      "kind": "test-report",
+      "title": "账号与合约状态探测",
+      "path": "docs/reports/账号与合约状态探测_20260814.md",
+      "status": "draft",
+      "owner": "陈正霞"
+    },
+    {
+      "id": "DEL-TT-PLAN-4R",
+      "kind": "plan",
+      "title": "IPD 重构 4R",
+      "path": "docs/reports/IPD重构_4R_Tiger_20260814.md",
+      "status": "draft",
+      "owner": "陈正霞"
+    },
+    {
+      "id": "DEL-TT-ISSUE-CONTRACT-ROLL",
+      "kind": "issue",
+      "title": "标的须为未到期合约（SIL2609）",
+      "path": "docs/ipd/issues.md",
+      "status": "planned",
+      "owner": "陈正霞"
+    },
+    {
+      "id": "DEL-TT-ISSUE-QUOTE-PERM",
+      "kind": "issue",
+      "title": "Futures quote permission denied",
+      "path": "docs/ipd/issues.md",
+      "status": "planned",
+      "owner": "陈正霞"
+    },
+    {
+      "id": "DEL-TT-QA-CHECK",
+      "kind": "qa",
+      "title": "QA 检查（本轮 pytest/DFX 须重跑，禁用 5 月绿）",
+      "path": "docs/reports/IPD质量活动补充_合约滚动与上库_20260814.md",
+      "status": "planned",
+      "owner": "陈正霞"
+    }
+  ]
+}
