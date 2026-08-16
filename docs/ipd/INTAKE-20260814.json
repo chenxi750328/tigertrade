@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "tiger-ipd-intake-v1",
+  "projectId": "tigertrade",
+  "intakeStatus": "complete",
+  "venue": "tigertrade-only",
+  "notVcompany": true,
+  "intentSummary": "老项目按本仓 IPD 重构并补质量活动；与 vcompany 流程隔离",
+  "projectPhase": "delivered",
+  "declaredBy": "human-president",
+  "dialogue": "2026-08-15：tigertrade 是独立项目，IPD 不要和 vc 搅和在一起",
+  "git": {
+    "baseBranch": "gitee/main",
+    "workBranch": "feature/run-20h-demo-portable-python"
+  },
+  "nextStation": "S2-deliverables-v1"
+}

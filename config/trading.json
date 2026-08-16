@@ -1,5 +1,7 @@
 {
   "trading_backend": "tiger",
-  "symbol": "SIL.COMEX.202605",
-  "tick_size": 0.005
+  "symbol": "SIL.COMEX.202609",
+  "tick_size": 0.005,
+  "expire_date": "2026-09-28",
+  "note": "COMEX 微白银 2026-09；兜底到期日，API 能取到则以 API 为准"
 }

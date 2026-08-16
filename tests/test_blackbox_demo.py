@@ -194,7 +194,12 @@ def _assert_order_visible_in_backend_if_any(placed_after_iso):
     if not account:
         raise AssertionError("黑盒测试失败：存在 real+success 订单但无法校验后台（account 未配置）。")
     client = TradeClient(cfg)
-    symbol = 'SIL2605'
+    try:
+        from src.config import TradingConfig
+        _raw = getattr(TradingConfig, "SYMBOL", "SIL.COMEX.202609")
+        symbol = _raw.replace("SIL.COMEX.20", "SIL") if "SIL.COMEX.20" in str(_raw) else str(_raw)
+    except Exception:
+        symbol = "SIL2609"
     found = set()
     last_err = None
     try:

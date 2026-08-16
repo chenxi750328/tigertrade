@@ -308,7 +308,7 @@ if client_config is not None:
 # 调用上方定义的函数生成用户配置ClientConfig对象
 # client_config = get_client_config()
 
-# 合约配置（当前 SIL2605：COMEX白银2026年5月期货，见 config/trading.json）
+# 合约配置（当前 SIL2609：COMEX白银2026年9月期货，见 config/trading.json）
 # 老虎证券期货合约格式：{品种}.{交易所}.{到期月}，需确认实际合约代码
 # 交易标的：优先 config/trading.json（TradingConfig），其次环境变量
 try:
@@ -319,7 +319,7 @@ except Exception:
         from config import TradingConfig
         FUTURE_SYMBOL = TradingConfig.SYMBOL
     except Exception:
-        FUTURE_SYMBOL = os.getenv("TRADING_SYMBOL", "SIL.COMEX.202605")
+        FUTURE_SYMBOL = os.getenv("TRADING_SYMBOL", "SIL.COMEX.202609")
 FUTURE_CURRENCY = Currency.USD
 FUTURE_MULTIPLIER = 1000  # 白银期货每手1000盎司
 
@@ -1694,7 +1694,7 @@ def place_tiger_order(side, quantity, price, stop_loss_price=None, take_profit_p
                 # 如果OrderSide未定义，使用字符串
                 order_side = 'BUY' if side == 'BUY' else 'SELL'
             
-            # 提交订单：期货代码须为 compact 格式（如 SIL2605），后台才能正确显示
+            # 提交订单：期货代码须为 compact 格式（如 SIL2609），后台才能正确显示
             symbol_for_api = _to_api_identifier(FUTURE_SYMBOL)
             used_bracket_combo = False
             order_result = None
@@ -4110,7 +4110,10 @@ def check_risk_control(price, side):
 
 
 # FUTURE_TICK_SIZE/MIN_TICK 已移至文件顶部
-FUTURE_EXPIRE_DATE = '2026-05-28'  # 合约到期日兜底（当前 SIL2605；API 能获取时以 API 为准）
+try:
+    FUTURE_EXPIRE_DATE = getattr(TradingConfig, "EXPIRE_DATE", "2026-09-28")
+except Exception:
+    FUTURE_EXPIRE_DATE = "2026-09-28"  # 兜底：SIL2609；API 能获取时以 API 为准
 
 # 策略参数
 price_current = 0
