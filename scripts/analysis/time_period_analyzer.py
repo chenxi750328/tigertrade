@@ -15,8 +15,10 @@ from typing import Dict, List, Tuple, Optional
 import json
 from collections import defaultdict
 
-# 添加tigertrade目录到路径
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
 
 # 延迟导入tiger1，避免循环导入
 def get_tiger1_module():
@@ -36,7 +38,7 @@ def get_tiger1_module():
 class TimePeriodAnalyzer:
     """数据驱动的时段分析器"""
     
-    def __init__(self, symbol="SIL2603", reference_rules_path=None):
+    def __init__(self, symbol=None, reference_rules_path=None):
         """
         初始化时段分析器
         
@@ -44,6 +46,9 @@ class TimePeriodAnalyzer:
             symbol: 合约代码
             reference_rules_path: 参考规则文件路径（可选）
         """
+        if symbol is None:
+            from src.config import TradingConfig
+            symbol = TradingConfig.SYMBOL_SHORT
         self.symbol = symbol
         self.reference_rules = self._load_reference_rules(reference_rules_path)
         self.analyzed_periods = {}
@@ -468,12 +473,12 @@ class TimePeriodAnalyzer:
 
 def main():
     """主函数"""
-    analyzer = TimePeriodAnalyzer(symbol="SIL2603")
+    analyzer = TimePeriodAnalyzer()
     result = analyzer.analyze_from_klines(days=30)
     analyzer.print_analysis_report(result)
     
     # 保存结果到JSON文件
-    output_file = f"/home/cx/trading_data/time_period_analysis_{datetime.now().strftime('%Y%m%d')}.json"
+    output_file = f"{TRADING_DATA_DIR}/time_period_analysis_{datetime.now().strftime('%Y%m%d')}.json"
     with open(output_file, 'w', encoding='utf-8') as f:
         json.dump(result, f, ensure_ascii=False, indent=2, default=str)
     print(f"\n💾 分析结果已保存到: {output_file}")

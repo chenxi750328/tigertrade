@@ -235,18 +235,20 @@ class MoETradingTransformerWithProfit(nn.Module):
         self.register_buffer('pos_encoding', self._create_positional_encoding(1000, d_model))
         
         # MoE Transformer编码器（因果掩码防未来信息泄露）
-        encoder_layer = MoETransformerEncoderLayer(
-            d_model=d_model,
-            nhead=nhead,
-            dim_feedforward=d_model * 4,
-            num_experts=num_experts,
-            top_k=top_k,
-            dropout=0.1,
-            window_size=window_size,
-            attention_dropout_rate=attention_dropout_rate,
-            causal_mask=True
-        )
-        self.transformer = nn.ModuleList([encoder_layer for _ in range(num_layers)])
+        self.transformer = nn.ModuleList([
+            MoETransformerEncoderLayer(
+                d_model=d_model,
+                nhead=nhead,
+                dim_feedforward=d_model * 4,
+                num_experts=num_experts,
+                top_k=top_k,
+                dropout=0.1,
+                window_size=window_size,
+                attention_dropout_rate=attention_dropout_rate,
+                causal_mask=True,
+            )
+            for _ in range(num_layers)
+        ])
         # 注意力池化（query=最后时间步，仅看过去，无需显式因果掩码）
         self.attention_pool = SparseMultiheadAttention(
             embed_dim=d_model,

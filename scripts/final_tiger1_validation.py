@@ -5,13 +5,16 @@
 最终验证tiger1.py是否完全修复并可正常工作
 """
 
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 def main():
     print("🔍 Running final validation of tiger1.py...")
     
     try:
         # 1. 检查语法
         import py_compile
-        py_compile.compile('/home/cx/tigertrade/src/tiger1.py')
+        py_compile.compile(os.path.join(_REPO_ROOT, 'src/tiger1.py'))
         print("✅ Syntax check: PASSED")
     except SyntaxError as e:
         print(f"❌ Syntax check: FAILED - {e}")
@@ -20,7 +23,7 @@ def main():
     try:
         # 2. 导入模块
         import sys
-        sys.path.insert(0, '/home/cx/tigertrade')
+        sys.path.insert(0, _REPO_ROOT)
         from src import tiger1 as t1
         print("✅ Import module: PASSED")
     except ImportError as e:

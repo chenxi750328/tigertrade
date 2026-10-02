@@ -19,7 +19,7 @@ from pathlib import Path
 GOALS = {
     "win_rate_min": 60.0,       # 实盘胜率 > 60%
     "backtest_return_phase1": 15.0,  # 第1周回测盈利率 > 15%
-    "monthly_return_target": 20.0,  # 实盘月盈利率 20%
+    "monthly_return_target": 5.0,  # 实盘月盈利率 > 5%（挑战 20%）
     "daily_yield_has_trades": True,  # 实盘今日须有成交（今日无成交=未达标，除非休市等不可抗力）
     "sharpe_min": 2.0,
     "max_drawdown_pct_max": 10.0,

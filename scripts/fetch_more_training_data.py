@@ -14,6 +14,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from src.config import data_path
 from src import tiger1 as t1
 from scripts.analysis.generate_multitimeframe_training_data_direct import generate_training_data_direct
 
@@ -101,7 +102,7 @@ def main():
     # 如果没有指定输出文件，使用默认命名
     if args.output is None:
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        args.output = f'/home/cx/trading_data/training_data_multitimeframe_extended_{timestamp}.csv'
+        args.output = data_path(f'training_data_multitimeframe_extended_{timestamp}.csv')
     
     # 获取数据
     df = fetch_more_data(days_back=args.days, output_file=args.output)

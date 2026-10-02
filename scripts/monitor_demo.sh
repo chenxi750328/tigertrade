@@ -1,7 +1,9 @@
 #!/bin/bash
 # 监控20小时DEMO运行状态
 
-LOG_FILE=$(ls -t /home/cx/tigertrade/logs/demo_20h_*.log 2>/dev/null | head -1)
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+LOG_FILE=$(ls -t "$REPO_ROOT"/logs/demo_20h_*.log 2>/dev/null | head -1)
 
 if [ -z "$LOG_FILE" ]; then
     echo "❌ 未找到运行日志"

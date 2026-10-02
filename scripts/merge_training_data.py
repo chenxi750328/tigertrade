@@ -9,10 +9,13 @@ import sys
 from datetime import datetime
 import glob
 
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
 
 
-def merge_training_data_files(data_dir='/home/cx/trading_data', output_file=None):
+def merge_training_data_files(data_dir=TRADING_DATA_DIR, output_file=None):
     """
     合并多个训练数据文件
     
@@ -140,8 +143,8 @@ def main():
     import argparse
     
     parser = argparse.ArgumentParser(description='合并训练数据文件')
-    parser.add_argument('--data-dir', type=str, default='/home/cx/trading_data', 
-                       help='数据目录（默认: /home/cx/trading_data）')
+    parser.add_argument('--data-dir', type=str, default=TRADING_DATA_DIR, 
+                       help=f'数据目录（默认: {TRADING_DATA_DIR}）')
     parser.add_argument('--output', type=str, default=None, 
                        help='输出文件路径（可选）')
     

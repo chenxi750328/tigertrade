@@ -91,11 +91,8 @@ def main():
         print("DEMO 侧无 mode=real、status=success 的订单（或 order_log 为空），跳过核对。")
         sys.exit(0)
 
-    try:
-        from src import tiger1 as t1
-        symbol_api = t1._to_api_identifier(getattr(t1, "FUTURE_SYMBOL", "SIL.COMEX.202603"))
-    except Exception:
-        symbol_api = "SIL2603"
+    from src.config import TradingConfig
+    symbol_api = TradingConfig.SYMBOL_SHORT
     account = None
     if CONFIG_PATH.exists():
         try:

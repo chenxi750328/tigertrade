@@ -7,7 +7,10 @@
 
 import sys
 import signal
-sys.path.insert(0, '/home/cx/tigertrade')
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+sys.path.insert(0, _REPO_ROOT)
 
 def main():
     print("=" * 60)
@@ -33,7 +36,7 @@ def main():
         print()
         
         # 用 get_orders 测试：若未授权会直接报 not authorized
-        symbol = t1._to_api_identifier(t1.FUTURE_SYMBOL) if hasattr(t1, '_to_api_identifier') else 'SIL2603'
+        symbol = t1._to_api_identifier(t1.FUTURE_SYMBOL)
         used_alarm = False
         if getattr(signal, 'SIGALRM', None) is not None and getattr(signal, 'alarm', None):
             def _timeout(signum, frame):

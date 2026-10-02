@@ -131,8 +131,13 @@ except ImportError:
 class DataCollector:
     """数据收集器"""
     
-    def __init__(self, data_dir='/home/cx/trading_data'):
+    def __init__(self, data_dir=None):
         from datetime import datetime
+        if data_dir is None:
+            try:
+                from src.config import TRADING_DATA_DIR as data_dir
+            except ImportError:
+                from config import TRADING_DATA_DIR as data_dir
         today = datetime.now().strftime('%Y-%m-%d')
         # 按照规范创建日期文件夹结构
         self.data_dir = os.path.join(data_dir, today)
@@ -308,18 +313,13 @@ if client_config is not None:
 # 调用上方定义的函数生成用户配置ClientConfig对象
 # client_config = get_client_config()
 
-# 合约配置（当前 SIL2609：COMEX白银2026年9月期货，见 config/trading.json）
-# 老虎证券期货合约格式：{品种}.{交易所}.{到期月}，需确认实际合约代码
-# 交易标的：优先 config/trading.json（TradingConfig），其次环境变量
+# 合约配置：唯一来源是 config/trading.json 或环境变量 TRADING_SYMBOL，换月只改那里
+# 老虎证券期货合约格式：{品种}.{交易所}.{到期月}
 try:
     from src.config import TradingConfig
-    FUTURE_SYMBOL = TradingConfig.SYMBOL
-except Exception:
-    try:
-        from config import TradingConfig
-        FUTURE_SYMBOL = TradingConfig.SYMBOL
-    except Exception:
-        FUTURE_SYMBOL = os.getenv("TRADING_SYMBOL", "SIL.COMEX.202609")
+except ImportError:
+    from config import TradingConfig
+FUTURE_SYMBOL = TradingConfig.SYMBOL
 FUTURE_CURRENCY = Currency.USD
 FUTURE_MULTIPLIER = 1000  # 白银期货每手1000盎司
 
@@ -4110,10 +4110,11 @@ def check_risk_control(price, side):
 
 
 # FUTURE_TICK_SIZE/MIN_TICK 已移至文件顶部
-try:
-    FUTURE_EXPIRE_DATE = getattr(TradingConfig, "EXPIRE_DATE", "2026-09-28")
-except Exception:
-    FUTURE_EXPIRE_DATE = "2026-09-28"  # 兜底：SIL2609；API 能获取时以 API 为准
+# API 能获取时以 API 为准；config 未写 expire_date 时按合约月份估一个当月下旬的保守日期
+FUTURE_EXPIRE_DATE = getattr(TradingConfig, "EXPIRE_DATE", None)
+if not FUTURE_EXPIRE_DATE:
+    _ym = str(FUTURE_SYMBOL).split(".")[-1]
+    FUTURE_EXPIRE_DATE = f"{_ym[:4]}-{_ym[4:6]}-25" if len(_ym) == 6 and _ym.isdigit() else "2099-12-31"
 
 # 策略参数
 price_current = 0

@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from src.bidirectional_strategy import bidirectional_grid_strategy, current_position, long_position, short_position
 from src.api_adapter import api_manager
+from src.config import TradingConfig
 from src.data_collector import RealTimeDataCollector
 
 
@@ -28,7 +29,7 @@ def run_strategy():
     print("🚀 TigerTrade - 双向交易策略")
     print("="*80)
     print(f"开始时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print(f"合约: SIL2603")
+    print(f"合约: {TradingConfig.SYMBOL}")
     print(f"策略: 双向网格")
     print("="*80)
     

@@ -9,6 +9,9 @@ import time
 from pathlib import Path
 
 
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 def start_discussion(topic, question, options=None):
     """
     发起讨论
@@ -60,7 +63,7 @@ def share_knowledge(title, content, category="insight"):
     分享知识到RAG系统
     """
     state_file = Path("/tmp/tigertrade_agent_state.json")
-    rag_base_path = Path("/home/cx/tigertrade/shared_rag/")
+    rag_base_path = Path(os.path.join(_REPO_ROOT, "shared_rag"))
     
     if not state_file.exists():
         print("❌ 状态文件不存在")

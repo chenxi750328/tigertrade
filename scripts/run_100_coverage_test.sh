@@ -1,7 +1,8 @@
 #!/bin/bash
 # 运行100%覆盖率测试
 
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
 echo "=========================================="
 echo "运行100%覆盖率测试"

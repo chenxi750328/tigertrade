@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from config import TradingConfig, data_path
 from tigeropen.tiger_open_config import TigerOpenClientConfig
 from tigeropen.quote.quote_client import QuoteClient
 
@@ -20,7 +21,7 @@ from tigeropen.quote.quote_client import QuoteClient
 class TickDataCollector:
     """Tick数据持续采集器"""
     
-    def __init__(self, symbol='SIL2603', save_dir='/home/cx/trading_data/ticks'):
+    def __init__(self, symbol=None, save_dir=data_path('ticks')):
         """
         初始化采集器
         
@@ -28,7 +29,7 @@ class TickDataCollector:
             symbol: 期货合约代码
             save_dir: 数据保存目录
         """
-        self.symbol = symbol
+        self.symbol = symbol or TradingConfig.SYMBOL_SHORT
         self.save_dir = Path(save_dir)
         self.save_dir.mkdir(parents=True, exist_ok=True)
         
@@ -248,7 +249,7 @@ def main():
     import argparse
     
     parser = argparse.ArgumentParser(description='Tick数据持续采集器')
-    parser.add_argument('--symbol', default='SIL2603', help='期货合约代码')
+    parser.add_argument('--symbol', default=None, help='期货合约代码（默认取 config/trading.json）')
     parser.add_argument('--mode', choices=['backfill', 'realtime', 'both'], default='both', 
                        help='运行模式：backfill（回填历史）, realtime（实时采集）, both（两者）')
     parser.add_argument('--interval', type=int, default=60, help='实时采集间隔（秒）')

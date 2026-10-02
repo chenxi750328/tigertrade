@@ -7,12 +7,16 @@ import numpy as np
 import os
 import glob
 import sys
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
+
 
 from src.strategies import llm_strategy
 
 
-def analyze_distribution_difference(data_dir='/home/cx/trading_data'):
+def analyze_distribution_difference(data_dir=TRADING_DATA_DIR):
     """分析训练集和验证集的分布差异"""
     print("="*70)
     print("分析训练集和验证集的分布差异")

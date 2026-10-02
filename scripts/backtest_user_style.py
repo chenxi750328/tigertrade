@@ -6,6 +6,8 @@
 
 import sys
 import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 import pandas as pd
@@ -15,7 +17,7 @@ from strategy_user_style import UserStyleStrategy
 
 def load_historical_data():
     """加载历史数据（从之前采集的数据）"""
-    data_path = '/home/cx/tigertrade/data/large_dataset_real.csv'
+    data_path = os.path.join(_REPO_ROOT, 'data/large_dataset_real.csv')
     
     if os.path.exists(data_path):
         print(f"📊 加载历史数据: {data_path}")
@@ -190,7 +192,7 @@ def run_backtest(df: pd.DataFrame, initial_capital: float = 100000):
     # 保存交易记录
     if trades:
         df_trades = pd.DataFrame(trades)
-        output_path = '/home/cx/tigertrade/backtest_results/user_style_trades.csv'
+        output_path = os.path.join(_REPO_ROOT, 'backtest_results/user_style_trades.csv')
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
         df_trades.to_csv(output_path, index=False)
         print(f"💾 交易记录已保存: {output_path}")

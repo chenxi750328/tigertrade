@@ -9,6 +9,11 @@ import time
 import pandas as pd
 from datetime import datetime, timedelta
 
+try:
+    from src.config import data_path
+except ImportError:
+    from config import data_path
+
 # 添加当前目录到路径
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -169,7 +174,7 @@ def save_data(df, filename):
     """
     try:
         # 创建数据目录
-        data_dir = '/home/cx/trading_data/historical'
+        data_dir = data_path('historical')
         os.makedirs(data_dir, exist_ok=True)
         
         # 生成完整路径
@@ -308,7 +313,7 @@ def main():
             print("✅ 数据采集完成！")
             print("=" * 80)
             print(f"\n可以使用这些数据来训练和改进模型:")
-            print(f"  - 原始K线数据保存在: /home/cx/trading_data/historical/kline_*.csv")
+            print(f"  - 原始K线数据保存在: {data_path('historical')}/kline_*.csv")
             print(f"  - 训练数据保存在: {filepath}")
             
     else:

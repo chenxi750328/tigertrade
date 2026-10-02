@@ -21,11 +21,46 @@ def _load_trading_file():
 
 _trading_file = _load_trading_file()
 
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 数据目录：环境变量 TRADING_DATA_DIR > config/trading.json 的 data_dir > ~/trading_data
+TRADING_DATA_DIR = os.path.expanduser(
+    os.getenv("TRADING_DATA_DIR") or _trading_file.get("data_dir") or os.path.join("~", "trading_data")
+)
+
+
+def data_path(*parts):
+    """拼出数据目录下的路径；传入绝对路径则原样返回。"""
+    if parts and os.path.isabs(str(parts[0])):
+        return os.path.join(*[str(p) for p in parts])
+    return os.path.join(TRADING_DATA_DIR, *[str(p) for p in parts])
+
+
+def _required_symbol():
+    symbol = os.getenv("TRADING_SYMBOL") or _trading_file.get("symbol")
+    if not symbol:
+        raise RuntimeError(
+            "未配置交易标的：请在 config/trading.json 写 symbol（如 SIL.COMEX.202612），或设置环境变量 TRADING_SYMBOL"
+        )
+    return symbol
+
+
+def to_compact_symbol(symbol):
+    """'SIL.COMEX.202612' -> 'SIL2612'；已是紧凑格式则原样返回。"""
+    s = (symbol or "").strip()
+    if "." in s:
+        parts = s.split(".")
+        datepart = parts[-1]
+        if len(datepart) == 6 and datepart.isdigit():
+            return f"{parts[0]}{datepart[2:4]}{datepart[4:6]}"
+    return s
+
+
 class TradingConfig:
-    """交易后端与标的配置，供下单、DEMO、行情使用。优先环境变量，其次 config/trading.json，不再硬编码。"""
+    """交易后端与标的配置，供下单、DEMO、行情使用。优先环境变量，其次 config/trading.json，代码里不写合约。"""
     BACKEND = os.getenv("TRADING_BACKEND") or _trading_file.get("trading_backend", "tiger")
-    SYMBOL = os.getenv("TRADING_SYMBOL") or _trading_file.get("symbol", "SIL.COMEX.202609")
-    EXPIRE_DATE = os.getenv("TRADING_EXPIRE_DATE") or _trading_file.get("expire_date", "2026-09-28")
+    SYMBOL = _required_symbol()
+    SYMBOL_SHORT = to_compact_symbol(SYMBOL)
+    EXPIRE_DATE = os.getenv("TRADING_EXPIRE_DATE") or _trading_file.get("expire_date")
     TICK_SIZE = float(os.getenv("TICK_SIZE") or _trading_file.get("tick_size") or "0.005")
 
 class DataConfig:
@@ -60,7 +95,7 @@ class DataConfig:
     WINDOW_SIZE = int(os.getenv('WINDOW_SIZE', '20'))
     
     # 输出目录
-    OUTPUT_DIR = os.getenv('OUTPUT_DIR', '/home/cx/trading_data/large_dataset')
+    OUTPUT_DIR = os.getenv('OUTPUT_DIR', data_path('large_dataset'))
     
     @classmethod
     def get_time_range(cls):
@@ -180,8 +215,8 @@ class TrainingConfig:
     SAVE_INTERVAL = int(os.getenv('SAVE_INTERVAL', '5'))  # 每N个epoch保存一次
     
     # 输出目录
-    MODEL_DIR = os.getenv('MODEL_DIR', '/home/cx/trading_data/models')
-    LOG_DIR = os.getenv('LOG_DIR', '/home/cx/trading_data/training_logs')
+    MODEL_DIR = os.getenv('MODEL_DIR', data_path('models'))
+    LOG_DIR = os.getenv('LOG_DIR', data_path('training_logs'))
     
     # 设备
     DEVICE = os.getenv('DEVICE', 'cuda')  # cuda or cpu

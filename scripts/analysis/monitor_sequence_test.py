@@ -9,6 +9,12 @@ import json
 import glob
 from datetime import datetime
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import sys
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import data_path
+
 def monitor_test():
     """监控测试进度"""
     print("📊 序列长度测试监控")
@@ -44,7 +50,7 @@ def monitor_test():
     print("\n" + "-"*60)
     
     # 3. 检查进度文件
-    progress_files = glob.glob('/home/cx/trading_data/sequence_test_progress_*.json')
+    progress_files = glob.glob(data_path('sequence_test_progress_*.json'))
     if progress_files:
         latest_progress = max(progress_files, key=os.path.getmtime)
         print(f"📂 最新进度文件: {latest_progress}")
@@ -73,7 +79,7 @@ def monitor_test():
     print("\n" + "-"*60)
     
     # 4. 检查最终结果
-    final_files = glob.glob('/home/cx/trading_data/sequence_test_final_*.json')
+    final_files = glob.glob(data_path('sequence_test_final_*.json'))
     if final_files:
         latest_final = max(final_files, key=os.path.getmtime)
         print(f"✅ 找到最终结果: {latest_final}")

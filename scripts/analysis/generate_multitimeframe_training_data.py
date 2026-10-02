@@ -12,7 +12,12 @@ import numpy as np
 from datetime import datetime
 import glob
 
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import data_path
+
+sys.path.insert(0, _REPO_ROOT)
 
 try:
     from src import tiger1 as t1
@@ -159,13 +164,13 @@ def generate_multitimeframe_training_data(days=30, output_file=None):
         request_count_1d = max(days, 100)          # 至少100条
         
         print(f"  获取1分钟数据（请求{request_count_1m}条）...")
-        df_1m = t1.get_kline_data('SIL2603', '1min', count=request_count_1m)
+        df_1m = t1.get_kline_data(t1._to_api_identifier(t1.FUTURE_SYMBOL), '1min', count=request_count_1m)
         print(f"  获取5分钟数据（请求{request_count_5m}条）...")
-        df_5m = t1.get_kline_data('SIL2603', '5min', count=request_count_5m)
+        df_5m = t1.get_kline_data(t1._to_api_identifier(t1.FUTURE_SYMBOL), '5min', count=request_count_5m)
         print(f"  获取1小时数据（请求{request_count_1h}条）...")
-        df_1h = t1.get_kline_data('SIL2603', '1h', count=request_count_1h)
+        df_1h = t1.get_kline_data(t1._to_api_identifier(t1.FUTURE_SYMBOL), '1h', count=request_count_1h)
         print(f"  获取日线数据（请求{request_count_1d}条）...")
-        df_1d = t1.get_kline_data('SIL2603', '1d', count=request_count_1d)
+        df_1d = t1.get_kline_data(t1._to_api_identifier(t1.FUTURE_SYMBOL), '1d', count=request_count_1d)
         
         if df_1m.empty:
             print("❌ 无法获取1分钟K线数据")
@@ -180,7 +185,7 @@ def generate_multitimeframe_training_data(days=30, output_file=None):
         # 2. 加载真实Tick数据
         print(f"\n【步骤2】加载真实Tick数据（从DEMO账户采集）...")
         tick_data = None
-        tick_dir = '/home/cx/trading_data/ticks'
+        tick_dir = data_path('ticks')
         if os.path.exists(tick_dir):
             tick_files = glob.glob(os.path.join(tick_dir, 'SIL2603_ticks_*.csv'))
             if tick_files:
@@ -458,7 +463,7 @@ def generate_multitimeframe_training_data(days=30, output_file=None):
             
             if output_file is None:
                 timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-                output_file = f'/home/cx/trading_data/training_data_multitimeframe_{timestamp}.csv'
+                output_file = data_path(f'training_data_multitimeframe_{timestamp}.csv')
             
             df_training.to_csv(output_file, index=False)
             print(f"\n✅ 训练数据已保存: {output_file}")

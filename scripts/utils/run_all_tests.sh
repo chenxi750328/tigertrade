@@ -15,7 +15,9 @@ RED='\033[0;31m'
 NC='\033[0m' # No Color
 
 # 切换到src目录
-cd /home/cx/tigertrade/src
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+DATA_DIR="${TRADING_DATA_DIR:-$HOME/trading_data}"
+cd "$REPO_ROOT/src"
 
 # 1. 运行策略测试
 echo -e "${YELLOW}步骤 1/3: 运行策略测试...${NC}"
@@ -69,10 +71,10 @@ echo -e "${GREEN}✅ 所有测试完成！${NC}"
 echo "=================================="
 echo ""
 echo "📁 结果文件位置:"
-echo "  - 策略测试结果: /home/cx/trading_data/strategy_tests/"
-echo "  - 历史数据: /home/cx/trading_data/historical/"
-echo "  - 分析报告: /home/cx/trading_data/reports/"
-echo "  - 总结文档: /home/cx/tigertrade/TESTING_SUMMARY.md"
+echo "  - 策略测试结果: $DATA_DIR/strategy_tests/"
+echo "  - 历史数据: $DATA_DIR/historical/"
+echo "  - 分析报告: $DATA_DIR/reports/"
+echo "  - 总结文档: $REPO_ROOT/TESTING_SUMMARY.md"
 echo ""
 echo "💡 提示:"
 echo "  - 运行测试: ./run_all_tests.sh [测试次数] [获取天数]"

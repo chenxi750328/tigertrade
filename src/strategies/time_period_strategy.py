@@ -30,7 +30,7 @@ except ImportError as e:
 class TimePeriodStrategy:
     """时段自适应策略"""
     
-    def __init__(self, symbol="SIL2603", 
+    def __init__(self, symbol=None, 
                  period_config_file: str = None,
                  use_reference_rules: bool = True):
         """
@@ -41,6 +41,9 @@ class TimePeriodStrategy:
             period_config_file: 时段配置文件路径（JSON格式）
             use_reference_rules: 是否使用参考规则作为兜底
         """
+        if symbol is None:
+            from src.config import TradingConfig
+            symbol = TradingConfig.SYMBOL_SHORT
         self.symbol = symbol
         self.use_reference_rules = use_reference_rules
         
@@ -332,7 +335,7 @@ class TimePeriodStrategy:
 
 def main():
     """测试函数"""
-    strategy = TimePeriodStrategy(symbol="SIL2603")
+    strategy = TimePeriodStrategy()
     
     # 获取当前时段配置
     current_config = strategy.get_current_period_config()

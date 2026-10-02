@@ -1,7 +1,11 @@
 #!/bin/bash
 # Tick数据持续采集守护进程
 
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DATA_DIR="${TRADING_DATA_DIR:-$HOME/trading_data}"
+# 合约默认取 config/trading.json（或环境变量 TRADING_SYMBOL）
+SYMBOL="${SYMBOL:-$(cd "$REPO_ROOT" && python3 -c 'import sys; sys.path.insert(0, "src"); from config import TradingConfig; print(TradingConfig.SYMBOL_SHORT)')}"
+cd "$REPO_ROOT"
 
 echo "========================================================================"
 echo "🚀 启动Tick数据持续采集器"
@@ -22,7 +26,7 @@ mkdir -p logs
 
 # 后台启动采集器（实时模式）
 nohup python src/tick_data_collector.py \
-    --symbol SIL2603 \
+    --symbol "$SYMBOL" \
     --mode realtime \
     --interval 60 \
     > logs/tick_collector_$(date +%Y%m%d_%H%M%S).log 2>&1 &
@@ -31,16 +35,16 @@ PID=$!
 
 echo "✅ 采集器已启动"
 echo "   PID: $PID"
-echo "   合约: SIL2603"
+echo "   合约: $SYMBOL"
 echo "   模式: 实时采集（每60秒）"
-echo "   数据目录: /home/cx/trading_data/ticks/"
+echo "   数据目录: $DATA_DIR/ticks/"
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "📋 管理命令:"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  查看状态: ps aux | grep tick_data_collector"
-echo "  查看日志: tail -f /home/cx/trading_data/ticks/collector.log"
-echo "  查看数据: ls -lh /home/cx/trading_data/ticks/*.csv"
+echo "  查看日志: tail -f $DATA_DIR/ticks/collector.log"
+echo "  查看数据: ls -lh $DATA_DIR/ticks/*.csv"
 echo "  停止采集: pkill -f tick_data_collector.py"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""

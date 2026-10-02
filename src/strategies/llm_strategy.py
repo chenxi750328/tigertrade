@@ -11,6 +11,11 @@ import glob
 import argparse
 from typing import Tuple, Optional
 
+try:
+    from src.config import TRADING_DATA_DIR
+except ImportError:
+    from config import TRADING_DATA_DIR
+
 # 导入基础策略接口
 try:
     from src.strategies.base_strategy import BaseTradingStrategy
@@ -134,7 +139,7 @@ class TradingLSTM(nn.Module):
 class LLMTradingStrategy(BaseTradingStrategy):
     """LLM交易策略（支持两种模式：计算模式和大模型识别模式）"""
     
-    def __init__(self, data_dir='/home/cx/trading_data', model_path=None, mode='hybrid', predict_profit=False):
+    def __init__(self, data_dir=TRADING_DATA_DIR, model_path=None, mode='hybrid', predict_profit=False):
         """
         初始化LLM交易策略
         
@@ -192,6 +197,20 @@ class LLMTradingStrategy(BaseTradingStrategy):
         # 序列长度配置（根据测试结果，序列长度10表现最好）
         self._seq_length = 10  # 根据测试结果，序列长度10准确率最高（48.05%）
         self._historical_data = None  # 历史数据缓存
+
+        if model_path and os.path.exists(model_path):
+            try:
+                checkpoint = torch.load(model_path, map_location=self.device, weights_only=False)
+                self.model.load_state_dict(checkpoint['model_state_dict'])
+                if 'optimizer_state_dict' in checkpoint:
+                    self.optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
+                if checkpoint.get('seq_length'):
+                    self._seq_length = int(checkpoint['seq_length'])
+                print(f"✅ 从 {model_path} 加载模型成功")
+            except Exception as e:
+                print(f"❌ 加载模型失败: {e}，使用初始模型")
+        elif model_path:
+            print(f"⚠️ 模型文件不存在: {model_path}，使用初始模型")
     
     @property
     def seq_length(self) -> int:
@@ -202,17 +221,7 @@ class LLMTradingStrategy(BaseTradingStrategy):
     def strategy_name(self) -> str:
         """返回策略名称"""
         return f"LSTM ({self.mode})"
-        
-        # 如果提供了模型路径，则加载模型
-        if model_path and os.path.exists(model_path):
-            try:
-                checkpoint = torch.load(model_path, map_location=self.device, weights_only=False)
-                self.model.load_state_dict(checkpoint['model_state_dict'])
-                if 'optimizer_state_dict' in checkpoint:
-                    self.optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
-                print(f"✅ 从 {model_path} 加载模型成功")
-            except Exception as e:
-                print(f"❌ 加载模型失败: {e}，使用初始模型")
+
         
         # 注意：不自动启动训练线程，由用户决定是否启动
         # self.training_thread = threading.Thread(target=self.train_continuously, daemon=True)

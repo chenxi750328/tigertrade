@@ -12,6 +12,8 @@ import os
 import signal
 import logging
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 # 设置日志
 logging.basicConfig(
     level=logging.INFO,
@@ -54,7 +56,7 @@ def get_recent_messages():
     try:
         result = subprocess.run(
             ['python', 'scripts/check_master_messages.py'],
-            cwd='/home/cx/tigertrade',
+            cwd=_REPO_ROOT,
             capture_output=True,
             text=True
         )

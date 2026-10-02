@@ -12,7 +12,15 @@ import numpy as np
 from datetime import datetime
 import glob
 
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import data_path
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
+
+sys.path.insert(0, _REPO_ROOT)
 
 try:
     from src import tiger1 as t1
@@ -57,7 +65,7 @@ def generate_training_data_from_klines(days=30, output_file=None):
     
     try:
         # 获取1分钟K线数据
-        df_1m = t1.get_kline_data('SIL2603', '1min', count=days * 1440)
+        df_1m = t1.get_kline_data(t1._to_api_identifier(t1.FUTURE_SYMBOL), '1min', count=days * 1440)
         
         if df_1m.empty:
             print("❌ 无法获取K线数据")
@@ -69,7 +77,7 @@ def generate_training_data_from_klines(days=30, output_file=None):
         # 重要：Tick数据是从DEMO账户通过tick_data_collector.py真实获取的，不是伪造的！
         tick_data = None
         tick_files = []
-        tick_dir = '/home/cx/trading_data/ticks'
+        tick_dir = data_path('ticks')
         if os.path.exists(tick_dir):
             # 查找所有Tick数据文件（由tick_data_collector.py从DEMO账户采集保存）
             tick_files = glob.glob(os.path.join(tick_dir, 'SIL2603_ticks_*.csv'))
@@ -242,7 +250,7 @@ def generate_training_data_from_klines(days=30, output_file=None):
         
         # 保存文件
         if output_file is None:
-            output_file = f'/home/cx/trading_data/training_data_from_klines_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
+            output_file = f'{TRADING_DATA_DIR}/training_data_from_klines_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
         
         df_training.to_csv(output_file, index=False)
         print(f"💾 训练数据已保存到: {output_file}")

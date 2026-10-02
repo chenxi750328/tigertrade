@@ -10,8 +10,10 @@ import pandas as pd
 import numpy as np
 import talib
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 # 添加tigertrade目录到路径
-sys.path.insert(0, '/home/cx/tigertrade')
+sys.path.insert(0, _REPO_ROOT)
 
 from src import tiger1 as t1
 

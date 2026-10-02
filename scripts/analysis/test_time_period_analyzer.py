@@ -8,7 +8,9 @@ import sys
 import os
 from datetime import datetime, timezone, timedelta
 
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+sys.path.insert(0, _REPO_ROOT)
 
 from scripts.analysis.time_period_analyzer import TimePeriodAnalyzer
 from src.strategies.time_period_strategy import TimePeriodStrategy
@@ -62,7 +64,7 @@ def test_strategy_basic():
     print("测试3: 时段自适应策略基本功能")
     print("="*60)
     
-    strategy = TimePeriodStrategy(symbol="SIL2603")
+    strategy = TimePeriodStrategy()
     
     # 测试获取当前时段配置
     current_config = strategy.get_current_period_config()

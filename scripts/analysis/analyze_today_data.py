@@ -5,10 +5,16 @@ import os
 import glob
 from collections import Counter
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import sys
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
+
 def analyze_today_data():
     # 获取今天的数据文件
     today = datetime.now().strftime('%Y-%m-%d')
-    data_dir = '/home/cx/trading_data'
+    data_dir = TRADING_DATA_DIR
     data_file_pattern = os.path.join(data_dir, f'trading_data_{today}.csv')
     
     # 检查是否存在今天的文件

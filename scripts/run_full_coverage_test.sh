@@ -4,7 +4,8 @@
 echo "🚀 开始运行tiger1.py完整覆盖率测试..."
 
 # 切换到tigertrade目录
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
 # 清理之前的覆盖率数据
 rm -rf .coverage htmlcov/

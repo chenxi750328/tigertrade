@@ -9,7 +9,13 @@ import glob
 from datetime import datetime
 
 
-def analyze_data_and_sequence_length(data_dir='/home/cx/trading_data'):
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import sys
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
+
+def analyze_data_and_sequence_length(data_dir=TRADING_DATA_DIR):
     """分析数据量和最优序列长度"""
     print("="*70)
     print("分析数据量和最优序列长度")

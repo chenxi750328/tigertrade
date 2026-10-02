@@ -8,6 +8,9 @@ import pandas as pd
 import numpy as np
 from datetime import datetime
 import json
+import os
+
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 class TradingRecordAnalyzer:
     """交易记录分析器"""
@@ -173,7 +176,7 @@ class TradingRecordAnalyzer:
         
         # 是策略还是运气？
         print(f"\n【策略 vs 运气评估】")
-        print(f"\n✅ 支持"策略有效"的证据：")
+        print(f"\n✅ 支持“策略有效”的证据：")
         if len(results) > 20:
             print(f"  • 样本量充足: {len(results)}轮交易")
         if df['profit'].std() / df['profit'].mean() < 2:
@@ -192,8 +195,9 @@ class TradingRecordAnalyzer:
             print(f"  • 盈亏比偏低({risk_reward:.1f}:1)，一次失败影响大")
         
         # 保存分析结果
-        df.to_csv('/home/cx/tigertrade/analysis/trading_analysis_results.csv', index=False)
-        print(f"\n💾 详细结果已保存至: /home/cx/tigertrade/analysis/trading_analysis_results.csv")
+        out_csv = os.path.join(_REPO_ROOT, 'analysis', 'trading_analysis_results.csv')
+        df.to_csv(out_csv, index=False)
+        print(f"\n💾 详细结果已保存至: {out_csv}")
         
         return df
 

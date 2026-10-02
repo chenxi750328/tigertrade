@@ -7,6 +7,8 @@
 import os
 import sys
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 # 测试用例模板
 TEST_TEMPLATE = """    def test_{function_name}_{case_name}(self):
         \"\"\"测试{case_description}\"\"\"
@@ -213,7 +215,7 @@ import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
 
-sys.path.insert(0, '/home/cx/tigertrade')
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src import tiger1 as t1
 
@@ -272,7 +274,7 @@ if __name__ == '__main__':
 
 if __name__ == '__main__':
     content = generate_test_file()
-    output_file = '/home/cx/tigertrade/tests/test_tiger1_auto_generated.py'
+    output_file = os.path.join(_REPO_ROOT, 'tests/test_tiger1_auto_generated.py')
     with open(output_file, 'w', encoding='utf-8') as f:
         f.write(content)
     print(f"✅ 已生成测试文件: {output_file}")

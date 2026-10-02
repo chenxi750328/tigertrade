@@ -1,7 +1,8 @@
 #!/bin/bash
 # 在DEMO账户运行tiger1策略8小时
 
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
 # 创建日志目录
 mkdir -p logs

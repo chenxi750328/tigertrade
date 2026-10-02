@@ -11,9 +11,13 @@ import os
 import sys
 from datetime import datetime
 import warnings
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
+
 warnings.filterwarnings("ignore")
 
-sys.path.insert(0, '/home/cx/tigertrade')
 
 from src.strategies import llm_strategy
 
@@ -21,7 +25,7 @@ from src.strategies import llm_strategy
 class UnsupervisedPretrainer:
     """无监督预训练器（BERT MASK方式）"""
     
-    def __init__(self, data_dir='/home/cx/trading_data'):
+    def __init__(self, data_dir=TRADING_DATA_DIR):
         self.data_dir = data_dir
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     

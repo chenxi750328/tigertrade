@@ -8,6 +8,12 @@ import os
 import subprocess
 from datetime import datetime
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import sys
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
+
 def monitor_tiger1():
     """监控tiger1运行状态"""
     print("📊 tiger1策略监控")
@@ -35,7 +41,7 @@ def monitor_tiger1():
     print("\n" + "-"*60)
     
     # 2. 查找日志文件
-    log_dir = '/home/cx/tigertrade/logs'
+    log_dir = os.path.join(_REPO_ROOT, 'logs')
     if os.path.exists(log_dir):
         log_files = [f for f in os.listdir(log_dir) if f.startswith('tiger1_demo_') and f.endswith('.log')]
         if log_files:
@@ -60,7 +66,7 @@ def monitor_tiger1():
     print("\n" + "-"*60)
     
     # 3. 检查数据收集
-    data_dir = '/home/cx/trading_data'
+    data_dir = TRADING_DATA_DIR
     today = datetime.now().strftime('%Y-%m-%d')
     today_data_dir = os.path.join(data_dir, today)
     
@@ -80,7 +86,7 @@ def monitor_tiger1():
     
     print("\n" + "="*60)
     print("💡 提示:")
-    print("   - 查看实时日志: tail -f /home/cx/tigertrade/logs/tiger1_demo_*.log")
+    print("   - 查看实时日志: tail -f logs/tiger1_demo_*.log")
     print("   - 停止策略: kill \$(cat /tmp/tiger1_demo.pid)")
     print("="*60)
 

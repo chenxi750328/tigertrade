@@ -6,6 +6,11 @@
 
 import sys
 import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 import pandas as pd
@@ -24,7 +29,7 @@ def main():
     print(f"时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
     
     # 配置
-    data_dir = Path('/home/cx/trading_data')
+    data_dir = Path(TRADING_DATA_DIR)
     output_dir = data_dir / 'processed'
     output_dir.mkdir(exist_ok=True)
     

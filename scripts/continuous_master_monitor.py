@@ -10,9 +10,11 @@ from datetime import datetime
 import sys
 import os
 import json
+import shlex
 
 # 添加项目路径
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, _REPO_ROOT)
 
 def monitor_master_messages():
     """
@@ -23,7 +25,7 @@ def monitor_master_messages():
     while True:
         try:
             # 检查是否有来自master的消息
-            result = os.popen("cd /home/cx/tigertrade && python scripts/check_master_messages.py 2>/dev/null").read()
+            result = os.popen(f"cd {shlex.quote(_REPO_ROOT)} && python scripts/check_master_messages.py 2>/dev/null").read()
             
             # 解析结果查找消息
             if "来自master并发送给proper_agent_v2的消息:" in result:
@@ -74,7 +76,7 @@ def send_regular_status_reports():
             print(f"[{datetime.now()}] 📤 发送第 {counter} 次状态报告给master")
             
             # 发送状态报告
-            os.system("cd /home/cx/tigertrade && python scripts/send_message_to_master.py \"proper_agent_v2\" \"Regular status report: System operational with concurrent monitoring and task execution.\" >/dev/null 2>&1 &")
+            os.system(f"cd {shlex.quote(_REPO_ROOT)} && python scripts/send_message_to_master.py \"proper_agent_v2\" \"Regular status report: System operational with concurrent monitoring and task execution.\" >/dev/null 2>&1 &")
             
             # 每60秒发送一次
             for _ in range(60):
@@ -106,7 +108,7 @@ def send_task_requests():
             print(f"[{datetime.now()}] 📋 发送第 {counter} 次任务请求")
             
             # 发送任务请求
-            os.system("cd /home/cx/tigertrade && python scripts/send_task_request.py \"proper_agent_v2\" \"Requesting task assignment\" >/dev/null 2>&1 &")
+            os.system(f"cd {shlex.quote(_REPO_ROOT)} && python scripts/send_task_request.py \"proper_agent_v2\" \"Requesting task assignment\" >/dev/null 2>&1 &")
             
             # 每120秒发送一次
             for _ in range(120):
@@ -138,7 +140,7 @@ def auto_collaborate():
             print(f"[{datetime.now()}] 🤝 执行第 {counter} 次协作行动")
             
             # 发送协作消息
-            os.system("cd /home/cx/tigertrade && python scripts/send_collaboration_message.py \"proper_agent_v2\" \"Active monitoring and execution. Seeking collaboration opportunities.\" >/dev/null 2>&1 &")
+            os.system(f"cd {shlex.quote(_REPO_ROOT)} && python scripts/send_collaboration_message.py \"proper_agent_v2\" \"Active monitoring and execution. Seeking collaboration opportunities.\" >/dev/null 2>&1 &")
             
             # 每180秒执行一次
             for _ in range(180):

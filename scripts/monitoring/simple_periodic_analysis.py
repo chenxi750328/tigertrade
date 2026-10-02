@@ -6,13 +6,19 @@ import numpy as np
 import os
 import glob
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import sys
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import data_path
+
 def run_tiger1_once():
     """运行一次tiger1策略"""
     try:
         print(f"🕒 [{datetime.now().strftime('%H:%M:%S')}] 运行tiger1策略...")
         result = subprocess.run(
-            ["python", "/home/cx/tigertrade/tiger1.py", "d"],
-            cwd="/home/cx/tigertrade",
+            ["python", os.path.join(_REPO_ROOT, "tiger1.py"), "d"],
+            cwd=_REPO_ROOT,
             capture_output=True,
             text=True,
             timeout=30
@@ -26,7 +32,7 @@ def analyze_latest_data():
     """分析最新的交易数据并提供优化建议"""
     # 获取今天的数据文件
     today = datetime.now().strftime('%Y-%m-%d')
-    data_dir = f'/home/cx/trading_data/{today}'
+    data_dir = data_path(f'{today}')
     data_file_pattern = os.path.join(data_dir, f'trading_data_{today}.csv')
     
     # 查找今天的数据文件

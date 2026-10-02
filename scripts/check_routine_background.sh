@@ -2,7 +2,8 @@
 # 例行工作后台任务监控：检查 20h DEMO 与多模型训练是否在跑、日志是否有报错
 # 用法: bash scripts/check_routine_background.sh
 
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
 echo "=========================================="
 echo "例行工作后台任务状态"

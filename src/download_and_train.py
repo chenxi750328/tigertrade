@@ -11,6 +11,11 @@ import time
 import argparse
 from datetime import datetime
 
+try:
+    from src.config import data_path
+except ImportError:
+    from config import data_path
+
 # 添加 src 与仓库根到路径（可移植）
 _SRC = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_SRC)
@@ -46,7 +51,7 @@ def main():
     if not args.output_dir:
         # 从完整标的提取简短代码（如SIL.COMEX.202603 -> SIL2603）
         symbol_short = symbol.replace('.', '_').replace('COMEX', '').replace('__', '_')
-        args.output_dir = f'/home/cx/trading_data/{symbol_short}_dataset'
+        args.output_dir = data_path(f'{symbol_short}_dataset')
     
     print("\n" + "=" * 80)
     print("🚀 通用期货数据下载和模型训练完整流程")

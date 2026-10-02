@@ -9,6 +9,9 @@ import time
 from pathlib import Path
 
 
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 def initiate_discussion_about_api_issues():
     """
     发起关于API配置问题的讨论
@@ -133,7 +136,7 @@ def share_api_solution_to_rag():
     """
     
     # 确保目录存在
-    rag_dir = Path("/home/cx/tigertrade/shared_rag/")
+    rag_dir = Path(os.path.join(_REPO_ROOT, "shared_rag"))
     insights_dir = rag_dir / "insights"
     insights_dir.mkdir(parents=True, exist_ok=True)
     

@@ -11,6 +11,11 @@ import glob
 import argparse
 from typing import Tuple, Optional
 import warnings
+try:
+    from src.config import TRADING_DATA_DIR
+except ImportError:
+    from config import TRADING_DATA_DIR
+
 warnings.filterwarnings("ignore")
 
 class EnhancedTradingTransformer(nn.Module):
@@ -100,7 +105,7 @@ class EnhancedTradingTransformer(nn.Module):
 
 class EnhancedTransformerStrategy:
     """增强型Transformer策略"""
-    def __init__(self, data_dir='/home/cx/trading_data', model_path=None):
+    def __init__(self, data_dir=TRADING_DATA_DIR, model_path=None):
         # 强制使用GPU
         if torch.cuda.is_available():
             self.device = torch.device('cuda')

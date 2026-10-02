@@ -5,7 +5,10 @@ import pandas as pd
 import numpy as np
 import json
 import sys
-sys.path.append('/home/cx/tigertrade/scripts')
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+sys.path.append(os.path.join(_REPO_ROOT, 'scripts'))
 from risk_management import RiskManager
 
 def backtest_with_params(data, params):
@@ -96,7 +99,7 @@ def test_batch2():
     """测试第2批：优化止损止盈"""
     print("🔍 第2批：优化止损止盈参数\n")
     
-    data = pd.read_csv('/home/cx/tigertrade/data/processed/test.csv')
+    data = pd.read_csv(os.path.join(_REPO_ROOT, 'data/processed/test.csv'))
     
     # 基于最优RSI/MA，测试不同止损止盈
     test_configs = [

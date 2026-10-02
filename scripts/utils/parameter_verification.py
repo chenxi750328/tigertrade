@@ -7,11 +7,14 @@
 import sys
 import re
 
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 def verify_parameter_changes():
     """验证参数是否已正确修改"""
     print("🔍 验证参数修改是否正确应用...")
     
-    file_path = '/home/cx/tigertrade/tiger1.py'
+    file_path = os.path.join(_REPO_ROOT, 'tiger1.py')
     
     with open(file_path, 'r', encoding='utf-8') as f:
         content = f.read()
@@ -82,7 +85,7 @@ def verify_code_syntax():
     
     try:
         import ast
-        with open('/home/cx/tigertrade/tiger1.py', 'r', encoding='utf-8') as f:
+        with open(os.path.join(_REPO_ROOT, 'tiger1.py'), 'r', encoding='utf-8') as f:
             source = f.read()
         ast.parse(source)
         print("✅ 代码语法正确")
@@ -97,7 +100,7 @@ def run_import_test():
     print(f"\n🔧 运行导入测试...")
     try:
         # 临时添加路径
-        sys.path.insert(0, '/home/cx/tigertrade')
+        sys.path.insert(0, _REPO_ROOT)
         from src import tiger1 as t1
         print("✅ 模块导入成功")
         return True

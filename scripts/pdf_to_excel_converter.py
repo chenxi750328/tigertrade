@@ -3,6 +3,9 @@ from PyPDF2 import PdfReader
 import re
 
 
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 def extract_pdf_content_to_excel(pdf_path, excel_path):
     """
     从PDF中提取内容并整理成Excel格式
@@ -97,7 +100,7 @@ def extract_table_like_data(text_line):
 
 
 if __name__ == "__main__":
-    pdf_path = "/home/cx/tigertrade/docs/今年以来账单报表 (2).pdf"
+    pdf_path = os.path.join(_REPO_ROOT, "docs/今年以来账单报表 (2).pdf")
     excel_path = "/home/cx/账单报表整理.xlsx"
     
     print("开始处理PDF文件...")

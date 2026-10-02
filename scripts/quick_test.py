@@ -9,9 +9,14 @@
 import sys
 import os
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import data_path
+
 # 添加路径
-sys.path.insert(0, '/home/cx/tigertrade')
-sys.path.insert(0, '/home/cx/tigertrade/src')
+sys.path.insert(0, _REPO_ROOT)
+sys.path.insert(0, os.path.join(_REPO_ROOT, 'src'))
 
 def test_data_collection():
     """测试数据采集"""
@@ -28,7 +33,7 @@ def test_data_collection():
         max_records=2000     # 最多2000条
     )
     
-    collector.output_dir = '/home/cx/trading_data/test_dataset'
+    collector.output_dir = data_path('test_dataset')
     
     print("  ✅ 数据采集器初始化成功")
     
@@ -178,8 +183,8 @@ def test_extensibility():
             print(f"     - {symbol}")
         
         print(f"\n  ✅ 输出目录自动生成:")
-        print(f"     - SIL2603 → /home/cx/trading_data/SIL2603_dataset")
-        print(f"     - GC2603  → /home/cx/trading_data/GC2603_dataset")
+        print(f"     - SIL2603 → {data_path('SIL2603_dataset')}")
+        print(f"     - GC2603  → {data_path('GC2603_dataset')}")
         
         return True
     except Exception as e:
@@ -228,7 +233,7 @@ def main():
         print("  ✅ 自动数据采集和训练")
         print("  ✅ GPU加速支持")
         print("\n可以运行完整流程:")
-        print("  cd /home/cx/tigertrade")
+        print(f"  cd {_REPO_ROOT}")
         print("  ./run_download_and_train.sh")
         print("\n或指定标的:")
         print("  python3 src/download_and_train.py --symbol GC2603 --days 60")

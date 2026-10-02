@@ -12,7 +12,12 @@ import numpy as np
 from datetime import datetime
 import glob
 
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import data_path
+
+sys.path.insert(0, _REPO_ROOT)
 
 try:
     from src import tiger1 as t1
@@ -37,7 +42,7 @@ def visualize_data_alignment(days=1, seq_length=10, show_example=True):
     
     # 1. 获取K线数据
     print(f"\n【步骤1】获取K线数据（最近{days}天）...")
-    df_1m = t1.get_kline_data('SIL2603', '1min', count=days * 1440)
+    df_1m = t1.get_kline_data(t1._to_api_identifier(t1.FUTURE_SYMBOL), '1min', count=days * 1440)
     if df_1m.empty:
         print("❌ 无法获取K线数据")
         return
@@ -49,7 +54,7 @@ def visualize_data_alignment(days=1, seq_length=10, show_example=True):
     # 2. 加载Tick数据
     print(f"\n【步骤2】加载真实Tick数据（从DEMO账户采集）...")
     tick_data = None
-    tick_dir = '/home/cx/trading_data/ticks'
+    tick_dir = data_path('ticks')
     if os.path.exists(tick_dir):
         tick_files = glob.glob(os.path.join(tick_dir, 'SIL2603_ticks_*.csv'))
         if tick_files:

@@ -16,6 +16,11 @@ from datetime import datetime
 import argparse
 import json
 
+try:
+    from src.config import data_path
+except ImportError:
+    from config import data_path
+
 # 添加当前目录到路径
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -179,7 +184,7 @@ def main():
     parser = argparse.ArgumentParser(description='训练所有模型')
     parser.add_argument('--train-file', type=str, required=True, help='训练数据文件')
     parser.add_argument('--val-file', type=str, required=True, help='验证数据文件')
-    parser.add_argument('--output-dir', type=str, default='/home/cx/trading_data/all_models', help='输出目录')
+    parser.add_argument('--output-dir', type=str, default=data_path('all_models'), help='输出目录')
     
     args = parser.parse_args()
     

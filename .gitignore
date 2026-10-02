@@ -78,7 +78,10 @@ backtest_results/
 pytestdebug.log
 
 # API密钥和配置（敏感信息）
-openapicfg_dem/tiger_openapi_config.properties
+openapicfg_dem
+openapicfg_dem/
+openapicfg_com
+openapicfg_com/
 *.pem
 *.key
 *.secret

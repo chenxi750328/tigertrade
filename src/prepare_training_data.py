@@ -8,6 +8,11 @@ import numpy as np
 import os
 from datetime import datetime
 
+try:
+    from src.config import data_path
+except ImportError:
+    from config import data_path
+
 def prepare_final_dataset():
     """准备最终训练数据集"""
     print("=" * 80)
@@ -15,7 +20,7 @@ def prepare_final_dataset():
     print("=" * 80)
     
     # 读取优化后的数据
-    input_file = '/home/cx/trading_data/enhanced/full_20260120_142504_optimized.csv'
+    input_file = data_path('enhanced/full_20260120_142504_optimized.csv')
     print(f"\n读取数据: {input_file}")
     df = pd.read_csv(input_file, index_col=0)
     print(f"✅ 加载 {len(df)} 条记录")
@@ -66,7 +71,7 @@ def prepare_final_dataset():
             print(f"  {label_name}: {count} ({count/len(data)*100:.1f}%)")
     
     # 保存数据集
-    output_dir = '/home/cx/trading_data/final'
+    output_dir = data_path('final')
     os.makedirs(output_dir, exist_ok=True)
     
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')

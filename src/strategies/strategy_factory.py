@@ -7,6 +7,11 @@ from typing import Optional, Dict, Any
 from src.strategies.base_strategy import BaseTradingStrategy
 
 
+try:
+    from src.config import TRADING_DATA_DIR
+except ImportError:
+    from config import TRADING_DATA_DIR
+
 class StrategyFactory:
     """策略工厂类"""
     
@@ -23,7 +28,7 @@ class StrategyFactory:
     
     @classmethod
     def create(cls, strategy_name: str, model_path: Optional[str] = None, 
-               data_dir: str = '/home/cx/trading_data', **kwargs) -> BaseTradingStrategy:
+               data_dir: str = TRADING_DATA_DIR, **kwargs) -> BaseTradingStrategy:
         """
         创建策略实例
         
@@ -52,6 +57,9 @@ class StrategyFactory:
                 'gru': os.path.join(data_dir, 'best_gru_with_profit.pth'),
             }
             model_path = default_model_paths.get(strategy_name)
+        elif model_path and not os.path.isabs(model_path):
+            # config/strategy_config.json 里写的是文件名，相对数据目录解析
+            model_path = os.path.join(data_dir, model_path)
         
         print(f"🏭 创建策略: {strategy_name}")
         print(f"   模型路径: {model_path}")
@@ -97,7 +105,7 @@ def register_all_strategies():
         from src.strategies.llm_strategy import LLMTradingStrategy
         # LSTM策略需要mode参数，创建一个包装类
         class LSTMStrategyWrapper(LLMTradingStrategy):
-            def __init__(self, model_path=None, data_dir='/home/cx/trading_data', **kwargs):
+            def __init__(self, model_path=None, data_dir=TRADING_DATA_DIR, **kwargs):
                 mode = kwargs.get('mode', 'hybrid')
                 predict_profit = kwargs.get('predict_profit', True)
                 super().__init__(data_dir=data_dir, model_path=model_path, mode=mode, predict_profit=predict_profit)

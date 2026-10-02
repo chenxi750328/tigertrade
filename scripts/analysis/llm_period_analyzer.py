@@ -13,10 +13,15 @@ from datetime import datetime
 from typing import Dict, List, Optional
 import json
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 # 添加tigertrade目录到路径
-sys.path.insert(0, '/home/cx/tigertrade')
+sys.path.insert(0, _REPO_ROOT)
 
 from scripts.analysis.time_period_analyzer import TimePeriodAnalyzer
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
 
 
 class LLMPeriodAnalyzer:
@@ -271,7 +276,7 @@ class LLMPeriodAnalyzer:
 def main():
     """主函数"""
     # 数据驱动分析
-    analyzer = TimePeriodAnalyzer(symbol="SIL2603")
+    analyzer = TimePeriodAnalyzer()
     data_result = analyzer.analyze_from_klines(days=30)
     
     if not data_result:
@@ -286,7 +291,7 @@ def main():
     report = llm_analyzer.generate_period_report(data_result, llm_result)
     
     # 保存报告
-    report_file = f"/home/cx/trading_data/period_analysis_report_{datetime.now().strftime('%Y%m%d')}.md"
+    report_file = f"{TRADING_DATA_DIR}/period_analysis_report_{datetime.now().strftime('%Y%m%d')}.md"
     with open(report_file, 'w', encoding='utf-8') as f:
         f.write(report)
     

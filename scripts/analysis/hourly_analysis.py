@@ -14,11 +14,16 @@ from datetime import datetime
 import time
 import sys
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import data_path
+
 def analyze_latest_data():
     """分析最新的交易数据并提供优化建议"""
     # 获取今天的数据文件
     today = datetime.now().strftime('%Y-%m-%d')
-    data_dir = f'/home/cx/trading_data/{today}'
+    data_dir = data_path(f'{today}')
     data_file_pattern = os.path.join(data_dir, f'trading_data_{today}.csv')
     
     # 查找今天的数据文件
@@ -26,7 +31,7 @@ def analyze_latest_data():
     
     # 如果今天没有数据，尝试找最近的文件
     if not files:
-        all_data_dirs = glob.glob('/home/cx/trading_data/202*-*-*')
+        all_data_dirs = glob.glob(data_path('202*-*-*'))
         if all_data_dirs:
             # 按日期排序，获取最新的数据目录
             latest_date_dir = sorted(all_data_dirs)[-1]

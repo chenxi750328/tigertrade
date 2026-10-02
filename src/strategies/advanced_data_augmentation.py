@@ -34,15 +34,17 @@ class AdvancedDataAugmentation:
     @staticmethod
     def window_slice(x: np.ndarray, reduce_ratio: float = 0.9) -> np.ndarray:
         """
-        窗口切片：随机选择子序列
+        窗口切片：随机选择子序列，再线性插值回原长度（同一批次内序列长度须一致）
         Args:
             x: (seq_len, features)
             reduce_ratio: 保留的比例
         """
         seq_len = x.shape[0]
-        new_len = int(seq_len * reduce_ratio)
+        new_len = max(2, int(seq_len * reduce_ratio))
         start = np.random.randint(0, seq_len - new_len + 1)
-        return x[start:start+new_len]
+        sliced = x[start:start+new_len]
+        src = np.linspace(0, new_len - 1, seq_len)
+        return np.stack([np.interp(src, np.arange(new_len), sliced[:, j]) for j in range(x.shape[1])], axis=1).astype(x.dtype)
     
     @staticmethod
     def add_gaussian_noise(x: np.ndarray, noise_std: float = 0.01) -> np.ndarray:

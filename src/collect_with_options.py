@@ -17,8 +17,10 @@ sys.path.insert(0, os.path.dirname(__file__))
 from data_collection_validator import DataCollectionValidator
 from collect_large_dataset import LargeDatasetCollector
 
-# 默认标的
-FUTURE_SYMBOL = 'SIL2603'
+from config import TradingConfig
+
+# 默认标的：来自 config/trading.json 或 TRADING_SYMBOL
+FUTURE_SYMBOL = TradingConfig.SYMBOL_SHORT
 
 
 def collect_data_with_options(

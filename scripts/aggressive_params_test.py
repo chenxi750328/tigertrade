@@ -8,7 +8,10 @@ import pandas as pd
 import numpy as np
 import json
 import sys
-sys.path.append('/home/cx/tigertrade/scripts')
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+sys.path.append(os.path.join(_REPO_ROOT, 'scripts'))
 from risk_management import RiskManager
 
 def backtest_config(data, config):
@@ -103,7 +106,7 @@ def test_aggressive():
     """测试激进配置"""
     print("🚀 激进参数测试 - 追求突破10%\n")
     
-    data = pd.read_csv('/home/cx/tigertrade/data/processed/test.csv')
+    data = pd.read_csv(os.path.join(_REPO_ROOT, 'data/processed/test.csv'))
     
     # 激进配置：更宽松的入场条件，但严格止盈
     configs = [

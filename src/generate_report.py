@@ -9,6 +9,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from datetime import datetime
 
+try:
+    from src.config import data_path
+except ImportError:
+    from config import data_path
+
 # 设置中文字体
 plt.rcParams['font.sans-serif'] = ['SimHei', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
@@ -16,7 +21,7 @@ plt.rcParams['axes.unicode_minus'] = False
 
 def load_test_results():
     """加载测试结果"""
-    results_dir = '/home/cx/trading_data/strategy_tests'
+    results_dir = data_path('strategy_tests')
     
     # 找到最新的测试结果
     files = [f for f in os.listdir(results_dir) if f.startswith('test_results_') and f.endswith('.json')]
@@ -256,7 +261,7 @@ def save_report(df_summary, df_rankings):
     """保存报告"""
     try:
         # 创建报告目录
-        report_dir = '/home/cx/trading_data/reports'
+        report_dir = data_path('reports')
         os.makedirs(report_dir, exist_ok=True)
         
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')

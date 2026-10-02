@@ -4,7 +4,9 @@
 """
 import sys
 import os
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+sys.path.insert(0, _REPO_ROOT)
 
 from src.api_adapter import api_manager
 from src import tiger1 as t1

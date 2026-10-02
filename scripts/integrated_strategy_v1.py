@@ -8,7 +8,10 @@ import pandas as pd
 import numpy as np
 import json
 import sys
-sys.path.append('/home/cx/tigertrade/scripts')
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+sys.path.append(os.path.join(_REPO_ROOT, 'scripts'))
 
 from risk_management import RiskManager
 
@@ -188,7 +191,7 @@ if __name__ == '__main__':
     print("=== 整合版策略回测 ===\n")
     
     strategy = IntegratedStrategy(initial_capital=100000)
-    result = strategy.backtest('/home/cx/tigertrade/data/processed/test.csv')
+    result = strategy.backtest(os.path.join(_REPO_ROOT, 'data/processed/test.csv'))
     
     print(f"\n{'='*50}")
     print("回测结果:")

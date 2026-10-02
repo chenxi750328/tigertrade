@@ -8,7 +8,10 @@ import pandas as pd
 import numpy as np
 import json
 import sys
-sys.path.append('/home/cx/tigertrade/scripts')
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+sys.path.append(os.path.join(_REPO_ROOT, 'scripts'))
 from risk_management import RiskManager
 
 class OptimizedStrategyV5:
@@ -191,4 +194,4 @@ class OptimizedStrategyV5:
 
 if __name__ == '__main__':
     strategy = OptimizedStrategyV5()
-    strategy.backtest('/home/cx/tigertrade/data/processed/test.csv')
+    strategy.backtest(os.path.join(_REPO_ROOT, 'data/processed/test.csv'))

@@ -2,7 +2,8 @@
 # 使用pytest和coverage运行完整测试（混合方案）
 # 先运行测试收集覆盖率数据，然后生成报告
 
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
 echo "=========================================="
 echo "🧪 运行完整测试（pytest + coverage）"

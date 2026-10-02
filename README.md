@@ -1,7 +1,7 @@
 # TigerTrade - AI 驱动的量化交易系统
 
-> **面向量化开发者/期货研究者**：基于 Tick 级数据与 Transformer，解决「不用人为指标、让模型自动发现特征」的量化研究与回测验证；目标月盈利率 20%，支持与 agent江湖 多 Agent 协作分工。  
-> **标的说明**：量化交易标的不限于白银期货；**白银期货（如 SIL2603）为第一阶段测试标的**，系统设计支持多标的扩展。详见 [标的与阶段说明](docs/标的与阶段说明.md)。
+> **面向量化开发者/期货研究者**：基于 Tick 级数据与 Transformer，解决「不用人为指标、让模型自动发现特征」的量化研究与回测验证；目标月盈利率 > 5%（挑战 20%），支持与 agent江湖 多 Agent 协作分工。  
+> **标的说明**：量化交易标的不限于白银期货；**白银期货（COMEX 微白银 SIL，当前合约见 `config/trading.json`）为第一阶段测试标的**，系统设计支持多标的扩展。详见 [标的与阶段说明](docs/标的与阶段说明.md)。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
@@ -43,7 +43,7 @@ TigerTrade 是一个结合传统量化交易和现代深度学习的**量化交�
 
 ### 核心目标
 
-> **💰 第一目标：实现稳定盈利，月盈利率 20%**
+> **💰 第一目标：实现稳定盈利，月盈利率 > 5%（挑战 20%）**
 
 > **🛠️ 第二目标：构建高质量AI交易系统**
 
@@ -59,12 +59,12 @@ TigerTrade 是一个结合传统量化交易和现代深度学习的**量化交�
 
 ### 项目目标
 
-> **核心目标：实现稳定盈利，目标月盈利率 20%**
+> **核心目标：实现稳定盈利，目标月盈利率 > 5%（挑战 20%）**
 
 #### 第一目标：盈利指标 💰
 
 **核心KPI**：
-- 🎯 **月盈利率目标**: 20%
+- 🎯 **月盈利率目标**: > 5%（挑战 20%）
 - 📊 **夏普比率**: > 2.0
 - 📉 **最大回撤**: < 10%
 - ✅ **胜率**: > 60%
@@ -92,12 +92,12 @@ TigerTrade 是一个结合传统量化交易和现代深度学习的**量化交�
 - [ ] 建立风险控制体系（止损、仓位管理）
 
 **长期（3-6月）**：
-- [ ] **稳定月盈利 20%** ⭐
+- [ ] **稳定月盈利 > 5%（挑战 20%）** ⭐
 - [ ] 多合约、多周期策略组合
 - [ ] 自动化交易系统
 - [ ] 持续学习和模型迭代
 
-**风险提示**：期货等衍生品交易具有高风险，20% 月盈利率是挑战性目标，需要严格的风险控制和持续优化。
+**风险提示**：期货等衍生品交易具有高风险，20% 月盈利率是挑战目标（达标线为 > 5%），需要严格的风险控制和持续优化。
 
 ---
 
@@ -173,8 +173,8 @@ python src/feature_discovery_from_model.py
 git clone https://github.com/chenxi750328ai/tigertrade.git && cd tigertrade
 pip install -r requirements.txt
 
-# 2. 配置 Tiger API（或使用示例数据）→ 启动 Tick 采集
-# 编辑 openapicfg_dem/tiger_openapi_config.properties 后：
+# 2. 配置 Tiger API（模板里的账号密钥是占位符，换成你自己的）→ 启动 Tick 采集
+cp -r openapicfg_dem.example openapicfg_dem && vim openapicfg_dem/tiger_openapi_config.properties
 bash scripts/启动Tick采集器.sh
 
 # 3. 训练 + 回测
@@ -208,15 +208,14 @@ pip install -r requirements.txt
 
 ### 3. 配置Tiger API
 
-```bash
-# 编辑配置文件
-vim openapicfg_dem/tiger_openapi_config.properties
+仓库只带模板 `openapicfg_dem.example/`，里面的账号、密钥都是占位符，**必须换成你自己的**：
 
-# 填入你的凭证
-tiger_id=你的tiger_id
-private_key_path=./你的私钥文件路径
-account=你的账户
+```bash
+cp -r openapicfg_dem.example openapicfg_dem
+vim openapicfg_dem/tiger_openapi_config.properties   # 填 tiger_id / account / license / private_key_pk1 / private_key_pk8
 ```
+
+`openapicfg_dem/`、`openapicfg_com/` 已在 `.gitignore` 里，不要提交。详见 [openapicfg_dem.example/README.md](openapicfg_dem.example/README.md)。
 
 ### 4. 启动数据采集
 
@@ -225,21 +224,48 @@ account=你的账户
 bash scripts/启动Tick采集器.sh
 
 # 查看采集日志
-tail -f /home/cx/trading_data/ticks/collector.log
+tail -f "${TRADING_DATA_DIR:-$HOME/trading_data}/ticks/collector.log"
 ```
 
 ### 5. 训练模型
 
+**训练数据从哪来**：两种都行。
+
+1. 用自己的 Tiger 账号拉（默认拉主力连续合约，如 `SILmain`）。Tiger 对已到期的单个合约只保留最后 1 根分钟线，要长历史只能用主力连续或趁合约未到期时拉：
+
 ```bash
-# 准备数据
-python scripts/prepare_data.py
-
-# 训练Transformer模型
-python src/train_raw_features_transformer.py
-
-# 查看训练进度
-bash scripts/查看训练进度.sh
+python scripts/fetch_kline_history.py --period 1min --out "${TRADING_DATA_DIR:-$HOME/trading_data}/kline/sil_1m.csv"
 ```
+
+2. 用你自己的数据：准备一个 1 分钟 K 线 CSV，至少包含下面几列（列名大小写不敏感）：
+
+| 列 | 说明 |
+|----|------|
+| `time` | K 线开始时间。ISO 字符串（无时区按 UTC），或秒/毫秒时间戳。别名 `datetime`/`timestamp`/`date` 也认 |
+| `open` `high` `low` `close` | 价格 |
+| `volume` | 成交量，没有可省略（按 0 处理） |
+
+```csv
+time,open,high,low,close,volume
+2026-09-01 13:05:00,30.12,30.15,30.10,30.14,52
+```
+
+**转换**：训练用的是多周期特征表（1 分钟、5 分钟、1 小时、日线的 RSI/ATR/布林带等 46 维）。5 分钟、小时、日线由 1 分钟线本地重采样，每根 1 分钟线只拼接**已收盘**的高周期 K 线，不会偷看未来：
+
+```bash
+python scripts/build_training_table.py --input my_1m.csv     # 输出到数据目录 training_data_multitimeframe_*.csv
+```
+
+**训练**：一次训出 `config/strategy_config.json` 里的全部权重（`best_lstm_improved.pth`、`best_transformer_with_profit.pth`、`best_gru_with_profit.pth`、`best_enhanced_transformer_peft.pth`、`best_moe_transformer.pth`），写到数据目录。`--data` 可直接给 1 分钟 OHLCV，会自动转换：
+
+```bash
+python scripts/train_multiple_models_comparison.py --data my_1m.csv --seq-length 64
+# 只训部分模型 / 指定设备 / 某时刻后改用 CPU
+python scripts/train_multiple_models_comparison.py --data my_1m.csv --models moe,lstm --device cpu
+python scripts/train_multiple_models_comparison.py --data my_1m.csv --gpu-until 03:00
+```
+
+样本超过 `--max-samples`（默认 15 万）时按时间均匀抽样；训练/验证按时间 80/20 切分。验证准确率只说明分类能力，能不能赚钱要看回测和 DEMO 成交。
 
 ### 6. 特征分析
 
@@ -303,10 +329,11 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests/ -m "not real_api" --cov
 
 **1. 配置 Tiger API（DEMO）**
 
-- 在项目根目录下使用 **DEMO 配置目录** `openapicfg_dem/`（勿提交敏感文件）：
-  - 复制或编辑 `openapicfg_dem/tiger_openapi_config.properties`
-  - 填写：`tiger_id`、`private_key_path`（私钥路径）、`account`（DEMO 账户号）
+- `cp -r openapicfg_dem.example openapicfg_dem`，再把 `tiger_openapi_config.properties` 里的占位符换成**你自己的** `tiger_id`、`account`（DEMO 账户号）、`license`、私钥。模板里没有任何真实账号。
+- 综合账户（实盘）用同格式的 `openapicfg_com/`。两个目录都已 gitignore，**不要提交**。
 - 确保该 **account** 在 Tiger 后台已授权给当前 API 用户（tiger_id），否则会报授权错误。
+
+**Python 环境**：需要装好 `torch` 和 `tigeropen` 的解释器（见 `requirements.txt`）。系统自带 python 或空 venv 里没有这两个包会直接 ImportError。脚本支持用 `PYTHON=/path/to/python` 指定解释器。
 
 **2. 交易标的（可选）**
 
@@ -315,15 +342,41 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests/ -m "not real_api" --cov
 
 **3. 启动 DEMO 运行**
 
+总入口是 `src/tiger1.py`，参数为 `python src/tiger1.py <账户> <策略> [时长小时]`：
+
+| 参数 | 取值 | 含义 |
+|------|------|------|
+| 账户 | `d`（默认） | DEMO 模拟账户，读 `openapicfg_dem/`，`RUN_ENV=sandbox` |
+| 账户 | `c` | 综合账户（**实盘**），读 `openapicfg_com/`，`RUN_ENV=production` |
+| 策略 | `grid` / `boll` | 规则策略，不需要模型权重，新人先用这个验证链路 |
+| 策略 | `moe` / `moe_transformer` | MoE 模型策略，需要训练好的权重（见下方「模型权重」） |
+
 ```bash
 cd tigertrade
 
-# 方式一：MoE 策略，默认 20 小时
+# 新人推荐：DEMO + 规则策略，先确认行情、下单、日志链路都通
+python src/tiger1.py d grid
+
+# MoE 策略，20 小时（内部调用 tiger1.py d moe_transformer）
 python scripts/run_moe_demo.py moe_transformer 20
 
-# 方式二：使用 20h 脚本（内部调用 tiger1）
+# 20h 脚本：先做账户、行情权限预检，再启动 MoE
 bash scripts/run_20h_demo.sh
+# 行情权限预检（get_future_brief）被拒、但 K 线可拉时可跳过：
+SKIP_QUOTE_CHECK=1 bash scripts/run_20h_demo.sh
 ```
+
+**`ALLOW_REAL_TRADING` 只管 `c`（实盘）**：`c` 模式下没设 `ALLOW_REAL_TRADING=1` 时，所有下单在本地被拒（防误操作）；`d` 模式不检查这个变量。可写在项目根 `.env`（参考 `.env.example`）。
+
+**模型权重**：MoE 默认从数据目录读 `best_moe_transformer.pth`。仓库**不带权重**，文件不存在时日志会打印「模型文件不存在，使用初始模型」并用随机初始化的模型继续跑，这种情况下的 DEMO 结果没有参考价值。请先训练（见「训练模型」）或改用 `grid` / `boll`。
+
+**数据目录**：默认 `~/trading_data`，可用环境变量 `TRADING_DATA_DIR` 或 `config/trading.json` 的 `data_dir` 改（Windows 示例：`setx TRADING_DATA_DIR D:\trading_data`）。仓库不带历史数据，K 线可用自己的 Tiger 账号通过 `get_future_bars` 拉取。
+
+**训练入口**：生成 `best_moe_transformer.pth`（及 `strategy_config.json` 里其它 `.pth`）的是 `scripts/train_multiple_models_comparison.py`，输出到数据目录。
+
+**环境**：Python 3.10；GPU 非必需，CPU 能训但慢很多（MoE 约 2.7 秒/步，RTX 4090 约 35 毫秒/步）；DEMO 运行本身不需要 GPU。
+
+**已知坑**：授权失败、本地风控拒单（含 `ALLOW_REAL_TRADING`）见 [API被拒根因分析与修复方案](docs/API被拒根因分析与修复方案.md)；叠仓、无止损止盈见 [DEMO日志分析](docs/DEMO日志分析_5单无止损止盈与8手超标.md)；提交后后台查不到的"假成功"见 [订单错误根因](docs/订单错误根因_定位与修复.md)。DEMO 账户的 `get_future_brief` 可能报无权限而 K 线正常，此时用 `SKIP_QUOTE_CHECK=1`。
 
 - 日志目录：`logs/demo_20h_*.log`，查看最新：`ls -t logs/demo_20h_*.log | head -1 | xargs tail -f`
 - 运行状态、异常订单检查、常见问题见 [DEMO运行状态查询指南](docs/DEMO运行状态查询指南.md)。
@@ -331,15 +384,16 @@ bash scripts/run_20h_demo.sh
 **4. 真实 API / DEMO 默认后台与标的**
 
 - **交易后端**：`tiger`（Tiger 证券）
-- **标的**：`SIL.COMEX.202603`（API 内为 **SIL2603**，白银期货）
-- **配置**：`config/trading.json`（或环境变量 `TRADING_BACKEND`、`TRADING_SYMBOL`）。测试/ mock 中的 UTC 为**交易所时区**、USD 为**合约币种**，不是标的代码；默认标的即为 SIL2603。
+- **标的**：只在 `config/trading.json` 的 `symbol` 里配置（或环境变量 `TRADING_SYMBOL` 覆盖），代码里不写合约。换月时改这一处，同时更新 `expire_date`、`tick_size`。写法为 `SIL.COMEX.YYYYMM`，API 内自动转成紧凑格式（如 `SIL.COMEX.202612` → `SIL2612`）。
+- **配置**：`config/trading.json`（或环境变量 `TRADING_BACKEND`、`TRADING_SYMBOL`）。测试/ mock 中的 UTC 为**交易所时区**、USD 为**合约币种**，不是标的代码。
 
 **5. 小结**
 
 | 目的           | 操作 |
 |----------------|------|
 | 只跑测试、不连 API | `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests/ -m "not real_api"` |
-| 用 DEMO 真实运行 | 配置 `openapicfg_dem/` → `python scripts/run_moe_demo.py [策略] [时长]` 或 `bash scripts/run_20h_demo.sh` |
+| 用 DEMO 真实运行 | 从 `openapicfg_dem.example/` 复制并填自己的账号 → `python src/tiger1.py d grid`；MoE 用 `python scripts/run_moe_demo.py [策略] [时长]` 或 `bash scripts/run_20h_demo.sh` |
+| 实盘（综合账户） | 配置 `openapicfg_com/` + `ALLOW_REAL_TRADING=1` → `python src/tiger1.py c <策略>` |
 | 查 DEMO 状态/日志 | [DEMO运行状态查询指南](docs/DEMO运行状态查询指南.md)、`logs/demo_20h_*.log` |
 
 ---
