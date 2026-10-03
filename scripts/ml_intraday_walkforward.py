@@ -61,7 +61,7 @@ def features(o, bars_per_day):
     return f, lr, sig, cum
 
 
-def build(data_dir, bar, horizon, symbols):
+def build(data_dir, bar, horizon, symbols, skip=1):
     bpd = 24 * 60 // bar
     files = sorted(x for x in os.listdir(data_dir) if x.endswith(".csv"))
     syms = [x[:-4] for x in files if not symbols or x[:-4] in symbols]
@@ -79,11 +79,11 @@ def build(data_dir, bar, horizon, symbols):
     for i, s in enumerate(syms):
         f, lr, sig, cum = per[s]
         f = f.join(cross, how="left")
-        fwd = cum.shift(-horizon) - cum
+        fwd = cum.shift(-(horizon + skip)) - cum.shift(-skip)
         f["fwd_ret"] = fwd
         f["y"] = (fwd / (sig * np.sqrt(horizon))).clip(-5, 5)
         f["sig"] = sig
-        f["lr_next"] = lr.shift(-1)
+        f["lr_next"] = lr.shift(-(1 + skip))
         f["asset"] = i
         f["sym"] = s
         rows.append(f)
@@ -107,6 +107,7 @@ def main():
     ap.add_argument("--smooth", type=int, default=6)
     ap.add_argument("--band", type=float, default=0.0)
     ap.add_argument("--deadzone", type=float, default=0.0)
+    ap.add_argument("--skip", type=int, default=1, help="bars between signal and entry")
     ap.add_argument("--out", default=None)
     ap.add_argument("--load-preds", default=None)
     a = ap.parse_args()
@@ -115,7 +116,7 @@ def main():
         preds = pd.read_pickle(a.load_preds)
     else:
         syms = set(a.symbols.split(",")) if a.symbols else None
-        panel, bpd = build(a.dir, a.bar, a.horizon, syms)
+        panel, bpd = build(a.dir, a.bar, a.horizon, syms, a.skip)
         print(f"panel rows={len(panel):,}", flush=True)
         drop = {"time", "sym", "y", "fwd_ret", "sig", "lr_next"}
         cols = [c for c in panel.columns if c not in drop]
