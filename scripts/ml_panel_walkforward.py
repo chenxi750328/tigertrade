@@ -142,11 +142,11 @@ def _banded(target, band):
 
 
 def backtest(preds, target_vol, cost_bps, horizon, pred_scale, smooth, deadzone=0.0, band=0.0,
-             select_days=0):
+             select_days=0, bars_per_day=24):
     """Hourly positions per asset; daily aggregated portfolio stats."""
     out = {}
     pnl_all = []
-    hourly_ann = np.sqrt(24 * 252)
+    hourly_ann = np.sqrt(bars_per_day * 252)
     for s, g in preds.groupby("sym"):
         g = g.sort_values("time").set_index("time")
         pr = g["pred"].where(g["pred"].abs() > deadzone, 0.0)
