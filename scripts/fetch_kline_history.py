@@ -41,7 +41,9 @@ def fetch_symbol(qc, symbol, period, begin_ms, end_ms, page_limit=1000, max_page
         "30min": BarPeriod.HALF_HOUR, "60min": BarPeriod.ONE_HOUR, "day": BarPeriod.DAY,
     }[period]
     frames, token = [], None
-    for _ in range(max_pages):
+    for page in range(max_pages):
+        if page and page % 100 == 0:
+            print(f"  {symbol}: {page} 页, {sum(len(f) for f in frames)} 根", flush=True)
         # 带 page_token 翻页时 begin/end 必须与首页保持一致
         df = qc.get_future_bars(
             [symbol], period=bar_period, begin_time=begin_ms, end_time=end_ms,
