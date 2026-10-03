@@ -24,6 +24,16 @@ MARKETS = {
     "E-MINI S&P 500": "ES", "10-YEAR U.S. TREASURY NOTES": "ZN", "U.S. TREASURY BONDS": "ZB",
     "CORN": "ZC", "SOYBEANS": "ZS", "WHEAT": "ZW", "E-MINI NASDAQ": "NQ",
     "E-MINI RUSSELL": "RTY", "DOW JONES": "YM",
+    "UST 10Y NOTE": "ZN", "UST BOND": "ZB", "ULTRA U.S. TREASURY BOND": "UB",
+    "E-MINI S&P 500 STOCK INDEX": "ES", "NASDAQ-100 STOCK INDEX": "NQ",
+    "RUSSELL E-MINI": "RTY",
+}
+
+# financial futures files use "Dealer/Asset Manager" columns instead of M_Money
+FIN_MARKETS = {
+    "E-MINI S&P 500": "ES", "NASDAQ-100 STOCK INDEX": "NQ", "RUSSELL E-MINI": "RTY",
+    "DOW JONES INDUSTRIAL": "YM", "UST 10Y NOTE": "ZN", "UST BOND": "ZB",
+    "VIX FUTURES": "VX", "10-YEAR U.S. TREASURY NOTES": "ZN", "U.S. TREASURY BONDS": "ZB",
 }
 
 
@@ -35,13 +45,17 @@ def pick(cols, *pats):
     return None
 
 
+ALL_MARKETS = {**MARKETS, **FIN_MARKETS}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=os.path.expanduser("~/trading_data/alt"))
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     rows = []
-    for z in sorted(glob.glob(os.path.join(a.dir, "cot_*.zip"))):
+    zips = sorted(glob.glob(os.path.join(a.dir, "cot_*.zip")) + glob.glob(os.path.join(a.dir, "fin_*.zip")))
+    for z in zips:
         try:
             zf = zipfile.ZipFile(z)
             name = [n for n in zf.namelist() if n.lower().endswith(".txt")][0]
@@ -53,10 +67,13 @@ def main():
         col = {k: pick(df.columns, p) for k, p in {
             "mkt": r"^Market_and_Exchange", "date": r"^Report_Date_as_MM_DD_YYYY|^Report_Date_as",
             "oi": r"Open_Interest_All",
-            "mm_l": r"M_Money_Positions_Long_ALL", "mm_s": r"M_Money_Positions_Short_ALL",
-            "mm_sl": r"M_Money_Positions_Spread_ALL",
-            "pm_l": r"Prod_Merc_Positions_Long_ALL", "pm_s": r"Prod_Merc_Positions_Short_ALL",
-            "sw_l": r"Swap_Positions_Long_ALL", "sw_s": r"Swap_Positions_Short_ALL",
+            "mm_l": r"(Lev_Money|M_Money)_Positions_Long_ALL",
+            "mm_s": r"(Lev_Money|M_Money)_Positions_Short_ALL",
+            "mm_sl": r"(Lev_Money|M_Money)_Positions_Spread_ALL",
+            "pm_l": r"(Prod_Merc|Dealer)_Positions_Long_ALL",
+            "pm_s": r"(Prod_Merc|Dealer)_Positions_Short_ALL",
+            "sw_l": r"(Swap|Asset_Mgr)_Positions_Long_ALL",
+            "sw_s": r"(Swap|Asset_Mgr)_Positions_Short_ALL",
         }.items()}
         if not col.get("mkt") or not col.get("date"):
             print(f"  {os.path.basename(z)}: no market/date col")
@@ -70,7 +87,7 @@ def main():
             continue
         mkt = df["mkt"].astype(str).str.strip()
         keep = pd.Series(False, index=df.index)
-        for pat in MARKETS:
+        for pat in ALL_MARKETS:
             keep |= mkt.str.upper().str.startswith(pat.upper())
         d = df[keep].copy()
         if not len(d):
@@ -105,7 +122,7 @@ def main():
               "CHICAGO MERCANTILE EXCHANGE", "ICE FUTURES U.S.", "ICE FUTURES EUROPE"]
     up = P["market"].str.upper()
     chosen = {}
-    for pat, sym in sorted(MARKETS.items(), key=lambda kv: -len(kv[0])):
+    for pat, sym in sorted(ALL_MARKETS.items(), key=lambda kv: -len(kv[0])):
         cand = P[up.str.startswith(pat.upper())]
         if not len(cand):
             continue

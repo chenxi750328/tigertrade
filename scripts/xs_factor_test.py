@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Direct cross-sectional commodity factor test -- no ML, no beta.
+
+Rank the 15 futures every week by a handful of known signals and trade deciles long/short
+(dollar- and beta-neutral by construction). If a classic factor (positioning / hedging
+pressure, momentum, short-term reversal, vol) has real cross-sectional alpha, it shows up here;
+if not, no model is going to conjure it out of the same inputs.
+
+Signals:
+  hp      : CFTC hedging pressure  = managed-money net / open interest (contrarian)
+  hp_z    : 3-year z-score of the above (positioning extreme)
+  hp_chg  : 4-week change in managed-money net (flow)
+  mom     : 60-day return (cross-sectional momentum)
+  rev     : 5-day return (short-term reversal)
+  vol     : 60-day realized vol percentile (low-vol preference)
+"""
+import argparse
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ml_panel_walkforward import COST_BPS, stats  # noqa: E402
+
+CODES = {"SIL": "SILmain", "GC": "GCmain", "HG": "HGmain", "PL": "PLmain", "CL": "CLmain",
+         "NG": "NGmain", "ZC": "ZCmain", "ZS": "ZSmain", "ZW": "ZWmain", "ES": "ESmain",
+         "NQ": "NQmain", "RTY": "RTYmain", "YM": "YMmain", "ZN": "ZNmain", "ZB": "ZBmain"}
+SYMS = list(CODES.values())
+
+
+def load_px(dirpath, start):
+    from tf_edge_scaling import load_ohlc
+    from ml_panel_walkforward import load_rolls
+    rolls_dir = os.path.join(dirpath, "rolls")
+    px = {}
+    for s in SYMS:
+        p = os.path.join(dirpath, s + ".csv")
+        if not os.path.exists(p):
+            continue
+        c = load_ohlc(p, load_rolls(rolls_dir, s))["close"]
+        c.index = (c.index + pd.Timedelta(hours=8)).normalize()
+        px[s] = c[~c.index.duplicated()]
+    P = pd.DataFrame(px).sort_index()
+    P = P[P.notna().sum(axis=1) >= 6]
+    P = P[P.index >= pd.Timestamp(start, tz="UTC")]
+    return P
+
+
+def cot_series(C, idx, col, lag=4, sign=1.0):
+    s = C[col].reindex(C.index.union(idx)).sort_index().ffill().reindex(idx).shift(lag)
+    return sign * s.to_numpy()
+
+
+def build_signals(P, cot_csv):
+    R = np.log(P).diff()
+    R[R.abs() > 0.15] = np.nan
+    sig = {"mom": np.log(P).diff(60), "rev": -np.log(P).diff(5), "vol": -R.rolling(60).std()}
+    if cot_csv and os.path.exists(cot_csv):
+        C = pd.read_csv(cot_csv, index_col=0, parse_dates=True)
+        idx = pd.Index(P.index.tz_localize(None))
+        for key, col, sgn in (("hp", "mm_ratio", -1.0), ("hp_z", "mm_ratio_z", -1.0),
+                              ("hp_chg", "mm_d4", 1.0)):
+            d = {}
+            for code, sym in CODES.items():
+                c = f"cot_{code}_{col}"
+                if c in C.columns:
+                    d[sym] = cot_series(C, idx, c, sign=sgn)
+            if d:
+                sig[key] = pd.DataFrame(d, index=idx).set_axis(P.index, axis=0)
+    return sig, R
+
+
+def backtest(P, sig, R, cost_scale=1.0, target_vol=0.10, frac=0.3, rebal_dow=2):
+    out = {}
+    for k, s in sig.items():
+        r = s.rank(axis=1, pct=True)
+        w = (r - 0.5) * 2.0
+        w = w.where(w.abs() >= (1 - 2 * frac), np.nan)
+        reb = pd.Series(False, index=P.index)
+        reb[P.index.dayofweek == rebal_dow] = True
+        held = w.where(reb).ffill().fillna(0.0)
+        held = held.sub(held.mean(axis=1), axis=0)
+        gross = (held.shift(1) * R).sum(axis=1)
+        cb = np.array([COST_BPS.get(s, 3.0) * cost_scale for s in P.columns])
+        cost = (held.diff().abs() * cb * 1e-4).sum(axis=1)
+        pnl = (gross - cost).fillna(0.0)
+        out[k] = pnl * (target_vol / np.sqrt(252)) / (pnl.std() or 1)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dir", default=os.path.expanduser("~/trading_data/kline/1d"))
+    ap.add_argument("--cot", default=os.path.expanduser("~/trading_data/alt/cot_features.csv"))
+    ap.add_argument("--start", default="2011-01-01")
+    ap.add_argument("--cost-scale", type=float, default=1.0)
+    ap.add_argument("--frac", type=float, default=0.3, help="top/bottom fraction of the panel")
+    a = ap.parse_args()
+    P = load_px(a.dir, a.start)
+    sig, R = build_signals(P, a.cot)
+    print(f"panel {P.shape} {P.index[0].date()}..{P.index[-1].date()} signals={list(sig)}", flush=True)
+    res = backtest(P, sig, R, cost_scale=a.cost_scale, frac=a.frac)
+    for k, pnl in res.items():
+        st = stats(pnl)
+        yr = pnl.groupby(pnl.index.year).apply(lambda d: round(float(d.sum()), 3))
+        print(f"{k:7s} sharpe={st['sharpe']:+.2f} ann={st['ann_ret']:+.3f} dd={st['max_dd']:+.3f} "
+              f"mwin={st['month_win']:.2f} payoff={st['payoff']:.2f} | {yr.to_dict()}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

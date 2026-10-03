@@ -57,6 +57,7 @@ def load_panel(dirpath, start, min_assets=12, symbols=None):
 
 
 FRED_ALT = ["DTWEXBGS", "DFII10", "DGS10", "DGS2", "T10YIE", "VIXCLS", "DCOILWTICO"]
+CBOE_ALT = ["GVZ", "VIX", "VIX9D", "VIX3M", "VVIX"]
 
 
 def load_alt_features(altdir, index):
@@ -76,14 +77,19 @@ def load_alt_features(altdir, index):
         df["date"] = pd.to_datetime(df["date"], errors="coerce")
         df[sid] = pd.to_numeric(df[sid], errors="coerce")
         series[sid] = df.dropna().drop_duplicates("date").set_index("date")[sid].sort_index()
-    gvz = os.path.join(altdir, "GVZ_History.csv")
-    if os.path.exists(gvz):
-        df = pd.read_csv(gvz)
-        df.columns = [c.strip().lower() for c in df.columns]
-        dcol = [c for c in df.columns if "date" in c][0]
-        vcol = [c for c in df.columns if c != dcol][-1]
-        df[dcol] = pd.to_datetime(df[dcol], errors="coerce")
-        series["GVZ"] = pd.to_numeric(df[vcol], errors="coerce").groupby(df[dcol]).last().sort_index()
+    for name in CBOE_ALT:
+        p = os.path.join(altdir, f"{name}_History.csv")
+        if not os.path.exists(p):
+            continue
+        try:
+            df = pd.read_csv(p)
+            df.columns = [c.strip().lower() for c in df.columns]
+            dcol = [c for c in df.columns if "date" in c][0]
+            vcol = [c for c in df.columns if c != dcol][-1]
+            df[dcol] = pd.to_datetime(df[dcol], errors="coerce")
+            series[name] = pd.to_numeric(df[vcol], errors="coerce").groupby(df[dcol]).last().sort_index()
+        except Exception as e:
+            print(f"  alt {name}: skipped ({e})")
     for name, fname, keys in (("GLD_T", "GLD_archive.csv", ("date", "tonne")),
                               ("SLV_T", "SLV_archive.csv", ("date", "tonne"))):
         gld = os.path.join(altdir, fname)
@@ -120,6 +126,13 @@ def load_alt_features(altdir, index):
     if "GVZ" in series and "VIXCLS" in series:
         gp = (series["GVZ"] / series["VIXCLS"]).reindex(idx, method="ffill").shift(1)
         feats["alt_gvz_vix_z"] = (gp - gp.rolling(252, min_periods=60).mean()) / gp.rolling(252, min_periods=60).std()
+    if "VIX9D" in series and "VIX3M" in series:
+        ts = (series["VIX9D"] / series["VIX3M"]).reindex(idx, method="ffill").shift(1)
+        feats["alt_vix_termslope_z"] = (ts - ts.rolling(252, min_periods=60).mean()) / ts.rolling(252, min_periods=60).std()
+        feats["alt_vix_termslope_d5"] = ts.diff(5)
+    if "VVIX" in series and "VIXCLS" in series:
+        vv = (series["VVIX"] / series["VIXCLS"]).reindex(idx, method="ffill").shift(1)
+        feats["alt_vvix_vix_z"] = (vv - vv.rolling(252, min_periods=60).mean()) / vv.rolling(252, min_periods=60).std()
     feats = feats.replace([np.inf, -np.inf], np.nan)
     return feats
 
@@ -329,6 +342,51 @@ def positions_from_pred(pred, M, R, target_vol, scale, cost_scale=1.0, xs_demean
     return pnl * (target_vol / np.sqrt(252)) / (pnl.std() or 1)
 
 
+def decompose_pnl(pred, M, R, target_vol, scale, cost_scale=1.0):
+    """Split the book into a market-timing leg (equal bet on every asset, driven by the daily mean
+    prediction) and a selection leg (per-asset deviation, beta-neutral by construction). Tells us
+    whether the edge is 'should I hold the complex' vs 'which contract is cheap'."""
+    import os as _os
+    w = np.clip(pred / scale, -1, 1)
+    inst_vol = M["sig"].to_numpy() * np.sqrt(252)
+    w = w * np.clip(target_vol / inst_vol, 0, 10)
+    df = pd.DataFrame({"time": M["time"].to_numpy(), "asset": M["asset"].to_numpy(), "w": w})
+    mean_w = df.groupby("time")["w"].transform("mean").to_numpy()
+    df["timing"] = mean_w
+    df["selection"] = df["w"] - mean_w
+    # demeaned timing: removes the constant long bias so only variation is left (tests timing skill)
+    mw = pd.Series(mean_w, index=pd.MultiIndex.from_arrays(
+        [df["time"].to_numpy(), df["asset"].to_numpy()])).groupby(level=0).first()
+    mw_dm = (mw - mw.rolling(252, min_periods=60).mean()).reindex(df["time"].to_numpy()).to_numpy()
+    df["timing_dm"] = mw_dm
+    df["always_long"] = 1.0
+    ret = np.nan_to_num(R.to_numpy(), nan=0.0)
+    idx = {t: i for i, t in enumerate(R.index)}
+    cb = np.array([COST_BPS.get(s, 3.0) * cost_scale for s in R.columns])
+    LEGS = ("timing", "selection", "timing_dm", "always_long")
+    books = {k: np.zeros(len(R.index)) for k in LEGS}
+    costs = {k: np.zeros(len(R.index)) for k in LEGS}
+    prev = {k: np.zeros(len(R.columns)) for k in LEGS}
+    n_ass = np.zeros(len(R.index))
+    for t, g in df.groupby("time"):
+        i = idx[t]
+        n_ass[i] = len(g[g["w"] != 0]) or 1
+        for k in books:
+            cur = np.zeros(len(R.columns))
+            cur[g["asset"].to_numpy()] = g[k].to_numpy()
+            if k == "timing":
+                cur = np.where(cur != 0, cur, 0.0)
+            costs[k][i] = float((np.abs(cur - prev[k]) * cb * 1e-4).sum())
+            if i + 1 < len(R.index):
+                books[k][i + 1] = float((cur * ret[i + 1]).sum())
+            prev[k] = cur
+    out = {}
+    for k in books:
+        pnl = pd.Series(books[k] - costs[k], index=R.index).fillna(0.0)
+        out[k] = pnl
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=os.path.expanduser("~/trading_data/kline/1d"))
@@ -337,6 +395,7 @@ def main():
     ap.add_argument("--start", default="2018-01-01")
     ap.add_argument("--min-assets", type=int, default=12)
     ap.add_argument("--alt-dir", default=None, help="dir with FRED/GVZ/GLD csvs -> new-measurement features")
+    ap.add_argument("--decompose", action="store_true", help="report market-timing vs cross-sectional selection legs")
     ap.add_argument("--use-cot", action="store_true", help="add CFTC positioning features (needs --alt-dir)")
     ap.add_argument("--retrain-months", type=int, default=6)
     ap.add_argument("--model", default="lgb,seq")
@@ -473,6 +532,14 @@ def main():
         print(f"[{kind}{a.tag}] PORTFOLIO {json.dumps(stats(pnl))}", flush=True)
         yearly = pnl.groupby(pnl.index.year).apply(lambda d: round(float(np.exp(d.sum()) - 1), 3))
         print(f"[{kind}{a.tag}] yearly {yearly.to_dict()}", flush=True)
+        if a.decompose:
+            parts = decompose_pnl(p_out[m_], MM, R, a.target_vol, a.scale, a.cost_scale)
+            for name, s in parts.items():
+                st = stats(s)
+                yr = s.groupby(s.index.year).apply(lambda d: round(float(np.exp(d.sum()) - 1), 3))
+                print(f"[{kind}{a.tag}] {name:9s} sharpe={st['sharpe']:+.2f} ann={st['ann_ret']:+.3f} "
+                      f"dd={st['max_dd']:+.3f} monthly={st['month_mean']:+.4f} mwin={st['month_win']:.2f} "
+                      f"| yearly {yr.to_dict()}", flush=True)
         if a.out:
             np.save(f"{a.out}.{kind}.npy", p_out)
             np.save(f"{a.out}.meta.npy", np.column_stack([times.astype("datetime64[D]").astype(str),
