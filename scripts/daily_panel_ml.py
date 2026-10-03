@@ -29,26 +29,111 @@ FACTORS = ("ESmain", "GCmain", "ZNmain", "CLmain", "SILmain")
 LB = (1, 2, 5, 10, 20, 60)
 
 
-def load_panel(dirpath, start, min_assets=12):
+def load_panel(dirpath, start, min_assets=12, symbols=None):
     rolls_dir = os.path.join(dirpath, "rolls")
     files = sorted(x for x in os.listdir(dirpath) if x.endswith(".csv"))
+    if symbols:
+        want = {x.strip() for x in symbols.split(",")}
+        files = [x for x in files if x[:-4] in want]
     cols = {}
+    daymap = {}
     for f in files:
         s = f[:-4]
         df = load_ohlc(os.path.join(dirpath, f), load_rolls(rolls_dir, s))
+        raw = df.index.to_numpy()
         r = np.log(df["close"]).diff()
         r[(r.index + pd.Timedelta(hours=8)).normalize().isin(list(load_rolls(rolls_dir, s)))] = 0.0
         r[r.abs() > 0.12] = 0.0
         r.index = (r.index + pd.Timedelta(hours=8)).normalize()
-        r = r[~r.index.duplicated()]
+        kept = ~np.asarray(r.index.duplicated())
+        daymap[s] = (raw[kept], r.index.to_numpy()[kept], df["close"].to_numpy()[kept])
+        r = r[kept]
         cols[s] = r[r.index >= pd.Timestamp(start, tz="UTC")]
     R = pd.DataFrame(cols).sort_index()
     R = R[R.notna().sum(axis=1) >= min_assets]
     S = R.ewm(span=60, min_periods=20).std()
-    return R, S
+    return R, S, daymap
 
 
-def build(R, S, horizon, window):
+def session_labels(bar_index, daily_raw_ts, daily_labels):
+    """Assign each bar to the trading session that ends at the first daily bar stamped >= the
+    bar's end. Keeps the intraday aggregation on the SAME session definition as the daily file
+    (whose bars are stamped at the session close, e.g. 21:00 UTC), so a feature built for label
+    t can only use bars up to that session's close -- no one-day look-ahead."""
+    pos = np.searchsorted(daily_raw_ts, bar_index.to_numpy(), side="left")
+    pos = np.clip(pos, 0, len(daily_labels) - 1)
+    return pd.Index(daily_labels[pos], name="day")
+
+
+def assert_session_alignment(daymap, intraday_dir, symbols, tol=0.004, min_frac=0.80):
+    """Guard against the one-day look-ahead from a session-label mismatch between the intraday and
+    daily files (daily bars are stamped at the session close, e.g. 21:00 UTC, while the 60m
+    session's last bar can sit hours earlier). If the aggregation closes on the daily close, the
+    two close series match almost exactly; if it is off by a day, they do not and the "features"
+    already contain part of the forward return window. Aborts instead of printing a flattering
+    backtest."""
+    rolls_dir = os.path.join(intraday_dir, "rolls")
+    for s in symbols:
+        if s not in daymap:
+            continue
+        p = os.path.join(intraday_dir, s + ".csv")
+        if not os.path.exists(p):
+            continue
+        df = load_ohlc(p, load_rolls(rolls_dir, s))
+        raw_ts, labels, closes = daymap[s]
+        day = pd.Series(session_labels(df.index, raw_ts, labels), index=df.index)
+        ic = df["close"].groupby(day).last()
+        dc = pd.Series(closes, index=pd.Index(labels))
+        common = ic.index.intersection(dc.index)
+        if len(common) < 200:
+            continue
+        a = ic.reindex(common).to_numpy(float)
+        b = dc.reindex(common).to_numpy(float)
+        frac = float(np.mean(np.abs(a - b) / np.maximum(np.abs(b), 1e-9) < tol))
+        if frac < min_frac:
+            raise SystemExit(
+                f"ABORT: intraday/daily session labels are misaligned for {s}: only {frac:.1%} of "
+                f"{len(common)} days have matching closes (need >={min_frac:.0%}). This is the "
+                "one-day look-ahead trap -- fix the session mapping before trusting any result.")
+
+
+def load_intraday_features(dirpath, symbols, daymap=None, window=60, drop_last=0):
+    """Aggregate 60m bars into per-trade-day features: overnight gap, realized vol ratio,
+    range position, trend efficiency, intraday momentum, volume z-score."""
+    rolls_dir = os.path.join(dirpath, "rolls")
+    out = {}
+    for s in symbols:
+        p = os.path.join(dirpath, s + ".csv")
+        if not os.path.exists(p):
+            continue
+        df = load_ohlc(p, load_rolls(rolls_dir, s))
+        if daymap and s in daymap:
+            raw_ts, labels, _cl = daymap[s]
+            day = pd.Series(session_labels(df.index, raw_ts, labels), index=df.index)
+        else:
+            day = (df.index + pd.Timedelta(hours=8)).normalize()
+        if drop_last:
+            rev = df.groupby(day).cumcount(ascending=False)
+            df, day = df[rev >= drop_last], day[rev >= drop_last]
+        g = df.groupby(day)
+        o, h, l, c = g["open"].first(), g["high"].max(), g["low"].min(), g["close"].last()
+        r = np.log(df["close"]).diff()
+        f = pd.DataFrame(index=o.index)
+        f["gap"] = np.log(o / c.shift(1))
+        rv = np.sqrt((r ** 2).groupby(day).sum())
+        f["rv_ratio"] = rv / rv.rolling(window, min_periods=20).mean()
+        f["range"] = (h - l) / c
+        f["range_pos"] = (c - l) / (h - l).replace(0, np.nan)
+        f["eff"] = (c - o).abs() / r.groupby(day).apply(lambda x: x.abs().sum()).replace(0, np.nan)
+        f["intra_mom"] = r.groupby(day).sum() / rv.replace(0, np.nan)
+        v = g["volume"].sum()
+        f["vol_z"] = (v - v.rolling(window, min_periods=20).mean()) / v.rolling(window, min_periods=20).std()
+        f = f.replace([np.inf, -np.inf], np.nan)
+        out[s] = f.add_prefix(f"if_{s}_")
+    return out
+
+
+def build(R, S, horizon, window, intraday=None, if_lag=0):
     Z = (R / S)
     cum = R.fillna(0.0).cumsum()
     zz = Z.fillna(0.0).to_numpy(dtype=np.float32)
@@ -59,6 +144,8 @@ def build(R, S, horizon, window):
     xsf = (Z / S.index.to_series().index.size) * 0 + 0  # placeholder
     rows, seqs, ys, meta, scals, xf = [], [], [], [], [], []
     feat_cols = None
+    extra_intra = (sorted({c for s in syms if s in intraday for c in intraday[s].columns})
+                   if intraday else [])
     n = len(R)
     for j, s in enumerate(syms):
         f = pd.DataFrame(index=R.index)
@@ -75,6 +162,12 @@ def build(R, S, horizon, window):
                 f[f"f_{s2[:-4]}_5"] = Z[s2].rolling(5).sum() / np.sqrt(5)
         c = pd.Series(cc[:, j], index=R.index)
         f["y"] = ((c.shift(-horizon) - c) / (S[s] * np.sqrt(horizon))).clip(-5, 5)
+        if intraday and s in intraday:
+            for col in intraday[s].columns:
+                f[col] = intraday[s][col].shift(if_lag).reindex(R.index)
+        for col in extra_intra:
+            if col not in f:
+                f[col] = np.nan
         f["r_next"] = R[s].shift(-1)
         f["sig"] = S[s]
         f["asset"] = j
@@ -106,13 +199,16 @@ def build(R, S, horizon, window):
     return dict(P=P, X=X, Y=Y, M=M, SC=SC, XF=XF, FEAT=feat_cols, syms=syms, R=R, S=S)
 
 
-def positions_from_pred(pred, M, R, target_vol, scale, cost_scale=1.0, xs_demean=False):
+def positions_from_pred(pred, M, R, target_vol, scale, cost_scale=1.0, xs_demean=False, beta_neutral=False):
     if xs_demean:
         tmp = pd.DataFrame({"time": M["time"].to_numpy(), "p": pred})
         pred = (tmp["p"] - tmp.groupby("time")["p"].transform("mean")).to_numpy()
     w = np.clip(pred / scale, -1, 1)
     inst_vol = M["sig"].to_numpy() * np.sqrt(252)
     w = w * np.clip(target_vol / inst_vol, 0, 10)
+    if beta_neutral:
+        tmp = pd.DataFrame({"time": M["time"].to_numpy(), "w": w})
+        w = (tmp["w"] - tmp.groupby("time")["w"].transform("mean")).to_numpy()
     df = pd.DataFrame({"time": M["time"].to_numpy(), "asset": M["asset"].to_numpy(), "w": w})
     ret = np.nan_to_num(R.to_numpy(), nan=0.0)
     idx = {t: i for i, t in enumerate(R.index)}
@@ -151,6 +247,13 @@ def main():
     ap.add_argument("--xs-demean", action="store_true", help="long-short: remove the cross-sectional mean prediction each day")
     ap.add_argument("--rounds", type=int, default=300)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--beta-neutral", action="store_true", help="demean position weights each day (kill net long/short beta)")
+    ap.add_argument("--min-train", type=int, default=3000, help="min train rows before the first refit")
+    ap.add_argument("--symbols", default=None, help="comma list; default all")
+    ap.add_argument("--if-drop-last", type=int, default=0, help="drop the last N 60m bars of each day")
+    ap.add_argument("--if-lag", type=int, default=0, help="shift intraday features back N days (leak test)")
+    ap.add_argument("--intraday-dir", default=None,
+                    help="60m dir; aggregate to per-day intraday features (gap, RV, range pos, efficiency, volume z)")
     ap.add_argument("--max-train", type=int, default=0, help="cap seq training rows per refit (0=all)")
     ap.add_argument("--batch", type=int, default=2048)
     a = ap.parse_args()
@@ -159,8 +262,15 @@ def main():
     import lightgbm as lgb
 
     torch.set_num_threads(a.threads)
-    R, S = load_panel(a.dir, a.start, a.min_assets)
-    D = build(R, S, a.horizon, a.window)
+    R, S, daymap = load_panel(a.dir, a.start, a.min_assets, a.symbols)
+    intraday = None
+    if a.intraday_dir:
+        assert_session_alignment(daymap, a.intraday_dir, list(R.columns))
+        intraday = load_intraday_features(a.intraday_dir, list(R.columns), daymap=daymap,
+                                          drop_last=a.if_drop_last)
+        print(f"intraday features for {len(intraday)} assets: "
+              f"{len(next(iter(intraday.values())).columns) if intraday else 0} cols", flush=True)
+    D = build(R, S, a.horizon, a.window, intraday, a.if_lag)
     P, X, Y, M = D["P"], D["X"], D["Y"], D["M"]
     scal = D["SC"]
     times = M["time"].dt.tz_localize(None).to_numpy()
@@ -198,7 +308,7 @@ def main():
             te = (times >= np.datetime64(lo_)) & (times < np.datetime64(hi_))
             if te.sum() == 0:
                 continue
-            if tr.sum() < 3000:
+            if tr.sum() < a.min_train:
                 print(f"    skip {lo_.date()}: train {int(tr.sum())} < 3000", flush=True)
                 continue
             if kind == "lgb":
@@ -248,7 +358,8 @@ def main():
         ic = float(pd.Series(p_out[m_]).corr(pd.Series(Y[m_])))
         print(f"[{kind}{a.tag}] OOS n={int(m_.sum()):,} IC={ic:+.4f} mean_pred={p_out[m_].mean():+.3f}", flush=True)
         MM = M[m_].reset_index(drop=True)
-        pnl = positions_from_pred(p_out[m_], MM, R, a.target_vol, a.scale, a.cost_scale, a.xs_demean)
+        pnl = positions_from_pred(p_out[m_], MM, R, a.target_vol, a.scale, a.cost_scale,
+                                  a.xs_demean, a.beta_neutral)
         print(f"[{kind}{a.tag}] PORTFOLIO {json.dumps(stats(pnl))}", flush=True)
         yearly = pnl.groupby(pnl.index.year).apply(lambda d: round(float(np.exp(d.sum()) - 1), 3))
         print(f"[{kind}{a.tag}] yearly {yearly.to_dict()}", flush=True)
