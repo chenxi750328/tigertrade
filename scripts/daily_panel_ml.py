@@ -14,6 +14,7 @@ Target: the asset's own forward --horizon-day return scaled by its current vol.
 Positions are vol-targeted per asset, portfolio-scaled to --target-vol, per-asset costs.
 """
 import argparse
+import io
 import json
 import os
 import sys
@@ -53,6 +54,90 @@ def load_panel(dirpath, start, min_assets=12, symbols=None):
     R = R[R.notna().sum(axis=1) >= min_assets]
     S = R.ewm(span=60, min_periods=20).std()
     return R, S, daymap
+
+
+FRED_ALT = ["DTWEXBGS", "DFII10", "DGS10", "DGS2", "T10YIE", "VIXCLS", "DCOILWTICO"]
+
+
+def load_alt_features(altdir, index):
+    """New MEASUREMENTS (not functions of our OHLCV): real/nominal yields, curve slope, breakeven
+    inflation, dollar index, VIX, WTI spot, gold implied vol (GVZ), GLD holdings. For every series
+    we take level z-score plus 1d/5d changes, all shifted one day so a label can only use data
+    published strictly before its session."""
+    idx = pd.Index(index.tz_localize(None))
+    feats = pd.DataFrame(index=idx)
+    series = {}
+    for sid in FRED_ALT:
+        p = os.path.join(altdir, f"{sid}.csv")
+        if not os.path.exists(p):
+            continue
+        df = pd.read_csv(p)
+        df.columns = ["date", sid]
+        df["date"] = pd.to_datetime(df["date"], errors="coerce")
+        df[sid] = pd.to_numeric(df[sid], errors="coerce")
+        series[sid] = df.dropna().drop_duplicates("date").set_index("date")[sid].sort_index()
+    gvz = os.path.join(altdir, "GVZ_History.csv")
+    if os.path.exists(gvz):
+        df = pd.read_csv(gvz)
+        df.columns = [c.strip().lower() for c in df.columns]
+        dcol = [c for c in df.columns if "date" in c][0]
+        vcol = [c for c in df.columns if c != dcol][-1]
+        df[dcol] = pd.to_datetime(df[dcol], errors="coerce")
+        series["GVZ"] = pd.to_numeric(df[vcol], errors="coerce").groupby(df[dcol]).last().sort_index()
+    for name, fname, keys in (("GLD_T", "GLD_archive.csv", ("date", "tonne")),
+                              ("SLV_T", "SLV_archive.csv", ("date", "tonne"))):
+        gld = os.path.join(altdir, fname)
+        if not os.path.exists(gld):
+            continue
+        try:
+            lines = [ln for ln in open(gld, errors="ignore").read().splitlines() if ln.strip()]
+            hdr = next((i for i, ln in enumerate(lines)
+                        if all(k in ln.lower() for k in keys)), None)
+            if hdr is None:
+                raise ValueError("no holdings header")
+            df = pd.read_csv(io.StringIO("\n".join(lines[hdr:])))
+            df.columns = [c.strip() for c in df.columns]
+            dcol = [c for c in df.columns if c.lower().startswith("date")][0]
+            tcol = [c for c in df.columns if "tonne" in c.lower()][0]
+            s = pd.DataFrame({"date": pd.to_datetime(df[dcol], errors="coerce"),
+                              "v": pd.to_numeric(df[tcol].astype(str).str.replace(",", ""),
+                                                 errors="coerce")}).dropna()
+            series[name] = s.set_index("date")["v"].sort_index()
+        except Exception as e:
+            print(f"  alt {name}: skipped ({e})")
+    for sid, s in series.items():
+        a = s.reindex(idx, method="ffill").shift(1)
+        feats[f"alt_{sid}_d1"] = a.diff()
+        feats[f"alt_{sid}_d5"] = a.diff(5)
+        feats[f"alt_{sid}_z"] = (a - a.rolling(252, min_periods=60).mean()) / a.rolling(252, min_periods=60).std()
+    if "DGS10" in series and "DGS2" in series:
+        sp = (series["DGS10"] - series["DGS2"]).reindex(idx, method="ffill").shift(1)
+        feats["alt_slope_d5"] = sp.diff(5)
+        feats["alt_slope_z"] = (sp - sp.rolling(252, min_periods=60).mean()) / sp.rolling(252, min_periods=60).std()
+    if "DFII10" in series and "T10YIE" in series:
+        rr = (series["T10YIE"] - series["DFII10"]).reindex(idx, method="ffill").shift(1)
+        feats["alt_be_minus_real_z"] = (rr - rr.rolling(252, min_periods=60).mean()) / rr.rolling(252, min_periods=60).std()
+    if "GVZ" in series and "VIXCLS" in series:
+        gp = (series["GVZ"] / series["VIXCLS"]).reindex(idx, method="ffill").shift(1)
+        feats["alt_gvz_vix_z"] = (gp - gp.rolling(252, min_periods=60).mean()) / gp.rolling(252, min_periods=60).std()
+    feats = feats.replace([np.inf, -np.inf], np.nan)
+    return feats
+
+
+def load_cot_features(altdir, index, lag_days=4):
+    """Per-asset CFTC positioning features. COT is dated Tuesday and released Friday, so shift by
+    lag_days before use; a label on session t then only sees positioning that was public."""
+    p = os.path.join(altdir, "cot_features.csv")
+    if not os.path.exists(p):
+        return {}
+    F = pd.read_csv(p, index_col=0, parse_dates=True)
+    idx = pd.Index(index.tz_localize(None))
+    F = F.reindex(F.index.union(idx)).sort_index().ffill().reindex(idx).shift(lag_days)
+    out = {}
+    for col in F.columns:
+        sym = col.split("_")[1]
+        out.setdefault(sym, {})[col] = F[col]
+    return {k: pd.DataFrame(v) for k, v in out.items()}
 
 
 def session_labels(bar_index, daily_raw_ts, daily_labels):
@@ -133,7 +218,7 @@ def load_intraday_features(dirpath, symbols, daymap=None, window=60, drop_last=0
     return out
 
 
-def build(R, S, horizon, window, intraday=None, if_lag=0):
+def build(R, S, horizon, window, intraday=None, if_lag=0, alt=None, cot=None):
     Z = (R / S)
     cum = R.fillna(0.0).cumsum()
     zz = Z.fillna(0.0).to_numpy(dtype=np.float32)
@@ -144,8 +229,17 @@ def build(R, S, horizon, window, intraday=None, if_lag=0):
     xsf = (Z / S.index.to_series().index.size) * 0 + 0  # placeholder
     rows, seqs, ys, meta, scals, xf = [], [], [], [], [], []
     feat_cols = None
-    extra_intra = (sorted({c for s in syms if s in intraday for c in intraday[s].columns})
-                   if intraday else [])
+    extra = set()
+    if intraday:
+        for s in syms:
+            if s in intraday:
+                extra |= set(intraday[s].columns)
+    if cot:
+        for s in syms:
+            code = s[:-4] if s.endswith("main") else s
+            if code in cot:
+                extra |= set(cot[code].columns)
+    extra_intra = sorted(extra)
     n = len(R)
     for j, s in enumerate(syms):
         f = pd.DataFrame(index=R.index)
@@ -168,6 +262,13 @@ def build(R, S, horizon, window, intraday=None, if_lag=0):
         for col in extra_intra:
             if col not in f:
                 f[col] = np.nan
+        if alt is not None:
+            for col in alt.columns:
+                f[col] = alt[col].reindex(R.index.tz_localize(None)).to_numpy()
+        code = s[:-4] if s.endswith("main") else s
+        if cot and code in cot:
+            for col in cot[code].columns:
+                f[col] = cot[code][col].to_numpy()
         f["r_next"] = R[s].shift(-1)
         f["sig"] = S[s]
         f["asset"] = j
@@ -235,6 +336,8 @@ def main():
     ap.add_argument("--window", type=int, default=60)
     ap.add_argument("--start", default="2018-01-01")
     ap.add_argument("--min-assets", type=int, default=12)
+    ap.add_argument("--alt-dir", default=None, help="dir with FRED/GVZ/GLD csvs -> new-measurement features")
+    ap.add_argument("--use-cot", action="store_true", help="add CFTC positioning features (needs --alt-dir)")
     ap.add_argument("--retrain-months", type=int, default=6)
     ap.add_argument("--model", default="lgb,seq")
     ap.add_argument("--epochs", type=int, default=25)
@@ -270,7 +373,14 @@ def main():
                                           drop_last=a.if_drop_last)
         print(f"intraday features for {len(intraday)} assets: "
               f"{len(next(iter(intraday.values())).columns) if intraday else 0} cols", flush=True)
-    D = build(R, S, a.horizon, a.window, intraday, a.if_lag)
+    alt = load_alt_features(a.alt_dir, R.index) if a.alt_dir else None
+    if alt is not None:
+        print(f"alt features: {alt.shape[1]} cols, non-null frac={alt.notna().mean().mean():.2f}", flush=True)
+    cot = load_cot_features(a.alt_dir, R.index) if (a.alt_dir and a.use_cot) else None
+    if cot:
+        print(f"cot features for {len(cot)} assets: {sum(len(v.columns) for v in cot.values())} cols",
+              flush=True)
+    D = build(R, S, a.horizon, a.window, intraday, a.if_lag, alt, cot)
     P, X, Y, M = D["P"], D["X"], D["Y"], D["M"]
     scal = D["SC"]
     times = M["time"].dt.tz_localize(None).to_numpy()
