@@ -30,7 +30,7 @@ CODES = {"SIL": "SILmain", "GC": "GCmain", "HG": "HGmain", "PL": "PLmain", "CL":
 SYMS = list(CODES.values())
 
 
-def load_px(dirpath, start, auto=False, min_assets=6):
+def load_px(dirpath, start, auto=False, min_assets=6, min_amount=0):
     from tf_edge_scaling import load_ohlc
     from ml_panel_walkforward import load_rolls
     rolls_dir = os.path.join(dirpath, "rolls")
@@ -47,6 +47,21 @@ def load_px(dirpath, start, auto=False, min_assets=6):
         px[s] = c[~c.index.duplicated()]
     P = pd.DataFrame(px).sort_index()
     P = P[P.notna().sum(axis=1) >= min_assets]
+    if min_amount and min_amount > 0:
+        amt = {}
+        for s in P.columns:
+            p = os.path.join(dirpath, s + ".csv")
+            try:
+                ad = pd.read_csv(p, usecols=["time", "amount"])
+            except Exception:
+                continue
+            ad["time"] = pd.to_datetime(ad["time"], utc=True)
+            ad = ad.drop_duplicates("time").set_index("time")
+            ad.index = (ad.index + pd.Timedelta(hours=8)).normalize()
+            amt[s] = ad["amount"].sort_index()
+        A = pd.DataFrame(amt).reindex(P.index)
+        liq = A.rolling(20, min_periods=10).mean()
+        P = P.where(liq >= min_amount)
     P = P[P.index >= pd.Timestamp(start, tz="UTC")]
     return P
 
@@ -111,8 +126,9 @@ def main():
     ap.add_argument("--cost-bps", type=float, default=None, help="flat per-side cost in bps")
     ap.add_argument("--rebal-dow", type=int, default=2, help="0=Mon..4=Fri")
     ap.add_argument("--only", default="", help="comma list to restrict the universe")
+    ap.add_argument("--min-amount", type=float, default=0.0, help="min 20d avg turnover (native ccy)")
     a = ap.parse_args()
-    P = load_px(a.dir, a.start, a.auto, a.min_assets)
+    P = load_px(a.dir, a.start, a.auto, a.min_assets, a.min_amount)
     if a.only:
         keep = [s.strip() for s in a.only.split(",") if s.strip() in P.columns]
         P = P[keep]
