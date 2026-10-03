@@ -59,7 +59,8 @@ def cot_series(C, idx, col, lag=4, sign=1.0):
 def build_signals(P, cot_csv):
     R = np.log(P).diff()
     R[R.abs() > 0.15] = np.nan
-    sig = {"mom": np.log(P).diff(60), "rev": -np.log(P).diff(5), "vol": -R.rolling(60).std()}
+    sig = {"mom": np.log(P).diff(60), "rev": -np.log(P).diff(5), "rev20": -np.log(P).diff(20),
+           "vol": -R.rolling(60).std()}
     if cot_csv and os.path.exists(cot_csv):
         C = pd.read_csv(cot_csv, index_col=0, parse_dates=True)
         idx = pd.Index(P.index.tz_localize(None))
@@ -75,7 +76,8 @@ def build_signals(P, cot_csv):
     return sig, R
 
 
-def backtest(P, sig, R, cost_scale=1.0, target_vol=0.10, frac=0.3, rebal_dow=2):
+def backtest(P, sig, R, cost_scale=1.0, target_vol=0.10, frac=0.3, rebal_dow=2,
+             flat_cost_bps=None):
     out = {}
     for k, s in sig.items():
         cols = [c for c in s.columns if c in R.columns]
@@ -90,7 +92,7 @@ def backtest(P, sig, R, cost_scale=1.0, target_vol=0.10, frac=0.3, rebal_dow=2):
         held = w.where(reb).ffill().fillna(0.0)
         held = held.sub(held.mean(axis=1), axis=0)
         gross = (held.shift(1) * Ri).sum(axis=1)
-        cb = np.array([COST_BPS.get(x, 3.0) * cost_scale for x in cols])
+        cb = np.array([(flat_cost_bps if flat_cost_bps is not None else COST_BPS.get(x, 3.0)) * cost_scale for x in cols])
         cost = (held.diff().abs() * cb * 1e-4).sum(axis=1)
         pnl = (gross - cost).fillna(0.0)
         out[k] = pnl * (target_vol / np.sqrt(252)) / (pnl.std() or 1)
@@ -106,11 +108,18 @@ def main():
     ap.add_argument("--frac", type=float, default=0.3, help="top/bottom fraction of the panel")
     ap.add_argument("--auto", action="store_true", help="discover all csvs in --dir")
     ap.add_argument("--min-assets", type=int, default=6)
+    ap.add_argument("--cost-bps", type=float, default=None, help="flat per-side cost in bps")
+    ap.add_argument("--rebal-dow", type=int, default=2, help="0=Mon..4=Fri")
+    ap.add_argument("--only", default="", help="comma list to restrict the universe")
     a = ap.parse_args()
     P = load_px(a.dir, a.start, a.auto, a.min_assets)
+    if a.only:
+        keep = [s.strip() for s in a.only.split(",") if s.strip() in P.columns]
+        P = P[keep]
     sig, R = build_signals(P, a.cot)
     print(f"panel {P.shape} {P.index[0].date()}..{P.index[-1].date()} signals={list(sig)}", flush=True)
-    res = backtest(P, sig, R, cost_scale=a.cost_scale, frac=a.frac)
+    res = backtest(P, sig, R, cost_scale=a.cost_scale, frac=a.frac, rebal_dow=a.rebal_dow,
+                   flat_cost_bps=a.cost_bps)
     for k, pnl in res.items():
         st = stats(pnl)
         yr = pnl.groupby(pnl.index.year).apply(lambda d: round(float(d.sum()), 3))
