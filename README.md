@@ -368,7 +368,7 @@ SKIP_QUOTE_CHECK=1 bash scripts/run_20h_demo.sh
 
 **`ALLOW_REAL_TRADING` 只管 `c`（实盘）**：`c` 模式下没设 `ALLOW_REAL_TRADING=1` 时，所有下单在本地被拒（防误操作）；`d` 模式不检查这个变量。可写在项目根 `.env`（参考 `.env.example`）。
 
-**模型权重**：MoE 默认从数据目录读 `best_moe_transformer.pth`。仓库**不带权重**，文件不存在时日志会打印「模型文件不存在，使用初始模型」并用随机初始化的模型继续跑，这种情况下的 DEMO 结果没有参考价值。请先训练（见「训练模型」）或改用 `grid` / `boll`。
+**模型权重**：MoE 默认从数据目录读 `best_moe_transformer.pth`。仓库**不带权重**，文件不存在时日志会打印「模型文件不存在，使用初始模型」并用随机初始化的模型继续跑，这种情况下的 DEMO 结果没有参考价值。请先训练（见「训练模型」）或改用 `grid` / `boll`。现成权重可从发行版下载（[Gitee](https://gitee.com/chenxi0328/tigertrade/releases/tag/weights-2026-10-03) / [GitHub](https://github.com/chenxi750328ai/tigertrade/releases/tag/weights-2026-10-03)），**仅供跑通流程，效果不负责**；Gitee 上的 `best_enhanced_transformer_peft.pth` 分两段，用 `cat part0 part1 > 原名` 合并。
 
 **数据目录**：默认 `~/trading_data`，可用环境变量 `TRADING_DATA_DIR` 或 `config/trading.json` 的 `data_dir` 改（Windows 示例：`setx TRADING_DATA_DIR D:\trading_data`）。仓库不带历史数据，K 线可用自己的 Tiger 账号通过 `get_future_bars` 拉取。
 
