@@ -12,7 +12,9 @@ import subprocess
 from datetime import datetime
 import re
 
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+sys.path.insert(0, _REPO_ROOT)
 
 
 def get_coverage_report():
@@ -24,7 +26,7 @@ def get_coverage_report():
         ['python', '-m', 'coverage', 'report', '--include=src/*', '--show-missing'],
         capture_output=True,
         text=True,
-        cwd='/home/cx/tigertrade'
+        cwd=_REPO_ROOT
     )
     
     return result.stdout
@@ -131,7 +133,7 @@ def create_test_templates(suggestions):
 
 import unittest
 import sys
-sys.path.insert(0, '/home/cx/tigertrade')
+sys.path.insert(0, {_REPO_ROOT!r})
 
 from src import {os.path.basename(file_path).replace('.py', '')} as module
 

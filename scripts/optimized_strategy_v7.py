@@ -8,7 +8,10 @@ import pandas as pd
 import numpy as np
 import json
 import sys
-sys.path.append('/home/cx/tigertrade/scripts')
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+sys.path.append(os.path.join(_REPO_ROOT, 'scripts'))
 from risk_management import RiskManager
 
 # 读取极限测试结果

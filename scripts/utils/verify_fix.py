@@ -5,7 +5,10 @@
 """
 
 import sys
-sys.path.insert(0, '/home/cx/tigertrade')
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+sys.path.insert(0, _REPO_ROOT)
 
 from src import tiger1 as t1
 import pandas as pd

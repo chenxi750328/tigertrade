@@ -1,7 +1,8 @@
 #!/bin/bash
 # 在 GitHub 上创建 tigertrade 仓库并推送当前分支（需 .env 中有 GITHUB_USER/GITHUB_PAT 或 GITHUB_USERNAME/GITHUB_TOKEN）
 set -e
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
 # 从 /home/cx/.env 或 /home/cx/agentfuture/.env 读取凭证（不打印 PAT）
 if [ -f /home/cx/.env ]; then

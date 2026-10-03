@@ -17,7 +17,9 @@ echo ""
 echo "========================================================================================================"
 
 # 切换到tigertrade目录
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DATA_DIR="${TRADING_DATA_DIR:-$HOME/trading_data}"
+cd "$REPO_ROOT"
 
 # ============================================
 # 可配置参数
@@ -119,7 +121,7 @@ echo ""
 # 获取实际使用的输出目录
 if [ -z "$OUTPUT_DIR" ]; then
     # 如果未指定，尝试找到最新的输出目录
-    ACTUAL_OUTPUT_DIR=$(ls -td /home/cx/trading_data/*_dataset 2>/dev/null | head -1)
+    ACTUAL_OUTPUT_DIR=$(ls -td "$DATA_DIR"/*_dataset 2>/dev/null | head -1)
 else
     ACTUAL_OUTPUT_DIR="$OUTPUT_DIR"
 fi

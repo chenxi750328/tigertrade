@@ -6,6 +6,7 @@ Tick数据采集器
 import pandas as pd
 from pathlib import Path
 from datetime import datetime
+from src.config import TradingConfig, data_path
 from tigeropen.tiger_open_config import TigerOpenClientConfig
 from tigeropen.quote.quote_client import QuoteClient
 
@@ -20,8 +21,8 @@ class TickDataCollector:
     - 数据去重和管理
     """
     
-    def __init__(self, symbol='SIL2603', save_dir='/home/cx/trading_data/ticks'):
-        self.symbol = symbol
+    def __init__(self, symbol=None, save_dir=data_path('ticks')):
+        self.symbol = symbol or TradingConfig.SYMBOL_SHORT
         self.save_dir = Path(save_dir)
         self.save_dir.mkdir(parents=True, exist_ok=True)
         

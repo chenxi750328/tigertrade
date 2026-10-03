@@ -1,6 +1,12 @@
 import pandas as pd
 import os
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import sys
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import data_path
+
 def fix_csv_format(file_path):
     # 读取原始CSV文件作为文本
     with open(file_path, 'r', encoding='utf-8') as f:
@@ -37,7 +43,7 @@ def fix_csv_format(file_path):
         return None
 
 if __name__ == "__main__":
-    file_path = "/home/cx/trading_data/trading_data_2026-01-19.csv"
+    file_path = data_path("trading_data_2026-01-19.csv")
     fixed_file_path = fix_csv_format(file_path)
     if fixed_file_path:
         # 替换原文件

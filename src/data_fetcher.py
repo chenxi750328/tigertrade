@@ -6,6 +6,11 @@ import time
 import glob
 import pytz
 import warnings
+try:
+    from src.config import TRADING_DATA_DIR
+except ImportError:
+    from config import TRADING_DATA_DIR
+
 warnings.filterwarnings("ignore")
 
 # 导入tiger相关库
@@ -77,7 +82,7 @@ def save_extended_data(symbol, period='1min', count=20000):
     获取并保存扩展的历史数据
     """
     # 确保数据目录存在
-    data_dir = '/home/cx/trading_data'
+    data_dir = TRADING_DATA_DIR
     os.makedirs(data_dir, exist_ok=True)
     
     # 获取今天日期作为目录名
@@ -102,7 +107,7 @@ def save_extended_data(symbol, period='1min', count=20000):
     return True
 
 
-def aggregate_data_for_training(data_dir="/home/cx/trading_data", days=30):
+def aggregate_data_for_training(data_dir=TRADING_DATA_DIR, days=30):
     """
     聚合多天的数据用于训练
     """
@@ -231,7 +236,7 @@ def main():
         return
     
     # 保存准备好的特征数据
-    data_dir = '/home/cx/trading_data'
+    data_dir = TRADING_DATA_DIR
     today = datetime.now().strftime('%Y-%m-%d')
     day_dir = os.path.join(data_dir, today)
     

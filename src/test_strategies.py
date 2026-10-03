@@ -10,6 +10,11 @@ import json
 from datetime import datetime
 import pandas as pd
 
+try:
+    from src.config import data_path
+except ImportError:
+    from config import data_path
+
 # 添加当前目录到路径
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -268,7 +273,7 @@ class StrategyTester:
         """保存测试结果到文件"""
         try:
             # 创建结果目录
-            results_dir = '/home/cx/trading_data/strategy_tests'
+            results_dir = data_path('strategy_tests')
             os.makedirs(results_dir, exist_ok=True)
             
             # 生成文件名

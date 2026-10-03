@@ -7,12 +7,17 @@ import torch
 import torch.nn as nn
 from scipy.optimize import minimize_scalar
 import warnings
+try:
+    from src.config import TRADING_DATA_DIR
+except ImportError:
+    from config import TRADING_DATA_DIR
+
 warnings.filterwarnings("ignore")
 
 class DataDrivenOptimizer:
     """基于数据分析的模型参数优化器"""
     
-    def __init__(self, data_dir='/home/cx/trading_data'):
+    def __init__(self, data_dir=TRADING_DATA_DIR):
         self.data_dir = data_dir
         self.feature_importance = {}
         

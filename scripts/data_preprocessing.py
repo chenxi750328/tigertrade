@@ -11,6 +11,13 @@ from pathlib import Path
 import json
 from datetime import datetime
 
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import sys
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import data_path
+
 class TigerTradeDataProcessor:
     """数据预处理器"""
     
@@ -375,9 +382,9 @@ def _ensure_sample_data(input_path):
 def main():
     """主函数"""
     # 配置：优先使用原始数据，否则用项目内 data/raw 或自动生成示例
-    default_input = "/home/cx/trading_data/large_dataset/full_20260121_100827.csv"
+    default_input = data_path("large_dataset/full_20260121_100827.csv")
     input_file = _ensure_sample_data(default_input)
-    output_dir = "/home/cx/tigertrade/data/processed"
+    output_dir = os.path.join(_REPO_ROOT, "data/processed")
     
     # 执行预处理
     processor = TigerTradeDataProcessor(input_file, output_dir)

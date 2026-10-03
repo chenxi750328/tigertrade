@@ -11,6 +11,8 @@ import subprocess
 import sys
 import os
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 # 添加项目路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -55,10 +57,10 @@ def show_system_status():
         print(f"\n[{datetime.now()}] 📝 最近日志:")
         try:
             log_files = [
-                '/home/cx/tigertrade/docs/test_output_all_phase2.log',
-                '/home/cx/tigertrade/docs/test_output_phase4.log',
-                '/home/cx/tigertrade/docs/test_output_phase2.log',
-                '/home/cx/tigertrade/docs/test_output_phase3.log'
+                os.path.join(_REPO_ROOT, 'docs/test_output_all_phase2.log'),
+                os.path.join(_REPO_ROOT, 'docs/test_output_phase4.log'),
+                os.path.join(_REPO_ROOT, 'docs/test_output_phase2.log'),
+                os.path.join(_REPO_ROOT, 'docs/test_output_phase3.log')
             ]
             
             found_recent_logs = False

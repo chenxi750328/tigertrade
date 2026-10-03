@@ -1,7 +1,8 @@
 #!/bin/bash
 # DEMO 20小时运行监控脚本
 
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
 LOG_FILE="demo_run_20h_$(date +%Y%m%d)_*.log"
 LATEST_LOG=$(ls -t $LOG_FILE 2>/dev/null | head -1)

@@ -7,7 +7,9 @@
 """
 import os
 import sys
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+sys.path.insert(0, _REPO_ROOT)
 
 print("="*70)
 print("按照1、2、3的顺序实施改进方案")

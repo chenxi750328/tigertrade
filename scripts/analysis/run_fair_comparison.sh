@@ -1,10 +1,11 @@
 #!/bin/bash
 # 运行公平对比测试
 
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$REPO_ROOT"
 
 # 查找训练数据文件
-DATA_FILE=$(find /home/cx/trading_data -name "training_data_from_klines*.csv" -type f | head -1)
+DATA_FILE=$(find "${TRADING_DATA_DIR:-$HOME/trading_data}" -name "training_data_from_klines*.csv" -type f | head -1)
 
 if [ -z "$DATA_FILE" ]; then
     echo "⚠️ 未找到训练数据文件，将使用默认路径"

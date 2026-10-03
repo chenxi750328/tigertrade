@@ -15,6 +15,11 @@ from pathlib import Path
 from datetime import datetime
 import json
 
+try:
+    from src.config import data_path
+except ImportError:
+    from config import data_path
+
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # 设置随机种子
@@ -288,8 +293,8 @@ def main():
     
     # 配置
     config = {
-        'train_file': '/home/cx/trading_data/train_raw_features.csv',
-        'val_file': '/home/cx/trading_data/val_raw_features.csv',
+        'train_file': data_path('train_raw_features.csv'),
+        'val_file': data_path('val_raw_features.csv'),
         'sequence_length': 128,      # 用过去128个时间点
         'predict_horizon': 10,       # 预测10个时间点后的走势
         'd_model': 128,              # Transformer维度

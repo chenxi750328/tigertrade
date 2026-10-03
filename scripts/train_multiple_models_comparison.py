@@ -19,6 +19,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from src.config import TRADING_DATA_DIR
 from src.strategies import llm_strategy
 from src.strategies.large_transformer_strategy import LargeTradingTransformer, LargeTransformerStrategy
 from src.strategies.enhanced_transformer_strategy import EnhancedTradingTransformer, EnhancedTransformerStrategy
@@ -34,17 +35,70 @@ from src.strategies.advanced_data_augmentation import AdvancedDataAugmentation
 from src.strategies.moe_transformer import MoETradingTransformerWithProfit
 from src.algorithm_version import get_current_version
 
+_real_cuda_available = torch.cuda.is_available
+
+MODEL_TRAINERS = {
+    "lstm": "train_lstm_model",                  # best_lstm_improved.pth
+    "transformer": "train_transformer_model",    # best_transformer_with_profit.pth
+    "gru": "train_gru_model",                    # best_gru_with_profit.pth
+    "enhanced": "train_enhanced_transformer_model",  # best_enhanced_transformer_peft.pth
+    "moe": "train_moe_transformer_model",        # best_moe_transformer.pth
+}
+
 class ModelComparisonTrainer:
     """多模型对比训练器"""
     
-    def __init__(self, data_dir='/home/cx/trading_data'):
+    def __init__(self, data_dir=TRADING_DATA_DIR, data_file=None, seq_length=None, max_samples=150000,
+                 epochs=50, models=None, device=None, gpu_until=None):
         self.data_dir = data_dir
-        self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+        self.data_file = data_file
+        self.seq_length = seq_length
+        self.max_samples = max_samples
+        self.epochs = epochs
+        self.models = models or list(MODEL_TRAINERS)
+        self.forced_device = device
+        self.gpu_until = gpu_until
+        self.device = None
+        self._refresh_device()
         
         # 模型结果存储
         self.results = {}
         
+    def _refresh_device(self):
+        """每个模型开训前重新选设备：--device 强制；过了 --gpu-until 时刻、或没有 GPU 时用 CPU。"""
+        use_cuda = _real_cuda_available()
+        if self.forced_device:
+            use_cuda = self.forced_device == 'cuda' and use_cuda
+        elif self.gpu_until and datetime.now().strftime('%H:%M') >= self.gpu_until:
+            use_cuda = False
+        # 策略类在构造时各自用 torch.cuda.is_available() 选设备，这里统一拦住
+        torch.cuda.is_available = (lambda: True) if use_cuda else (lambda: False)
+        self.device = torch.device('cuda' if use_cuda else 'cpu')
+        print(f"🖥️  训练设备: {self.device}")
+
     def load_training_data(self):
+        if self.data_file:
+            return self._load_data_file(self.data_file)
+        return self._load_latest_training_data()
+
+    def _load_data_file(self, path):
+        """--data 指定的文件：已是多周期特征表就直接用；是 1 分钟 OHLCV 就先转换。"""
+        path = os.path.expanduser(path)
+        df = pd.read_csv(path, nrows=5)
+        if 'price_current' in df.columns:
+            df = pd.read_csv(path)
+        else:
+            from scripts.build_training_table import load_ohlcv, build_table
+            print(f"{path} 是 OHLCV，先转换成多周期特征表")
+            df = build_table(load_ohlcv(path))
+        if 'current_position' not in df.columns:
+            df['current_position'] = 0
+        print(f"加载数据文件: {path}，形状 {df.shape}")
+        self._feats_cache = path + '.feats_hybrid.npy'
+        self._feats_source = path
+        return df
+
+    def _load_latest_training_data(self):
         """加载训练数据"""
         print("\n" + "="*70)
         print("加载训练数据")
@@ -65,7 +119,7 @@ class ModelComparisonTrainer:
                 print(f"数据列: {df.columns.tolist()[:10]}...")
                 return df
             raise FileNotFoundError(
-                "未找到训练数据文件（/home/cx/trading_data/training_data_multitimeframe_*.csv 为空，"
+                f"未找到训练数据文件（{self.data_dir}/training_data_multitimeframe_*.csv 为空，"
                 f"且 {processed_train} 也不存在）。请先运行 scripts/merge_recent_data_and_train.py 生成数据。"
             )
         
@@ -96,78 +150,65 @@ class ModelComparisonTrainer:
         
         return df
     
-    def prepare_data_for_model(self, df, model_type='lstm', seq_length=50):
-        """为不同模型准备数据"""
+    def prepare_data_for_model(self, df, model_type='lstm', seq_length=50, horizon=120):
+        """为不同模型准备数据。每行特征只算一次，再用滑动窗口切序列。
+
+        标签：未来 horizon 根内最大涨幅/跌幅超过 0.3% 且两者相差 ≥0.2% 时为买(1)/卖(2)，否则不操作(0)。
+        训练/验证按时间 80/20 切分，中间空出 horizon 根，避免标签跨界泄漏。
+        """
         print(f"\n为{model_type}模型准备数据（序列长度={seq_length}）...")
-        
-        # 使用LSTM策略的数据准备方法
         strategy = llm_strategy.LLMTradingStrategy(mode='hybrid', predict_profit=True)
-        strategy._seq_length = seq_length
-        
-        X, y, y_profit = [], [], []
-        
-        for i in range(seq_length, len(df)):
-            try:
-                historical_data = df.iloc[i-seq_length:i+1]
-                sequence = strategy.prepare_sequence_features(historical_data, len(historical_data)-1, seq_length)
-                
-                # 标签生成（与训练时一致）
-                current_price = df.iloc[i]['price_current']
-                if i + 120 < len(df):
-                    future_prices = df.iloc[i+1:i+121]['price_current'].values
-                    buy_profit = (np.max(future_prices) - current_price) / current_price
-                    sell_profit = (current_price - np.min(future_prices)) / current_price
-                    
-                    profit_threshold = 0.003
-                    min_diff = 0.002
-                    current_position = int(df.iloc[i].get('current_position', 0))
-                    
-                    if current_position > 0:
-                        if sell_profit > profit_threshold:
-                            label = 2  # 卖出
-                        elif buy_profit > profit_threshold:
-                            label = 1  # 买入
-                        else:
-                            label = 0  # 不操作
-                    else:
-                        if abs(buy_profit - sell_profit) >= min_diff:
-                            if buy_profit > sell_profit and buy_profit > profit_threshold:
-                                label = 1  # 买入
-                            elif sell_profit > buy_profit and sell_profit > profit_threshold:
-                                label = 2  # 卖出
-                            else:
-                                label = 0  # 不操作
-                        else:
-                            label = 0  # 不操作
-                    
-                    # 收益率标签
-                    if label == 1:
-                        actual_profit = buy_profit
-                    elif label == 2:
-                        actual_profit = sell_profit
-                    else:
-                        actual_profit = 0.0
-                    
-                    X.append(sequence)
-                    y.append(label)
-                    y_profit.append(actual_profit)
-            except Exception as e:
-                continue
-        
-        X = np.array(X)
-        y = np.array(y)
-        y_profit = np.array(y_profit)
-        
-        print(f"准备的数据形状: X={X.shape}, y={y.shape}, y_profit={y_profit.shape}")
-        
-        # 划分训练集和验证集
-        split_idx = int(len(X) * 0.8)
-        X_train, X_val = X[:split_idx], X[split_idx:]
-        y_train, y_val = y[:split_idx], y[split_idx:]
-        y_profit_train, y_profit_val = y_profit[:split_idx], y_profit[split_idx:]
-        
-        return (X_train, y_train, y_profit_train), (X_val, y_val, y_profit_val)
-    
+        df = df.reset_index(drop=True)
+        cache = getattr(self, '_feats_cache', None)
+        source = getattr(self, '_feats_source', None)
+        if cache and os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(source) \
+                and np.load(cache, mmap_mode='r').shape[0] == len(df):
+            print(f"复用特征缓存 {cache}")
+            feats = np.load(cache)
+        else:
+            feats = np.asarray([strategy.prepare_features(row) for _, row in df.iterrows()], dtype=np.float32)
+            if cache:
+                np.save(cache, feats)
+        feats = np.nan_to_num(feats, nan=0.0, posinf=0.0, neginf=0.0)
+        price = df['price_current'].to_numpy(dtype=np.float64)
+        n = len(df)
+
+        fut = pd.Series(price[::-1])
+        # 位置 i 的未来窗口为 (i, i+horizon]
+        fut_max = fut.rolling(horizon, min_periods=horizon).max()[::-1].shift(-1).to_numpy()
+        fut_min = fut.rolling(horizon, min_periods=horizon).min()[::-1].shift(-1).to_numpy()
+        buy_profit = (fut_max - price) / price
+        sell_profit = (price - fut_min) / price
+        label = np.zeros(n, dtype=np.int64)
+        separated = np.abs(buy_profit - sell_profit) >= 0.002
+        label[separated & (buy_profit > sell_profit) & (buy_profit > 0.003)] = 1
+        label[separated & (sell_profit > buy_profit) & (sell_profit > 0.003)] = 2
+        profit = np.where(label == 1, buy_profit, np.where(label == 2, sell_profit, 0.0)).astype(np.float32)
+
+        ends = np.arange(seq_length - 1, n - horizon - 1)
+        if len(ends) < 100:
+            raise ValueError(f"数据太少：{n} 行，序列 {seq_length} + 预测窗口 {horizon} 后只剩 {len(ends)} 个样本")
+        split = int(len(ends) * 0.8)
+        train_ends, val_ends = ends[:split], ends[split + horizon:]
+        cap_train = int(self.max_samples * 0.8) if self.max_samples else len(train_ends)
+        cap_val = int(self.max_samples * 0.2) if self.max_samples else len(val_ends)
+        if len(train_ends) > cap_train:
+            train_ends = train_ends[np.linspace(0, len(train_ends) - 1, cap_train).astype(int)]
+        if len(val_ends) > cap_val:
+            val_ends = val_ends[np.linspace(0, len(val_ends) - 1, cap_val).astype(int)]
+
+        windows = np.lib.stride_tricks.sliding_window_view(feats, seq_length, axis=0)  # (n-seq+1, F, seq)
+
+        def take(idx):
+            X = np.ascontiguousarray(windows[idx - seq_length + 1].transpose(0, 2, 1))
+            return X, label[idx], profit[idx]
+
+        train, val = take(train_ends), take(val_ends)
+        dist = np.bincount(train[1], minlength=3) / max(len(train[1]), 1)
+        print(f"训练 X={train[0].shape}，验证 X={val[0].shape}；训练集标签占比 不操作/买/卖 = "
+              f"{dist[0]:.2f}/{dist[1]:.2f}/{dist[2]:.2f}")
+        return train, val
+
     def train_lstm_model(self, train_data, val_data, seq_length=50):
         """训练LSTM模型（改进版）"""
         print("\n" + "="*70)
@@ -214,7 +255,7 @@ class ModelComparisonTrainer:
         patience = 10
         patience_counter = 0
         
-        for epoch in range(50):
+        for epoch in range(self.epochs):
             # 训练阶段
             strategy.model.train()
             train_loss = 0
@@ -295,7 +336,7 @@ class ModelComparisonTrainer:
             
             train_profit_str = f"{train_profit_mae:.6f}" if train_profit_mae is not None else "N/A"
             val_profit_str = f"{val_profit_mae:.6f}" if val_profit_mae is not None else "N/A"
-            print(f"Epoch {epoch+1}/50: Train Acc={train_acc:.4f}, Train Profit MAE={train_profit_str}, "
+            print(f"Epoch {epoch+1}/{self.epochs}: Train Acc={train_acc:.4f}, Train Profit MAE={train_profit_str}, "
                   f"Val Acc={val_acc:.4f}, Val Profit MAE={val_profit_str}")
             
             # 保存最佳模型
@@ -306,6 +347,7 @@ class ModelComparisonTrainer:
                 
                 model_path = os.path.join(self.data_dir, 'best_lstm_improved.pth')
                 torch.save({
+                    'seq_length': seq_length,
                     'model_state_dict': strategy.model.state_dict(),
                     'optimizer_state_dict': strategy.optimizer.state_dict(),
                     'epoch': epoch,
@@ -381,7 +423,7 @@ class ModelComparisonTrainer:
         patience = 10
         patience_counter = 0
         
-        for epoch in range(50):
+        for epoch in range(self.epochs):
             # 训练阶段
             model.train()
             train_loss = 0
@@ -462,7 +504,7 @@ class ModelComparisonTrainer:
             
             train_profit_str = f"{train_profit_mae:.6f}" if train_profit_mae is not None else "N/A"
             val_profit_str = f"{val_profit_mae:.6f}" if val_profit_mae is not None else "N/A"
-            print(f"Epoch {epoch+1}/50: Train Acc={train_acc:.4f}, Train Profit MAE={train_profit_str}, "
+            print(f"Epoch {epoch+1}/{self.epochs}: Train Acc={train_acc:.4f}, Train Profit MAE={train_profit_str}, "
                   f"Val Acc={val_acc:.4f}, Val Profit MAE={val_profit_str}")
             
             # 保存最佳模型
@@ -473,6 +515,7 @@ class ModelComparisonTrainer:
                 
                 model_path = os.path.join(self.data_dir, 'best_transformer_with_profit.pth')
                 torch.save({
+                    'seq_length': seq_length,
                     'model_state_dict': model.state_dict(),
                     'optimizer_state_dict': optimizer.state_dict(),
                     'epoch': epoch,
@@ -547,7 +590,7 @@ class ModelComparisonTrainer:
         patience = 10
         patience_counter = 0
         
-        for epoch in range(50):
+        for epoch in range(self.epochs):
             # 训练阶段
             model.train()
             train_loss = 0
@@ -628,7 +671,7 @@ class ModelComparisonTrainer:
             
             train_profit_str = f"{train_profit_mae:.6f}" if train_profit_mae is not None else "N/A"
             val_profit_str = f"{val_profit_mae:.6f}" if val_profit_mae is not None else "N/A"
-            print(f"Epoch {epoch+1}/50: Train Acc={train_acc:.4f}, Train Profit MAE={train_profit_str}, "
+            print(f"Epoch {epoch+1}/{self.epochs}: Train Acc={train_acc:.4f}, Train Profit MAE={train_profit_str}, "
                   f"Val Acc={val_acc:.4f}, Val Profit MAE={val_profit_str}")
             
             # 保存最佳模型
@@ -639,6 +682,7 @@ class ModelComparisonTrainer:
                 
                 model_path = os.path.join(self.data_dir, 'best_gru_with_profit.pth')
                 torch.save({
+                    'seq_length': seq_length,
                     'model_state_dict': model.state_dict(),
                     'optimizer_state_dict': optimizer.state_dict(),
                     'epoch': epoch,
@@ -797,7 +841,7 @@ class ModelComparisonTrainer:
         patience = 10
         patience_counter = 0
         
-        for epoch in range(50):
+        for epoch in range(self.epochs):
             # 训练阶段
             model.train()
             train_loss = 0
@@ -882,7 +926,7 @@ class ModelComparisonTrainer:
             
             train_profit_str = f"{train_profit_mae:.6f}" if train_profit_mae is not None else "N/A"
             val_profit_str = f"{val_profit_mae:.6f}" if val_profit_mae is not None else "N/A"
-            print(f"Epoch {epoch+1}/50: Train Acc={train_acc:.4f}, Train Profit MAE={train_profit_str}, "
+            print(f"Epoch {epoch+1}/{self.epochs}: Train Acc={train_acc:.4f}, Train Profit MAE={train_profit_str}, "
                   f"Val Acc={val_acc:.4f}, Val Profit MAE={val_profit_str}, LR={current_lr:.6f}")
             
             # 保存最佳模型
@@ -891,8 +935,9 @@ class ModelComparisonTrainer:
                 best_val_profit_mae = val_profit_mae if val_profit_mae else float('inf')
                 patience_counter = 0
                 
-                model_path = os.path.join(self.data_dir, 'best_enhanced_transformer_lora.pth')
+                model_path = os.path.join(self.data_dir, 'best_enhanced_transformer_peft.pth')
                 torch.save({
+                    'seq_length': seq_length,
                     'model_state_dict': model.state_dict(),
                     'optimizer_state_dict': optimizer.state_dict(),
                     'scheduler_state_dict': scheduler.state_dict(),
@@ -999,7 +1044,7 @@ class ModelComparisonTrainer:
         patience = 10
         patience_counter = 0
         
-        for epoch in range(50):
+        for epoch in range(self.epochs):
             # 训练阶段
             model.train()
             train_loss = 0
@@ -1142,7 +1187,7 @@ class ModelComparisonTrainer:
             
             train_profit_str = f"{train_profit_mae:.6f}" if train_profit_mae is not None else "N/A"
             val_profit_str = f"{val_profit_mae:.6f}" if val_profit_mae is not None else "N/A"
-            print(f"Epoch {epoch+1}/50: Train Acc={train_acc:.4f}, Train Profit MAE={train_profit_str}, "
+            print(f"Epoch {epoch+1}/{self.epochs}: Train Acc={train_acc:.4f}, Train Profit MAE={train_profit_str}, "
                   f"Val Acc={val_acc:.4f}, Val Profit MAE={val_profit_str}, "
                   f"MoE Aux Loss={total_moe_aux_loss/len(train_loader):.6f}, LR={current_lr:.6f}")
             
@@ -1153,6 +1198,7 @@ class ModelComparisonTrainer:
                     best_val_profit_mae = val_profit_mae
                 algo_version = get_current_version()
                 checkpoint = {
+                    'seq_length': seq_length,
                     'model_state_dict': model.state_dict(),
                     'val_acc': best_val_acc,
                     'val_profit_mae': best_val_profit_mae,
@@ -1232,47 +1278,45 @@ class ModelComparisonTrainer:
         total_samples = len(df)
         print(f"\n数据量: {total_samples:,} 个样本")
         
-        # 动态确定序列长度：覆盖尽可能多的历史成交情况
-        # 策略：平衡历史覆盖和GPU内存限制
-        # 注意：序列长度会影响GPU内存，需要根据GPU容量调整
-        if total_samples < 2000:
-            seq_length = min(100, int(total_samples * 0.3))  # 小数据集：使用30%的数据作为序列
-        elif total_samples < 10000:
-            seq_length = min(300, int(total_samples * 0.15))  # 中等数据集：使用15%的数据作为序列，最多300步（减少内存占用）
+        if self.seq_length:
+            seq_length = self.seq_length
         else:
-            seq_length = min(500, int(total_samples * 0.1))  # 大数据集：使用10%的数据作为序列，最多500步（减少内存占用）
-        
-        # 确保序列长度至少为50
-        seq_length = max(50, seq_length)
-        
-        print(f"📊 动态序列长度: {seq_length} 步")
-        print(f"   覆盖历史: {seq_length} 步 ≈ {seq_length/60:.1f} 小时（假设1分钟K线）")
-        print(f"   可用样本数: {total_samples - seq_length:,} 个")
-        print(f"   数据利用率: {(total_samples - seq_length)/total_samples*100:.1f}%")
-        
-        # 3. 准备数据
+            # 未指定时按数据量取，但不超过 128，避免显存和内存爆掉
+            seq_length = max(50, min(128, int(total_samples * 0.1)))
+        print(f"📊 序列长度: {seq_length} 步（≈ {seq_length/60:.1f} 小时，1 分钟线）")
+
         train_data, val_data = self.prepare_data_for_model(df, model_type='lstm', seq_length=seq_length)
-        
-        # 4. 训练LSTM模型（改进版）
-        self.train_lstm_model(train_data, val_data, seq_length)
-        
-        # 5. 训练Transformer模型（支持收益率预测）
-        self.train_transformer_model(train_data, val_data, seq_length)
-        
-        # 6. 训练GRU模型（支持收益率预测）
-        self.train_gru_model(train_data, val_data, seq_length)
-        
-        # 7. 训练Enhanced Transformer模型（保持大容量，使用大模型防过拟合方案：PEFT + 数据增强）
-        self.train_enhanced_transformer_model(train_data, val_data, seq_length)
-        
-        # 8. 训练MoE Transformer模型（使用MoE和稀疏注意力）
-        self.train_moe_transformer_model(train_data, val_data, seq_length)
-        
+
+        for name in self.models:
+            self._refresh_device()
+            getattr(self, MODEL_TRAINERS[name])(train_data, val_data, seq_length)
+
         # 6. 对比模型
         self.compare_models()
         
         print("\n✅ 训练和对比完成！")
 
+def main():
+    import argparse
+    ap = argparse.ArgumentParser(description="训练 strategy_config.json 里的模型（LSTM/Transformer/GRU/Enhanced/MoE），权重写到数据目录")
+    ap.add_argument("--data", help="训练数据：多周期特征表，或 1 分钟 OHLCV（time,open,high,low,close,volume，自动转换）。"
+                                   "不填则用数据目录里最新的 training_data_multitimeframe_*.csv")
+    ap.add_argument("--seq-length", type=int, default=None, help="序列长度，默认按数据量取 50~128")
+    ap.add_argument("--max-samples", type=int, default=150000, help="样本上限（训练+验证），超过时均匀抽样；0 表示不限")
+    ap.add_argument("--epochs", type=int, default=50)
+    ap.add_argument("--models", default=",".join(MODEL_TRAINERS), help=f"逗号分隔，可选 {','.join(MODEL_TRAINERS)}")
+    ap.add_argument("--device", choices=["cuda", "cpu"], help="强制设备；默认有 GPU 用 GPU")
+    ap.add_argument("--gpu-until", help="HH:MM，此时刻之后开训的模型改用 CPU（如 03:00）")
+    args = ap.parse_args()
+    models = [m.strip() for m in args.models.split(",") if m.strip()]
+    unknown = [m for m in models if m not in MODEL_TRAINERS]
+    if unknown:
+        ap.error(f"未知模型 {unknown}")
+    ModelComparisonTrainer(
+        data_file=args.data, seq_length=args.seq_length, max_samples=args.max_samples or None,
+        epochs=args.epochs, models=models, device=args.device, gpu_until=args.gpu_until,
+    ).run()
+
+
 if __name__ == "__main__":
-    trainer = ModelComparisonTrainer()
-    trainer.run()
+    main()

@@ -18,7 +18,12 @@ from datetime import datetime
 import matplotlib.pyplot as plt
 import glob
 
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
+
+sys.path.insert(0, _REPO_ROOT)
 
 try:
     from src.strategies.llm_strategy import TradingLSTM, LLMTradingStrategy
@@ -29,7 +34,7 @@ except ImportError:
 class SequenceLengthTester:
     """动态序列长度测试器"""
     
-    def __init__(self, data_dir='/home/cx/trading_data', 
+    def __init__(self, data_dir=TRADING_DATA_DIR, 
                  min_length=10, max_length=500, step=50,  # 增大步长以加快测试
                  convergence_window=3, convergence_threshold=0.02):  # 放宽收敛条件
         """
@@ -505,7 +510,7 @@ class SequenceLengthTester:
             plt.savefig(output_file)
             print(f"📊 图表已保存到: {output_file}")
         else:
-            plt.savefig(f'/home/cx/trading_data/sequence_length_test_{datetime.now().strftime("%Y%m%d_%H%M%S")}.png')
+            plt.savefig(f'{TRADING_DATA_DIR}/sequence_length_test_{datetime.now().strftime("%Y%m%d_%H%M%S")}.png')
         
         plt.close()
     
@@ -515,7 +520,7 @@ class SequenceLengthTester:
             return
         
         if output_file is None:
-            output_file = f'/home/cx/trading_data/sequence_length_test_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
+            output_file = f'{TRADING_DATA_DIR}/sequence_length_test_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
         
         with open(output_file, 'w', encoding='utf-8') as f:
             json.dump(self.results, f, indent=2, ensure_ascii=False)
@@ -526,7 +531,7 @@ class SequenceLengthTester:
 def main():
     """主函数"""
     tester = SequenceLengthTester(
-        data_dir='/home/cx/trading_data',
+        data_dir=TRADING_DATA_DIR,
         min_length=10,
         max_length=500,
         step=20,

@@ -78,11 +78,8 @@ def _fetch_orders_from_tiger_direct(limit=1000):
         acc = getattr(config, "account", None)
         if not acc:
             return None, "openapicfg_dem 中 account 为空"
-        try:
-            from src import tiger1 as t1
-            symbol_api = t1._to_api_identifier(getattr(t1, "FUTURE_SYMBOL", "SIL.COMEX.202603"))
-        except Exception:
-            symbol_api = "SIL2603"
+        from src.config import TradingConfig
+        symbol_api = TradingConfig.SYMBOL_SHORT
         orders = client.get_orders(
             account=acc,
             symbol=symbol_api,
@@ -147,11 +144,8 @@ def analyze_backend_orders_and_positions(orders, positions=None):
     }
     # 从持仓 API 获取真实持仓（若可用）
     if positions is not None and len(positions) > 0:
-        try:
-            from src import tiger1 as t1
-            symbol_api = t1._to_api_identifier(getattr(t1, "FUTURE_SYMBOL", "SIL.COMEX.202603"))
-        except Exception:
-            symbol_api = "SIL2603"
+        from src.config import TradingConfig
+        symbol_api = TradingConfig.SYMBOL_SHORT
         total = 0
         for p in positions:
             obj = p if not isinstance(p, dict) else p
@@ -224,7 +218,7 @@ def load_trading_history():
         from src.api_adapter import api_manager
         if api_manager.trade_api and hasattr(api_manager.trade_api, 'get_orders'):
             from src import tiger1 as t1
-            symbol_to_query = t1._to_api_identifier('SIL.COMEX.202603')
+            symbol_to_query = t1._to_api_identifier(t1.FUTURE_SYMBOL)
             orders = api_manager.trade_api.get_orders(
                 account=getattr(api_manager, '_account', None),
                 symbol=symbol_to_query,

@@ -16,6 +16,9 @@ from pathlib import Path
 import json
 from datetime import datetime
 
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 class AdvancedBacktester:
     """高级回测系统"""
     
@@ -331,7 +334,7 @@ class AdvancedBacktester:
         
         return target_achieved
     
-    def save_results(self, output_dir: str = "/home/cx/tigertrade/results"):
+    def save_results(self, output_dir: str = os.path.join(_REPO_ROOT, "results")):
         """保存回测结果"""
         output_path = Path(output_dir)
         output_path.mkdir(parents=True, exist_ok=True)
@@ -371,8 +374,8 @@ def main():
     print("="*70)
     
     # 配置
-    model_path = "/home/cx/tigertrade/models/transformer_best.pth"
-    data_path = "/home/cx/tigertrade/data/processed/test.csv"
+    model_path = os.path.join(_REPO_ROOT, "models/transformer_best.pth")
+    data_path = os.path.join(_REPO_ROOT, "data/processed/test.csv")
     
     # 检查文件
     if not Path(model_path).exists():

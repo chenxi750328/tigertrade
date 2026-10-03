@@ -33,7 +33,10 @@ echo "配置参数"
 echo "========================================================================"
 
 # 配置参数
-SYMBOL=${1:-"SIL2603"}  # 期货代码，默认SIL2603
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DATA_DIR="${TRADING_DATA_DIR:-$HOME/trading_data}"
+# 合约默认取 config/trading.json（或环境变量 TRADING_SYMBOL）
+SYMBOL="${1:-$(cd "$REPO_ROOT" && python3 -c 'import sys; sys.path.insert(0, "src"); from config import TradingConfig; print(TradingConfig.SYMBOL_SHORT)')}"
 DAYS=${2:-90}            # 采集天数，默认90天
 USE_REAL_API="true"      # 强制使用真实API
 
@@ -43,7 +46,7 @@ echo "使用真实API: $USE_REAL_API"
 echo ""
 
 # 检查API配置
-CONFIG_PATH="/home/cx/openapicfg_dem"
+CONFIG_PATH="${TIGER_CONFIG_PATH:-$REPO_ROOT/openapicfg_dem}"
 if [ ! -d "$CONFIG_PATH" ]; then
     echo "❌ API配置目录不存在: $CONFIG_PATH"
     exit 1
@@ -52,7 +55,7 @@ echo "✅ API配置目录: $CONFIG_PATH"
 echo ""
 
 # 创建输出目录
-OUTPUT_DIR="/home/cx/tigertrade/data"
+OUTPUT_DIR="$REPO_ROOT/data"
 mkdir -p "$OUTPUT_DIR"
 echo "✅ 输出目录: $OUTPUT_DIR"
 echo ""
@@ -63,7 +66,7 @@ echo "========================================================================"
 echo ""
 
 # 执行数据采集
-cd /home/cx/tigertrade
+cd "$REPO_ROOT"
 
 python3 src/collect_large_dataset.py \
   --symbol "$SYMBOL" \

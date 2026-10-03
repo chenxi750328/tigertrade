@@ -13,6 +13,9 @@ import numpy as np
 from typing import Dict, List, Tuple
 
 
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 class DataCollectionValidator:
     """数据采集验证器"""
     
@@ -389,7 +392,7 @@ def force_real_api_initialization():
         
         # 检查配置文件
         import os
-        config_path = '/home/cx/openapicfg_dem'
+        config_path = os.path.join(_REPO_ROOT, 'openapicfg_dem')
         
         if not os.path.exists(config_path):
             raise RuntimeError(f"❌ API配置目录不存在: {config_path}")

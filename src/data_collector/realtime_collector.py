@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from tigeropen.common.consts import BarPeriod
 from tigeropen.quote.quote_client import QuoteClient
 from tigeropen.tiger_open_config import TigerOpenClientConfig
+from src.config import TradingConfig
 
 
 class RealTimeDataCollector:
@@ -21,11 +22,11 @@ class RealTimeDataCollector:
     - 异常处理和重试
     
     使用示例：
-        collector = RealTimeDataCollector(symbol='SIL2603')
+        collector = RealTimeDataCollector()  # 合约默认取 config/trading.json
         data = collector.get_latest_klines(period='1m', count=100)
     """
     
-    def __init__(self, symbol='SIL2603', config_path='./openapicfg_dem'):
+    def __init__(self, symbol=None, config_path='./openapicfg_dem'):
         """
         初始化
         
@@ -33,7 +34,7 @@ class RealTimeDataCollector:
             symbol: 合约代码
             config_path: Tiger API配置路径
         """
-        self.symbol = symbol
+        self.symbol = symbol or TradingConfig.SYMBOL_SHORT
         self.config_path = config_path
         
         # 初始化Tiger API客户端

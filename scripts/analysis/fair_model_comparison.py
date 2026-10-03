@@ -7,7 +7,12 @@
 
 import sys
 import os
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
+
+sys.path.insert(0, _REPO_ROOT)
 
 import torch
 import torch.nn as nn
@@ -38,8 +43,8 @@ class FairModelComparison:
         
         # 尝试从默认位置加载
         data_dirs = [
-            '/home/cx/trading_data',
-            '/home/cx/tigertrade/trading_data'
+            TRADING_DATA_DIR,
+            os.path.join(_REPO_ROOT, 'trading_data')
         ]
         
         for data_dir in data_dirs:
@@ -342,7 +347,7 @@ class FairModelComparison:
             all_results.append(transformer_result)
         
         # 保存结果
-        output_file = f"/home/cx/tigertrade/docs/fair_comparison_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        output_file = f"{_REPO_ROOT}/docs/fair_comparison_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         with open(output_file, 'w', encoding='utf-8') as f:
             json.dump(all_results, f, indent=2, ensure_ascii=False)
         

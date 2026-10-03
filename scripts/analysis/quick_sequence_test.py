@@ -6,7 +6,12 @@
 
 import sys
 import os
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
+
+sys.path.insert(0, _REPO_ROOT)
 
 from scripts.analysis.sequence_length_tester import SequenceLengthTester
 import json
@@ -21,7 +26,7 @@ def quick_test():
     key_lengths = [10, 50, 100, 150, 200, 250, 300]
     
     tester = SequenceLengthTester(
-        data_dir='/home/cx/trading_data',
+        data_dir=TRADING_DATA_DIR,
         min_length=10,
         max_length=300,
         step=50,
@@ -113,7 +118,7 @@ def quick_test():
         print("="*60)
         
         # 保存结果
-        output_file = f'/home/cx/trading_data/quick_sequence_test_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
+        output_file = f'{TRADING_DATA_DIR}/quick_sequence_test_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
         with open(output_file, 'w', encoding='utf-8') as f:
             json.dump({
                 'results': tester.results,

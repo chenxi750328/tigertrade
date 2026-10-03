@@ -4,6 +4,9 @@
 """
 
 import sys
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 sys.path.insert(0, '/home/cx/agentfuture')
 
 from src.coordinator.master_agent import TaskQueue
@@ -26,12 +29,12 @@ def add_tigertrade_tasks():
             "description": "🤖 训练Transformer模型预测未来收益",
             "details": {
                 "model_type": "Transformer",
-                "input_data": "/home/cx/tigertrade/data/processed/train.csv",
+                "input_data": os.path.join(_REPO_ROOT, "data/processed/train.csv"),
                 "target": "target_return_5",
                 "features": 57,
                 "epochs": 100,
                 "batch_size": 64,
-                "output": "/home/cx/tigertrade/models/transformer_v1.pth"
+                "output": os.path.join(_REPO_ROOT, "models/transformer_v1.pth")
             },
             "priority": "high",
             "estimated_time": "2小时",
@@ -41,8 +44,8 @@ def add_tigertrade_tasks():
             "type": "strategy_backtest",
             "description": "📊 策略回测：评估盈利能力",
             "details": {
-                "model": "/home/cx/tigertrade/models/transformer_v1.pth",
-                "test_data": "/home/cx/tigertrade/data/processed/test.csv",
+                "model": os.path.join(_REPO_ROOT, "models/transformer_v1.pth"),
+                "test_data": os.path.join(_REPO_ROOT, "data/processed/test.csv"),
                 "metrics": [
                     "总收益率",
                     "月度收益率 (目标: 20%)",
@@ -51,7 +54,7 @@ def add_tigertrade_tasks():
                     "胜率",
                     "盈亏比"
                 ],
-                "output": "/home/cx/tigertrade/backtest_results/"
+                "output": os.path.join(_REPO_ROOT, "backtest_results")
             },
             "priority": "high",
             "estimated_time": "1小时",
@@ -72,7 +75,7 @@ def add_tigertrade_tasks():
                     "max_position": "30%",
                     "stop_loss": "2%"
                 },
-                "output": "/home/cx/tigertrade/src/risk/"
+                "output": os.path.join(_REPO_ROOT, "src/risk")
             },
             "priority": "medium",
             "estimated_time": "2小时",
@@ -90,7 +93,7 @@ def add_tigertrade_tasks():
                     "时间序列模式挖掘"
                 ],
                 "output_format": "可解释的指标（类似RSI/MACD）",
-                "output": "/home/cx/tigertrade/analysis/custom_features.md"
+                "output": os.path.join(_REPO_ROOT, "analysis/custom_features.md")
             },
             "priority": "medium",
             "estimated_time": "3小时",
@@ -106,7 +109,7 @@ def add_tigertrade_tasks():
                     "模型融合（集成学习）",
                     "交叉验证"
                 ],
-                "output": "/home/cx/tigertrade/models/ensemble/"
+                "output": os.path.join(_REPO_ROOT, "models/ensemble")
             },
             "priority": "low",
             "estimated_time": "3小时",

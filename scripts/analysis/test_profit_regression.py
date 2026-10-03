@@ -6,7 +6,12 @@
 
 import sys
 import os
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
+
+sys.path.insert(0, _REPO_ROOT)
 
 import pandas as pd
 import numpy as np
@@ -16,8 +21,8 @@ from src.strategies.llm_strategy import LLMTradingStrategy
 def load_training_data():
     """加载训练数据"""
     data_dirs = [
-        '/home/cx/trading_data',
-        '/home/cx/tigertrade/trading_data'
+        TRADING_DATA_DIR,
+        os.path.join(_REPO_ROOT, 'trading_data')
     ]
     
     for data_dir in data_dirs:
@@ -237,7 +242,7 @@ def main():
     print(f"     改进: {improvement:+.4f} ({improvement/results_classification['profit_accuracy']*100:+.2f}%)")
     
     # 保存结果
-    results_file = f"/home/cx/tigertrade/docs/profit_regression_comparison_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
+    results_file = f"{_REPO_ROOT}/docs/profit_regression_comparison_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
     with open(results_file, 'w', encoding='utf-8') as f:
         f.write("# 收益率回归训练效果对比\n\n")
         f.write(f"**测试时间**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n")

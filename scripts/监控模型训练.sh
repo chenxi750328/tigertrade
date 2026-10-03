@@ -1,7 +1,8 @@
 #!/bin/bash
 # 监控模型训练进度
 
-LOG_DIR="/home/cx/tigertrade/logs"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LOG_DIR="$REPO_ROOT/logs"
 LATEST_LOG=$(ls -t $LOG_DIR/training_*.log 2>/dev/null | head -1)
 
 if [ -z "$LATEST_LOG" ]; then

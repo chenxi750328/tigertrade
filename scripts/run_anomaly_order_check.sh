@@ -6,7 +6,8 @@
 #   cron 定期（如每 30 分钟）: 0,30 * * * * cd /home/cx/tigertrade && bash scripts/run_anomaly_order_check.sh >> logs/anomaly_order_check.log 2>&1
 
 set -e
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 mkdir -p logs
 LOG="logs/anomaly_order_check.log"
 

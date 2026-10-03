@@ -11,6 +11,11 @@ import glob
 import argparse
 from typing import Tuple, Optional
 import warnings
+try:
+    from src.config import TRADING_DATA_DIR
+except ImportError:
+    from config import TRADING_DATA_DIR
+
 warnings.filterwarnings("ignore")
 
 class RLTradingNetwork(nn.Module):
@@ -110,7 +115,7 @@ class ReplayBuffer:
 
 class RLTradingStrategy:
     """基于强化学习的交易策略"""
-    def __init__(self, data_dir='/home/cx/trading_data', model_path=None, learning_rate=1e-4):
+    def __init__(self, data_dir=TRADING_DATA_DIR, model_path=None, learning_rate=1e-4):
         # 强制使用GPU
         if torch.cuda.is_available():
             self.device = torch.device('cuda')

@@ -6,13 +6,15 @@ import sys
 import urllib.request
 from pathlib import Path
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 DEFAULT_REPO = "chenxi750328ai/tigertrade"
 
 
 def load_token():
     for p in [
         Path(__file__).resolve().parents[1] / ".env",
-        Path("/home/cx/tigertrade/.env"),
+        Path(os.path.join(_REPO_ROOT, ".env")),
         Path("/home/cx/agentfuture/.env"),
         Path("/home/cx/.env"),
     ]:

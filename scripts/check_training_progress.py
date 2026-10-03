@@ -5,9 +5,15 @@ import os
 import time
 from datetime import datetime
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import sys
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import TRADING_DATA_DIR
+
 def check_training_progress():
     """检查训练进度"""
-    data_dir = '/home/cx/trading_data'
+    data_dir = TRADING_DATA_DIR
     
     print("="*70)
     print("训练进度检查")

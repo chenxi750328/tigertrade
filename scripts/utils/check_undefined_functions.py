@@ -8,6 +8,9 @@
 import ast
 import re
 
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 def find_undefined_functions(file_path):
     """查找文件中调用但未定义的函数"""
     
@@ -84,7 +87,7 @@ def find_undefined_functions(file_path):
 def main():
     print("🔍 检查tiger1.py中的未定义函数...")
     
-    undefined_funcs, defined_funcs = find_undefined_functions('/home/cx/tigertrade/tiger1.py')
+    undefined_funcs, defined_funcs = find_undefined_functions(os.path.join(_REPO_ROOT, 'tiger1.py'))
     
     print(f"✅ 已定义函数数量: {len(defined_funcs)}")
     print(f"🔍 已定义的部分函数: {defined_funcs[:10]}...")  # 显示前10个

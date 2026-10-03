@@ -13,6 +13,8 @@ import subprocess
 import curses
 from curses import wrapper
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 # 添加项目路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -28,7 +30,7 @@ def get_system_status():
         # 获取最近的消息
         msg_result = subprocess.run(
             ['python', 'scripts/check_master_messages.py'], 
-            cwd='/home/cx/tigertrade', 
+            cwd=_REPO_ROOT, 
             capture_output=True, 
             text=True
         )

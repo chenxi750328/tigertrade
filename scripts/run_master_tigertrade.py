@@ -5,8 +5,11 @@ TigerTrade Master Agent - 协调多Agent实现盈利目标
 """
 
 import sys
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 sys.path.insert(0, '/home/cx/agentfuture')
-sys.path.insert(0, '/home/cx/tigertrade')
+sys.path.insert(0, _REPO_ROOT)
 
 from src.coordinator.master_agent import MasterAgent
 from src.coordinator.coordinator import AgentCoordinator
@@ -30,8 +33,8 @@ def main():
             "type": "data_preprocessing",
             "description": "数据预处理和特征工程",
             "details": {
-                "input": "/home/cx/tigertrade/data/tick_data.csv",
-                "output": "/home/cx/tigertrade/data/processed/",
+                "input": os.path.join(_REPO_ROOT, "data/tick_data.csv"),
+                "output": os.path.join(_REPO_ROOT, "data/processed"),
                 "steps": [
                     "1. 数据清洗（缺失值、异常值）",
                     "2. 特征工程（技术指标：RSI, MACD, Bollinger）",
@@ -48,8 +51,8 @@ def main():
             "type": "model_training",
             "description": "Transformer模型训练和优化",
             "details": {
-                "input": "/home/cx/tigertrade/data/processed/",
-                "output": "/home/cx/tigertrade/models/",
+                "input": os.path.join(_REPO_ROOT, "data/processed"),
+                "output": os.path.join(_REPO_ROOT, "models"),
                 "models": [
                     "Transformer (基线)",
                     "LSTM (对比)",
@@ -72,8 +75,8 @@ def main():
             "type": "strategy_backtest",
             "description": "策略回测和盈利评估",
             "details": {
-                "input": "/home/cx/tigertrade/models/",
-                "output": "/home/cx/tigertrade/backtest_results/",
+                "input": os.path.join(_REPO_ROOT, "models"),
+                "output": os.path.join(_REPO_ROOT, "backtest_results"),
                 "metrics": [
                     "总收益率",
                     "夏普比率",

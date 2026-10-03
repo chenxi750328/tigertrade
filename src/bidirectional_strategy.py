@@ -37,8 +37,13 @@ except ImportError:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from api_adapter import api_manager
 
-# 合约配置（SIL2609：COMEX白银2026年9月期货；与 config/trading.json 对齐）
-FUTURE_SYMBOL = "SIL.COMEX.202609"
+try:
+    from src.config import TradingConfig
+except ImportError:
+    from config import TradingConfig
+
+# 合约：唯一来源 config/trading.json 或环境变量 TRADING_SYMBOL
+FUTURE_SYMBOL = TradingConfig.SYMBOL
 FUTURE_CURRENCY = "USD"
 FUTURE_MULTIPLIER = 1000  # 白银期货每手1000盎司
 

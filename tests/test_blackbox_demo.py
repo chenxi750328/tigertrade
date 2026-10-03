@@ -71,7 +71,8 @@ def _run_demo_subprocess(timeout_sec=25):
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        env={**os.environ, 'ALLOW_REAL_TRADING': '1'},
+        # 超时后会 terminate 子进程，管道模式下未刷新的 stdout 会丢失
+        env={**os.environ, 'ALLOW_REAL_TRADING': '1', 'PYTHONUNBUFFERED': '1'},
     )
     try:
         out, _ = proc.communicate(timeout=timeout_sec)
@@ -196,10 +197,10 @@ def _assert_order_visible_in_backend_if_any(placed_after_iso):
     client = TradeClient(cfg)
     try:
         from src.config import TradingConfig
-        _raw = getattr(TradingConfig, "SYMBOL", "SIL.COMEX.202609")
+        _raw = getattr(TradingConfig, "SYMBOL", "SIL.COMEX.202612")
         symbol = _raw.replace("SIL.COMEX.20", "SIL") if "SIL.COMEX.20" in str(_raw) else str(_raw)
     except Exception:
-        symbol = "SIL2609"
+        symbol = "SIL2612"
     found = set()
     last_err = None
     try:

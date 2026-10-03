@@ -100,7 +100,7 @@ def main():
     if long_qty > 0:
         order_of_close.append(('SELL', long_qty, 'long', 'close_positions_restore'))
     try:
-        sym = t1._to_api_identifier(t1.FUTURE_SYMBOL) if hasattr(t1, '_to_api_identifier') else 'SIL2603'
+        sym = t1._to_api_identifier(t1.FUTURE_SYMBOL)
         tick = t1.api_manager.quote_api.get_quote([sym])
         if tick and len(tick) > 0:
             ask = getattr(tick[0], 'ask_price', None)

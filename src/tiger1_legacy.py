@@ -25,6 +25,11 @@ from tigeropen.common.consts import OrderStatus, OrderType, Currency
 from tigeropen.common.util.contract_utils import stock_contract
 from tigeropen.trade.trade_client import TradeClient
 
+try:
+    from src.config import TRADING_DATA_DIR
+except ImportError:
+    from config import TRADING_DATA_DIR
+
 # 导入API适配器
 try:
     from .api_adapter import api_manager
@@ -94,7 +99,7 @@ except ImportError:
 class DataCollector:
     """数据收集器"""
     
-    def __init__(self, data_dir='/home/cx/trading_data'):
+    def __init__(self, data_dir=TRADING_DATA_DIR):
         from datetime import datetime
         today = datetime.now().strftime('%Y-%m-%d')
         # 按照规范创建日期文件夹结构

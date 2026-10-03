@@ -8,7 +8,12 @@ import sys
 import glob
 import pandas as pd
 import numpy as np
-sys.path.insert(0, '/home/cx/tigertrade')
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+from src.config import data_path
+
 
 from src.strategies.llm_strategy import LLMTradingStrategy
 
@@ -18,7 +23,7 @@ def test_model():
     print('=' * 70)
     
     # 加载训练数据
-    files = sorted(glob.glob('/home/cx/trading_data/training_data_multitimeframe_*.csv'))
+    files = sorted(glob.glob(data_path('training_data_multitimeframe_*.csv')))
     if not files:
         print('❌ 找不到训练数据文件')
         return

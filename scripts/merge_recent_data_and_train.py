@@ -11,8 +11,10 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from src.config import TRADING_DATA_DIR
+
 def main():
-    base = Path('/home/cx/trading_data')
+    base = Path(TRADING_DATA_DIR)
     large_dir = base / 'large_dataset'
     out_merged = large_dir / f'full_merged_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
 

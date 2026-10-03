@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from typing import List, Dict, Optional
 from .coordinator import AgentCoordinator
+from src.config import TradingConfig
 
 
 class TaskQueue:
@@ -129,7 +130,7 @@ class MasterAgent:
         
         # 注册任务
         master.register_project("数据处理", [
-            {"type": "download", "symbol": "SIL2603"},
+            {"type": "download", "symbol": TradingConfig.SYMBOL_SHORT},
             {"type": "clean", "file": "raw_data.csv"},
             {"type": "train", "model": "transformer"}
         ])

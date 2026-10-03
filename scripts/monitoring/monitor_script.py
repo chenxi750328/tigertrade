@@ -11,6 +11,8 @@ import traceback
 from datetime import datetime
 import os
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 def monitor_terminal_output():
     """监控终端输出以检测潜在BUG"""
     print("🔍 开始监控终端输出...")
@@ -59,16 +61,16 @@ def monitor_terminal_output():
         print("🏃‍♂️ 启动tiger1.py脚本...")
         # 改变工作目录到tigertrade目录，确保可以找到配置文件
         env = os.environ.copy()
-        env['PYTHONPATH'] = '/home/cx/tigertrade'
+        env['PYTHONPATH'] = _REPO_ROOT
         
         process = subprocess.Popen([
-            sys.executable, "-u", "/home/cx/tigertrade/tiger1.py", "d"
+            sys.executable, "-u", os.path.join(_REPO_ROOT, "tiger1.py"), "d"
         ], 
         stdout=subprocess.PIPE, 
         stderr=subprocess.PIPE, 
         universal_newlines=True, 
         bufsize=1,
-        cwd="/home/cx/tigertrade",  # 设置工作目录
+        cwd=_REPO_ROOT,  # 设置工作目录
         env=env)
         
         # 读取输出流
@@ -134,7 +136,7 @@ def run_logic_tests():
     try:
         # 导入并运行测试函数
         import sys
-        sys.path.insert(0, '/home/cx/tigertrade')
+        sys.path.insert(0, _REPO_ROOT)
         
         from src import tiger1 as t1
         
@@ -244,7 +246,7 @@ def run_extended_monitoring(duration_minutes=5):
     try:
         # 测试各种策略函数
         import sys
-        sys.path.insert(0, '/home/cx/tigertrade')
+        sys.path.insert(0, _REPO_ROOT)
         from src import tiger1 as t1
         import random
         t1.random = random

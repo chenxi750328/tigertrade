@@ -4,7 +4,10 @@
 """
 import requests
 import json
+import os
 from datetime import datetime
+
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 BASE_URL = "http://localhost:8000/api/v1"
 
@@ -86,7 +89,7 @@ def record_error():
     except Exception as e:
         print(f"❌ 添加失败: {e}")
         # 如果RAG服务未运行，保存到文件
-        error_file = f"/home/cx/tigertrade/docs/rag_pending_errors_{datetime.now().strftime('%Y%m%d')}.json"
+        error_file = os.path.join(_REPO_ROOT, "docs", f"rag_pending_errors_{datetime.now().strftime('%Y%m%d')}.json")
         with open(error_file, 'w', encoding='utf-8') as f:
             json.dump(error_doc, f, ensure_ascii=False, indent=2)
         print(f"   已保存到文件: {error_file}")

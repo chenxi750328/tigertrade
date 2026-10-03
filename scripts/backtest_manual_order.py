@@ -13,6 +13,9 @@ import argparse
 import json
 from pathlib import Path
 
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd
@@ -35,7 +38,7 @@ def main():
                     help="做空直接下单: 仅 entry/stop_loss/take_profit")
     ap.add_argument("--json", type=str, help="JSON 格式指令")
     ap.add_argument("--data", type=str,
-                    default="/home/cx/tigertrade/data/processed/test.csv",
+                    default=os.path.join(_REPO_ROOT, "data/processed/test.csv"),
                     help="回测数据路径")
     ap.add_argument("--price-col", type=str, default="price_current",
                     help="价格列名")

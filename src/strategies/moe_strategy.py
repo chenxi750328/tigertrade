@@ -11,6 +11,11 @@ import threading
 from typing import Tuple, Optional, Dict, Any
 import sys
 
+try:
+    from src.config import TRADING_DATA_DIR
+except ImportError:
+    from config import TRADING_DATA_DIR
+
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
@@ -23,7 +28,7 @@ from src.strategies.base_strategy import BaseTradingStrategy
 class MoETradingStrategy(BaseTradingStrategy):
     """MoE Transformer交易策略（基于LLMTradingStrategy，但使用MoE Transformer模型）"""
     
-    def __init__(self, data_dir='/home/cx/trading_data', model_path=None, seq_length=500):
+    def __init__(self, data_dir=TRADING_DATA_DIR, model_path=None, seq_length=500):
         """
         初始化MoE Transformer交易策略
         
@@ -111,6 +116,8 @@ class MoETradingStrategy(BaseTradingStrategy):
                 checkpoint = torch.load(model_path, map_location=self.device, weights_only=False)
                 # 处理不同的checkpoint格式
                 if isinstance(checkpoint, dict):
+                    if checkpoint.get('seq_length'):
+                        self._seq_length = int(checkpoint['seq_length'])
                     if 'model_state_dict' in checkpoint:
                         self.model.load_state_dict(checkpoint['model_state_dict'])
                     else:

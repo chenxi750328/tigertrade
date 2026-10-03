@@ -39,6 +39,20 @@ def _today_range_local():
     return start.strftime("%Y-%m-%d 00:00:00"), now.strftime("%Y-%m-%d %H:%M:%S")
 
 
+def _previous_contract(symbol_short):
+    """当前合约的上一个活跃月（SIL 活跃月 3/5/7/9/12），用于把换月前遗留的单也查回来。"""
+    import re
+    m = re.match(r"^([A-Za-z]+)(\d{2})(\d{2})$", symbol_short or "")
+    if not m:
+        return symbol_short
+    base, yy, mm = m.group(1), int(m.group(2)), int(m.group(3))
+    active = [3, 5, 7, 9, 12]
+    earlier = [x for x in active if x < mm]
+    if earlier:
+        return f"{base}{yy:02d}{earlier[-1]:02d}"
+    return f"{base}{(yy - 1) % 100:02d}{active[-1]:02d}"
+
+
 def fetch_orders_from_tiger(account, symbol_short, limit=500, start_time=None, end_time=None):
     """用 openapicfg_dem 创建 TradeClient，拉取期货订单。返回 list 或 None（失败）。
     start_time/end_time 可选，格式如 '2026-02-24 00:00:00'，用于过滤「今日订单」。"""
@@ -126,7 +140,7 @@ def _filter_orders_by_today(orders, today_date):
     return out
 
 
-def compute_yield_from_orders(orders, symbol_short="SIL2603", is_today_only=False):
+def compute_yield_from_orders(orders, symbol_short=None, is_today_only=False):
     """
     仅基于 FILLED 订单统计；若能解析出 realized_pnl 则算收益率，否则只返回成交笔数 + 说明。
     返回 dict: yield_pct, yield_note, source="tiger_backend", filled_count, total_realized_pnl, is_today_only
@@ -303,11 +317,8 @@ def enrich_payload_with_unrealized(payload, pos_agg):
 
 def main():
     # 使用与 tiger1 一致的合约格式
-    try:
-        from src import tiger1 as t1
-        symbol_api = t1._to_api_identifier(getattr(t1, "FUTURE_SYMBOL", "SIL.COMEX.202603"))
-    except Exception:
-        symbol_api = "SIL2603"
+    from src.config import TradingConfig
+    symbol_api = TradingConfig.SYMBOL_SHORT
     account = None
     if CONFIG_PATH.exists():
         try:
@@ -340,8 +351,7 @@ def main():
 
     # 2) 近月合约 + 时间（避免单在旧合约而只查了当期）
     _sym = str(symbol_api)
-    _alts = ["SIL2603", "SIL2605", "SIL2607", "SIL2609"]
-    other = next((s for s in _alts if s not in _sym), "SIL2605")
+    other = _previous_contract(_sym)
     other_orders = fetch_orders_from_tiger(account, other, limit=200, start_time=start_time, end_time=end_time)
     _merge(orders, other_orders or [])
     if verbose:

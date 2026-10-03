@@ -6,6 +6,7 @@ import os
 sys.path.insert(0, os.path.dirname(__file__))
 
 from src.coordinator.master_agent import MasterAgent
+from src.config import TradingConfig
 
 def main():
     """运行Master Agent"""
@@ -17,8 +18,8 @@ def main():
     master.register_project("TigerTrade数据处理", [
         {
             "type": "data_download",
-            "description": "下载SIL2603历史数据",
-            "symbol": "SIL2603",
+            "description": f"下载{TradingConfig.SYMBOL_SHORT}历史数据",
+            "symbol": TradingConfig.SYMBOL_SHORT,
             "days": 90
         },
         {

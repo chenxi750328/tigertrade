@@ -4,7 +4,9 @@
 """
 import sys
 import os
-sys.path.insert(0, '/home/cx/tigertrade')
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+sys.path.insert(0, _REPO_ROOT)
 
 from scripts.analysis.generate_multitimeframe_training_data_direct import generate_training_data_direct
 from datetime import datetime, timedelta

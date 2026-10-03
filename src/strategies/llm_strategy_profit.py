@@ -13,6 +13,11 @@ from torch.utils.data import TensorDataset, DataLoader
 import os
 
 
+try:
+    from src.config import TRADING_DATA_DIR
+except ImportError:
+    from config import TRADING_DATA_DIR
+
 class TradingLSTMProfit(nn.Module):
     """预测收益率的LSTM模型"""
     def __init__(self, input_size=12, hidden_size=64, num_layers=2, predict_grid_adjustment=True):
@@ -56,7 +61,7 @@ class TradingLSTMProfit(nn.Module):
 
 class LLMTradingStrategyProfit:
     """基于收益率回归的交易策略"""
-    def __init__(self, mode='hybrid', data_dir='/home/cx/trading_data'):
+    def __init__(self, mode='hybrid', data_dir=TRADING_DATA_DIR):
         self.mode = mode
         self.data_dir = data_dir
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')

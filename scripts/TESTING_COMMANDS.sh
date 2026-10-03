@@ -1,6 +1,8 @@
 #!/bin/bash
 # tiger1.py 测试常用命令脚本
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
 echo "========================================="
 echo "tiger1.py 测试工具箱"
 echo "========================================="
@@ -51,9 +53,9 @@ echo "快速执行命令："
 echo "========================================="
 echo ""
 echo "查看当前覆盖率:"
-echo "  cd /home/cx/tigertrade && coverage report tiger1.py"
+echo "  cd $REPO_ROOT && coverage report tiger1.py"
 echo ""
 echo "打开HTML报告:"
-echo "  cd /home/cx/tigertrade && firefox htmlcov/index.html"
+echo "  cd $REPO_ROOT && firefox htmlcov/index.html"
 echo ""
 

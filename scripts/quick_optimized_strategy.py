@@ -8,11 +8,14 @@ import pandas as pd
 import numpy as np
 import json
 
+import os
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 def quick_backtest():
     """快速回测 - 放宽条件"""
     
     # 读取数据
-    data = pd.read_csv('/home/cx/tigertrade/data/processed/test.csv')
+    data = pd.read_csv(os.path.join(_REPO_ROOT, 'data/processed/test.csv'))
     
     # 计算指标
     data['sma_short'] = data['close'].rolling(window=10).mean()

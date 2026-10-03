@@ -7,7 +7,8 @@ echo "=========================================="
 echo "🧪 步骤1: 运行所有测试"
 echo "=========================================="
 
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
 # 运行核心测试
 echo "运行执行器模块测试..."

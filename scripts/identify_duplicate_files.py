@@ -8,9 +8,11 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 def analyze_files():
     """分析文件并识别可能的重复"""
-    base_path = Path('/home/cx/tigertrade/tests')
+    base_path = Path(os.path.join(_REPO_ROOT, 'tests'))
     
     # 按功能分类文件
     categories = defaultdict(list)

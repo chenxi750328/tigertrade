@@ -312,11 +312,15 @@ def _fetch_backend_orders_and_match(records):
     if not account:
         return [], {}
     start_time, end_time = _today_range_local()
+    from src.config import TradingConfig
+    from scripts.fetch_tiger_yield_for_demo import _previous_contract
+    current = TradingConfig.SYMBOL_SHORT
+    symbols = (current, _previous_contract(current))
     orders = []
-    for sym in ("SIL2603", "SIL2605", "SIL2607", "SIL2609"):
+    for sym in symbols:
         orders.extend(fetch_orders_from_tiger(account, sym, limit=300, start_time=start_time, end_time=end_time) or [])
     if not orders:
-        for sym in ("SIL2603", "SIL2605", "SIL2607", "SIL2609"):
+        for sym in symbols:
             orders.extend(fetch_orders_from_tiger(account, sym, limit=200) or [])
     seen = set()
     unique = []

@@ -1,7 +1,8 @@
 #!/bin/bash
 # DEMO运行状态查询脚本
 
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
 echo "=========================================="
 echo "DEMO运行状态查询"

@@ -1,7 +1,8 @@
 #!/bin/bash
 # 使用pytest和coverage运行完整测试（禁用ROS插件）
 
-cd /home/cx/tigertrade
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
 
 echo "=========================================="
 echo "🧪 运行完整测试（pytest + coverage）"
