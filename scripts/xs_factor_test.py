@@ -30,12 +30,15 @@ CODES = {"SIL": "SILmain", "GC": "GCmain", "HG": "HGmain", "PL": "PLmain", "CL":
 SYMS = list(CODES.values())
 
 
-def load_px(dirpath, start):
+def load_px(dirpath, start, auto=False, min_assets=6):
     from tf_edge_scaling import load_ohlc
     from ml_panel_walkforward import load_rolls
     rolls_dir = os.path.join(dirpath, "rolls")
+    syms = SYMS
+    if auto:
+        syms = [f[:-4] for f in sorted(os.listdir(dirpath)) if f.endswith(".csv")]
     px = {}
-    for s in SYMS:
+    for s in syms:
         p = os.path.join(dirpath, s + ".csv")
         if not os.path.exists(p):
             continue
@@ -43,7 +46,7 @@ def load_px(dirpath, start):
         c.index = (c.index + pd.Timedelta(hours=8)).normalize()
         px[s] = c[~c.index.duplicated()]
     P = pd.DataFrame(px).sort_index()
-    P = P[P.notna().sum(axis=1) >= 6]
+    P = P[P.notna().sum(axis=1) >= min_assets]
     P = P[P.index >= pd.Timestamp(start, tz="UTC")]
     return P
 
@@ -75,15 +78,19 @@ def build_signals(P, cot_csv):
 def backtest(P, sig, R, cost_scale=1.0, target_vol=0.10, frac=0.3, rebal_dow=2):
     out = {}
     for k, s in sig.items():
-        r = s.rank(axis=1, pct=True)
+        cols = [c for c in s.columns if c in R.columns]
+        if len(cols) < 4:
+            continue
+        Ri = R[cols]
+        r = s[cols].rank(axis=1, pct=True)
         w = (r - 0.5) * 2.0
         w = w.where(w.abs() >= (1 - 2 * frac), np.nan)
         reb = pd.Series(False, index=P.index)
         reb[P.index.dayofweek == rebal_dow] = True
         held = w.where(reb).ffill().fillna(0.0)
         held = held.sub(held.mean(axis=1), axis=0)
-        gross = (held.shift(1) * R).sum(axis=1)
-        cb = np.array([COST_BPS.get(s, 3.0) * cost_scale for s in P.columns])
+        gross = (held.shift(1) * Ri).sum(axis=1)
+        cb = np.array([COST_BPS.get(x, 3.0) * cost_scale for x in cols])
         cost = (held.diff().abs() * cb * 1e-4).sum(axis=1)
         pnl = (gross - cost).fillna(0.0)
         out[k] = pnl * (target_vol / np.sqrt(252)) / (pnl.std() or 1)
@@ -97,8 +104,10 @@ def main():
     ap.add_argument("--start", default="2011-01-01")
     ap.add_argument("--cost-scale", type=float, default=1.0)
     ap.add_argument("--frac", type=float, default=0.3, help="top/bottom fraction of the panel")
+    ap.add_argument("--auto", action="store_true", help="discover all csvs in --dir")
+    ap.add_argument("--min-assets", type=int, default=6)
     a = ap.parse_args()
-    P = load_px(a.dir, a.start)
+    P = load_px(a.dir, a.start, a.auto, a.min_assets)
     sig, R = build_signals(P, a.cot)
     print(f"panel {P.shape} {P.index[0].date()}..{P.index[-1].date()} signals={list(sig)}", flush=True)
     res = backtest(P, sig, R, cost_scale=a.cost_scale, frac=a.frac)
