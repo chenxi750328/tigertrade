@@ -21,4 +21,5 @@
 - **模型**：MoE/LSTM 在 46 维特征上训练准确率约 0.32～0.35（三分类随机水平）。
 - **结论**：单品种 SIL 现有特征下看不到能同时满足月 >5%、夏普 >2、回撤 <10% 的优势。需换思路（多品种组合、订单流/盘口数据、或调整目标）后再验证。
 - **多品种组合（2026-10-03）**：15 个主力连续（金银铜铂、原油天然气、四大股指、美债、谷物）日线，按 Tiger 主力合约历史剔除换月跳空。趋势组合（EWMA 8/32·16/64·32/128，目标波动 25%）2006–2020 夏普 0.34、2021 以后 −0.42（2023 年 −39%）；5 日反转 2006–2020 夏普 −0.55、2021 以后 0.17。分散后仍远低于夏普 2。
-- **复现**：`python scripts/walkforward_hourly.py --csv ~/trading_data/kline/sil_1m.csv`；`python scripts/portfolio_backtest.py --dir ~/trading_data/kline/1d --start 2006-01-01`
+- **多品种小时线 LightGBM（2026-10-03）**：15 个主力连续小时线（2017 起）合并训练，平稳特征（按波动标准化的多周期收益、均线距离、区间位置、5 个因子品种同期收益、截面排名），预测未来 24h/120h 波动标准化收益，每季度扩窗重训、留 horizon 间隔。2021-01～2026-09 共 69 个月样本外：IC 年均约 +0.02；不扣成本夏普 0.51（24h）/0.41（120h），扣 3bp 后 −1.19/−0.76。按品种估算成本（1 跳+2.5 美元）并做平稳化、调仓容忍带、按过去 252 天表现选品种后最好约 0.25。IC 稳定为正的是 ZN（每年 0.03～0.11）、GC、ZB、谷物；股指为负。小时线特征的上限明显不够，下一步拉多品种 1 分钟线做日内特征。
+- **复现**：`python scripts/ml_panel_walkforward.py --horizon 24 --out /tmp/preds_h24.pkl`；`--load-preds /tmp/preds_h24.pkl --smooth 120 --band 0.5 --select-days 252` 只重算回测。`python scripts/walkforward_hourly.py --csv ~/trading_data/kline/sil_1m.csv`；`python scripts/portfolio_backtest.py --dir ~/trading_data/kline/1d --start 2006-01-01`
