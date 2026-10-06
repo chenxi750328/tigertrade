@@ -52,3 +52,19 @@
 - **复现（新维度实验）**：先 `bash scripts/fetch_alt.sh`（下载 FRED/GVZ 到 `~/trading_data/alt/`），`python scripts/parse_cot.py`（CFTC 持仓），再 `python scripts/daily_panel_ml.py --model lgb --horizon 10 --start 2018-01-01 --min-assets 12 --no-factors --alt-dir ~/trading_data/alt --use-cot`（`--beta-neutral` 去净敞口、`--no-factors` 关掉原始因子收益）。
 - **复现（日线面板）**：`python scripts/daily_panel_ml.py --model lgb --horizon 20 --min-assets 5 --start 2000-01-01 --no-factors`；对比脚本 `--min-assets 12 --start 2018-01-01 --model seq --window 48 --epochs 8 --max-train 8000`（`--xs-demean` 截面中性、`--beta-neutral` 去掉净敞口 beta、`--no-factors` 外部变量消融、`--intraday-dir ~/trading_data/kline/60m` 加日内特征并触发对齐断言）
 - **复现**：`python scripts/tf_edge_scaling.py --dir ~/trading_data/kline/1d --bpy 252`；`python scripts/tf_edge_scaling.py --dir ~/trading_data/kline/60m --bpy 6048`；`python scripts/sil_edge_scan.py`；`python scripts/sil_breakout_exec.py --events cross --modes stop_level`；`python scripts/sil_breakout_exec.py --events close --modes next_open`；`python scripts/sil_meta_label.py --force-side -1 --tp 1 --sl 2`；`python scripts/ml_intraday_walkforward.py --dir ~/trading_data/kline --symbols sil_1m --horizon 24 --cost-bps 0.6 --smooth 12 --band 0.8`；`python scripts/ml_panel_walkforward.py --horizon 24 --out /tmp/preds_h24.pkl`；`--load-preds /tmp/preds_h24.pkl --smooth 120 --band 0.5 --select-days 252` 只重算回测。`python scripts/walkforward_hourly.py --csv ~/trading_data/kline/sil_1m.csv`；`python scripts/portfolio_backtest.py --dir ~/trading_data/kline/1d --start 2006-01-01`
+
+## ISSUE-TT-DEMO-ZERO-ORDERS（P0 · 已定位并修复，待 Tiger 成交复核）
+
+- **现象**：DEMO 在回测与实盘都 **0 成交**，因此无法用老虎后台成交验证任何月度指标。
+- **根因（已复现）**：DEMO 实际加载的 `best_moe_transformer.pth` 是**对输入不敏感的塌缩网络**——对全 0、随机噪声、`randn×10`、线性斜坡给出的 logits 完全相同（两两差 < 2e-3），恒定预测一类；旧 `moe_sil2612.pt` 同理（全 0 类）。叠加执行器门槛 `action != 0 且 confidence >= 0.55`（`src/tiger1.py`），而该模型置信度恒为 0.337 → **永远不会下单**。
+- **逐层定位**：`input_projection` 输出对两类输入有明显差异（均值 0.022 vs 1.339），但**第 0 层 MoE 编码器输出已几乎相同**（0.796 vs 0.799），最终 logits 差仅 0.0018。即塌缩发生编码器内部，而非特征工程。
+- **排除**：把**训练 CSV 的真实 46 维特征**直接喂给同一权重，147/147 个窗口仍恒为同一类、置信度恒 0.337 —— 说明**不是实时特征管线缺失列导致的**，权重本身已死。
+- **修复（2026-10-06）**：
+  1. `scripts/diag_moe_actions.py`：可复现"模型对输入不敏感"的诊断工具（打印动作分布、置信度区间、越过阈值的窗口数）。
+  2. `scripts/train_moe_sil2612_v2.py` + `src/strategies/tiny_moe.py`：带反塌缩护栏的重训——用训练集统计做 z-score 并在权重里存下 mu/sd、输入加 LayerNorm、类别均衡交叉熵替代 focal、**训练后强制断言"输入敏感"**。holdout（约 5 天）404 笔、收益 +2.28%、回撤 1.64%、盈亏比 1.13、输入敏感度 0.679、动作分布 {0:796, 1:1482, 2:824}。
+  3. `src/strategies/moe_sil2612_strategy.py`：实时策略，自算 8 维特征（只用 1 分钟 K 线，不依赖本账号缺失的期货 tick 权限），复用权重里的 mu/sd 归一。
+  4. 阈值扫描：0.36 → 253 笔、胜率 54.2%、收益 +3.0%、回撤 1.6%；0.42 → 35 笔、胜率 62.9%、盈亏比 1.92，但近期多数 bar 置信度不足会再次接近"不下单"，故选 0.36。
+  5. `confidence_threshold` 从写死 0.55 改为按策略在 `config/strategy_config.json` 可配；`run_20h_demo.sh` 默认改用 `moe_sil2612`。
+  6. `tests/test_moe_sil2612_model_health.py`：回归护栏，**禁止塌缩模型再次上线**（含对旧权重塌缩的存档断言）。
+- **局限（诚实记录）**：验证准确率仅 0.372（三分类），胜率/盈亏比距目标（>60%/>2:1）仍有差距；holdout 只有约 5 天、样本小。修好的是"能下单"这一必要前提，**不构成达标**。
+- **待办**：COMEX 开盘后跑一轮 DEMO，用老虎后台成交核对笔数/月盈利率/胜率/盈亏比。
