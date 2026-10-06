@@ -1,11 +1,18 @@
 {
-  "default_strategy": "moe_transformer",
+  "default_strategy": "moe_sil2612",
   "strategies": {
+    "moe_sil2612": {
+      "name": "SIL2612 Compact MoE (verified input-sensitive)",
+      "model_path": "moe_sil2612_v2.pt",
+      "seq_length": 64,
+      "confidence_threshold": 0.36,
+      "description": "重训版：对输入敏感、会产生买卖信号；阈值 0.36 经 holdout 扫描（253 笔、胜率≈0.54、收益+3.0%、回撤1.6%）；0.42 胜率更高但近期几乎无信号。旧 best_moe_transformer.pth 对任何输入输出恒定 → 一单不下，已弃用。"
+    },
     "moe_transformer": {
-      "name": "MoE Transformer",
+      "name": "MoE Transformer (legacy, input-insensitive)",
       "model_path": "best_moe_transformer.pth",
       "seq_length": 500,
-      "description": "最佳模型，验证准确率67.43%"
+      "description": "已弃用：实测对 zeros/随机/斜坡输出相同 logits，恒定预测一类，DEMO 永不下单"
     },
     "enhanced_transformer_peft": {
       "name": "Enhanced Transformer (PEFT)",

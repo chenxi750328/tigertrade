@@ -3239,7 +3239,7 @@ if __name__ == "__main__":
     
     # 解析命令行参数
     count_type = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('d', 'c') else 'd'
-    strategy_type = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] in ('backtest', 'llm', 'grid', 'boll', 'compare', 'large', 'huge', 'moe', 'moe_transformer', 'all') else 'all'
+    strategy_type = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] in ('backtest', 'llm', 'grid', 'boll', 'compare', 'large', 'huge', 'moe', 'moe_transformer', 'moe_sil2612', 'all') else 'all'
     
     # 验证API连接
     if not verify_api_connection():
@@ -3250,7 +3250,7 @@ if __name__ == "__main__":
     
     # 根据策略类型启动相应策略
     # 如果策略类型是moe或moe_transformer，使用TradingExecutor架构
-    if strategy_type in ('moe', 'moe_transformer'):
+    if strategy_type in ('moe', 'moe_transformer', 'moe_sil2612'):
         print("🚀 启动MOE策略（使用TradingExecutor架构）...")
         try:
             from src.strategies.strategy_factory import StrategyFactory
@@ -3321,7 +3321,9 @@ if __name__ == "__main__":
                 data_provider=data_provider,
                 order_executor=order_executor,
                 config={
-                    'confidence_threshold': 0.55,  # 提高阈值以提升胜率（目标>60%）：仅执行高置信度信号
+                    # 阈值可由 config/strategy_config.json 按策略覆盖：不同模型的 softmax 尺度不同，
+                    # 写死 0.55 会让置信度天然偏低的模型一单不下（旧 moe_transformer 恒 0.337）。
+                    'confidence_threshold': float(strategy_config.get('confidence_threshold', 0.55)),
                     'loop_interval': 5
                 }
             )

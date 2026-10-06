@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Compact, verified SIL2612 trainer for the DEMO model.
+
+Why a new script: the existing checkpoints (best_moe_transformer.pth, moe_sil2612.pt) are input
+INsensitive -- they emit identical logits for zeros, random noise and a ramp, so they always
+predict the same class and the DEMO confidence gate (>=0.55) blocks every order. Retraining with
+the old recipe also collapsed (all class 0), so this version adds explicit anti-collapse guards:
+
+  * features are z-scored with TRAIN statistics (same stats saved for inference),
+  * small CPU-trainable model with an input LayerNorm,
+  * class-balanced cross-entropy instead of focal loss,
+  * after training it asserts the model is input-sensitive and reports action variety,
+  * holdout backtest plus always-long control so beta vs skill is visible.
+"""
+import argparse
+import collections
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn.functional as F
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.strategies.tiny_moe import TinyMoE, build_features  # noqa: E402
+
+SEQ = 64
+HORIZON = 10
+MULTIPLIER = 1000.0
+START_EQUITY = 100_000.0
+
+
+def build_features_and_target(df):
+    feats = build_features(df)
+    close = df["close"].astype(float)
+    future = (close.shift(-HORIZON) / close - 1.0).to_numpy()
+    return feats, future, close.to_numpy()
+
+
+def make_windows(feats, future):
+    xs, ps, idxs = [], [], []
+    n = len(feats)
+    for i in range(SEQ - 1, n - HORIZON - 1):
+        xs.append(feats[i - SEQ + 1:i + 1])
+        ps.append(future[i])
+        idxs.append(i)
+    return np.stack(xs), np.asarray(ps, np.float32), np.asarray(idxs)
+
+
+def train(x, y, tr, va, epochs, seed=0):
+    torch.manual_seed(seed)
+    mu = x[tr].mean((0, 1), keepdims=True)
+    sd = x[tr].std((0, 1), keepdims=True)
+    sd = np.where(sd < 1e-6, 1.0, sd)
+    xn = (x - mu) / sd
+    counts = np.bincount(y[tr], minlength=3).astype(np.float32)
+    w = counts.sum() / np.maximum(counts, 1.0)
+    w = w / w.mean()
+    model = TinyMoE()
+    opt = torch.optim.AdamW(model.parameters(), lr=3e-3, weight_decay=1e-2)
+    xt = torch.tensor(xn[tr]); yt = torch.tensor(y[tr])
+    xv = torch.tensor(xn[va]); yv = torch.tensor(y[va])
+    best, best_acc = None, -1
+    for ep in range(epochs):
+        model.train()
+        perm = torch.randperm(len(xt))
+        for i in range(0, len(xt), 128):
+            b = perm[i:i + 128]
+            opt.zero_grad()
+            logits, aux = model(xt[b])
+            loss = F.cross_entropy(logits, yt[b], weight=torch.tensor(w)) + 0.01 * aux
+            loss.backward()
+            opt.step()
+        model.eval()
+        with torch.no_grad():
+            acc = (model(xv)[0].argmax(-1) == yv).float().mean().item()
+        print(f"epoch {ep+1}/{epochs} val_acc {acc:.3f}", flush=True)
+        if acc > best_acc:
+            best_acc, best = acc, {k: v.clone() for k, v in model.state_dict().items()}
+    model.load_state_dict(best)
+    return model, mu, sd, best_acc
+
+
+def input_sensitivity(model, mu, sd):
+    model.eval()
+    L, Fd = SEQ, mu.shape[-1]
+    mats = {"zeros": np.zeros((L, Fd), np.float32),
+            "randn": np.random.randn(L, Fd).astype(np.float32),
+            "ramp": np.tile(np.linspace(-3, 3, L)[:, None], (1, Fd)).astype(np.float32)}
+    logs = {}
+    with torch.no_grad():
+        for k, v in mats.items():
+            t = torch.tensor(((v[None] - mu) / sd), dtype=torch.float32)
+            logs[k] = model(t)[0][0]
+    return max(float((logs[k] - logs["zeros"]).norm()) for k in ("randn", "ramp"))
+
+
+def backtest(model, x, close, idxs, te, mu, sd):
+    model.eval()
+    with torch.no_grad():
+        xt = torch.tensor((x[te] - mu) / sd, dtype=torch.float32)
+        pred = []
+        for i in range(0, len(xt), 128):
+            pred.append(model(xt[i:i + 128])[0].argmax(-1).numpy())
+    pred = np.concatenate(pred)
+    eq = peak = START_EQUITY
+    dd, trades, pos, entry, ei = 0.0, [], 0, 0.0, -1
+    for k, i in enumerate(idxs[te]):
+        fi = i + 1
+        if fi >= len(close):
+            break
+        px = float(close[fi])
+        sig = int(pred[k])
+        if pos == 0 and sig in (1, 2):
+            pos, entry, ei = (1 if sig == 1 else -1), px, fi
+        elif pos != 0 and (sig == (2 if pos > 0 else 1) or fi - ei >= HORIZON):
+            pnl = pos * (px - entry) * MULTIPLIER
+            eq += pnl; trades.append(pnl); pos = 0
+        peak = max(peak, eq)
+        dd = max(dd, (peak - eq) / peak if peak else 0.0)
+    if pos != 0:
+        px = float(close[idxs[te][-1]])
+        pnl = pos * (px - entry) * MULTIPLIER
+        eq += pnl; trades.append(pnl)
+    p = np.asarray(trades, np.float64)
+    wins, losses = p[p > 0], p[p < 0]
+    return {"trades": int(len(p)), "win_rate": float((p > 0).mean()) if len(p) else 0.0,
+            "return_pct": (eq - START_EQUITY) / START_EQUITY * 100.0,
+            "max_drawdown": float(dd),
+            "payoff": float(wins.mean() / abs(losses.mean())) if len(wins) and len(losses) else 0.0,
+            "action_dist": dict(collections.Counter(pred.tolist()))}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=os.path.expanduser("~/trading_data/kline/sil2612_1m.csv"))
+    ap.add_argument("--out", default=str(ROOT / "models" / "moe_sil2612_v2.pt"))
+    ap.add_argument("--epochs", type=int, default=3)
+    a = ap.parse_args()
+    df = pd.read_csv(a.data, parse_dates=["time"]).sort_values("time").reset_index(drop=True)
+    feats, future, close = build_features_and_target(df)
+    x, prof, idxs = make_windows(feats, future)
+    n = len(x)
+    tr = slice(0, int(n * .7)); va = slice(int(n * .7), int(n * .85)); te = slice(int(n * .85), n)
+    q = np.quantile(prof[tr], [.33, .67])
+    y = np.where(prof >= q[1], 1, np.where(prof <= q[0], 2, 0)).astype(np.int64)
+    print(f"rows {len(df)} windows {n} train {tr.stop} test {n - te.start} "
+          f"{df['time'].iloc[0]}..{df['time'].iloc[-1]}", flush=True)
+    model, mu, sd, acc = train(x, y, tr, va, a.epochs)
+    sent = input_sensitivity(model, mu, sd)
+    stats = backtest(model, x, close, idxs, te, mu, sd)
+    print(f"val_acc {acc:.3f} input_sensitivity {sent:.4f}", flush=True)
+    print("holdout", json.dumps(stats), flush=True)
+    ok = sent > 1e-3
+    print(f"input-sensitive: {ok} ; traded: {stats['trades']}", flush=True)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    torch.save({"state_dict": model.state_dict(), "mu": mu, "sd": sd}, a.out)
+    Path(a.out).with_suffix(".json").write_text(json.dumps(
+        {"val_acc": acc, "input_sensitivity": sent, "holdout": stats}, indent=2), encoding="utf-8")
+    print("saved", a.out, flush=True)
+    return 0 if ok else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

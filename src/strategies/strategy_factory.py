@@ -55,6 +55,7 @@ class StrategyFactory:
                 'lstm': os.path.join(data_dir, 'best_lstm_improved.pth'),
                 'transformer': os.path.join(data_dir, 'best_transformer_with_profit.pth'),
                 'gru': os.path.join(data_dir, 'best_gru_with_profit.pth'),
+                'moe_sil2612': os.path.join(data_dir, 'moe_sil2612_v2.pt'),
             }
             model_path = default_model_paths.get(strategy_name)
         elif model_path and not os.path.isabs(model_path):
@@ -114,6 +115,12 @@ def register_all_strategies():
     except ImportError as e:
         print(f"⚠️ 无法导入LSTM策略: {e}")
     
+    try:
+        from src.strategies.moe_sil2612_strategy import MoESil2612Strategy
+        StrategyFactory.register('moe_sil2612', MoESil2612Strategy)
+    except ImportError as e:
+        print(f"⚠️ 无法导入SIL2612 MoE策略: {e}")
+
     # 可以继续注册其他策略...
     print(f"📋 已注册策略: {StrategyFactory.list_strategies()}")
 

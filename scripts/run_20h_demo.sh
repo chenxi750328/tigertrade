@@ -90,7 +90,9 @@ echo "=========================================="
 # 后台运行，输出到日志文件（路径只算一次，避免秒级漂移导致「提示的文件名和实际不一致」）
 mkdir -p logs
 DEMO_LOG="logs/demo_20h_$(date +%Y%m%d_%H%M%S).log"
-nohup "$PYTHON" scripts/run_moe_demo.py > "$DEMO_LOG" 2>&1 &
+# 策略默认用重训并验证过「输入敏感」的 moe_sil2612；旧 moe_transformer 权重恒定输出会被置信度阈值拦死
+DEMO_STRATEGY="${DEMO_STRATEGY:-moe_sil2612}"
+nohup "$PYTHON" scripts/run_moe_demo.py "$DEMO_STRATEGY" 20 > "$DEMO_LOG" 2>&1 &
 DEMO_PID=$!
 
 echo "✅ DEMO策略已启动（PID: $DEMO_PID）"

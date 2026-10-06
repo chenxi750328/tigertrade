@@ -64,8 +64,9 @@ class TestRunMoeDemoIntegration(unittest.TestCase):
         # 或者检查tiger1.py文件内容
         with open(_REPO_ROOT / "src" / "tiger1.py", "r", encoding="utf-8") as f:
             tiger1_content = f.read()
-            self.assertIn("strategy_type in ('moe', 'moe_transformer')", tiger1_content, 
-                         "tiger1.py应该支持moe策略")
+            self.assertIn("'moe'", tiger1_content, "tiger1.py应该支持moe策略")
+            self.assertIn("'moe_transformer'", tiger1_content, "tiger1.py应该支持moe_transformer策略")
+            self.assertIn("'moe_sil2612'", tiger1_content, "tiger1.py应该支持已验证的moe_sil2612策略")
         
         # 确保使用新的执行器架构，而不是直接调用place_tiger_order
         # 注意：OrderExecutor内部会调用API，但run_moe_demo.py本身不直接调用place_tiger_order
