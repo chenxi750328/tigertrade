@@ -1,0 +1,44 @@
+{
+  "rule": "No position. One-lot corn minus wheat, and the published soy crush, sized in dollars. The mean of a static hold is not a signal.",
+  "scored": false,
+  "room_usd": 2753.0,
+  "corn_minus_wheat": {
+    "full": {
+      "days": 5679,
+      "mean_usd": 0.5304631097024126,
+      "std_usd": 565.1624081557809,
+      "two_sigma_usd": 1130.3248163115618,
+      "frac_abs_gt_room": 0.0036978341257263604,
+      "t_of_mean": 0.07073231205224347
+    },
+    "last_252": {
+      "days": 252,
+      "mean_usd": 18.650793650793663,
+      "std_usd": 453.0091015586609,
+      "two_sigma_usd": 906.0182031173218,
+      "frac_abs_gt_room": 0.0,
+      "t_of_mean": 0.6535678190685447
+    }
+  },
+  "soy_crush_change": {
+    "full": {
+      "days": 2265,
+      "mean_usd": -3.398896247240614,
+      "std_usd": 458.5831160369427,
+      "two_sigma_usd": 917.1662320738855,
+      "frac_abs_gt_room": 0.0017660044150110375,
+      "t_of_mean": -0.3527393822196182
+    },
+    "last_252": {
+      "days": 252,
+      "mean_usd": -13.249999999999995,
+      "std_usd": 274.7273421954952,
+      "two_sigma_usd": 549.4546843909905,
+      "frac_abs_gt_room": 0.0,
+      "t_of_mean": -0.7656217526392385
+    }
+  },
+  "gates": {
+    "joint": false
+  }
+}

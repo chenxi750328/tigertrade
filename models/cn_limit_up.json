@@ -1,0 +1,28 @@
+{
+  "rule": "10 A-share names, exclude ETFs. Yesterday close-to-close >= 9.5% (near the 10% limit). Buy the next open, sell the close two sessions later because of T+1. 10bp round trip. Drop a hold if |return|>25%. Flat days between signals earn 0.",
+  "names": [
+    "000333",
+    "000858",
+    "002594",
+    "600036",
+    "600276",
+    "600519",
+    "600900",
+    "601318",
+    "601398",
+    "601899"
+  ],
+  "signals": 33,
+  "days": 1670,
+  "start": "2019-03-19",
+  "end": "2026-01-30",
+  "in_market_days": 31,
+  "geo_month_pct": 0.10798101136799687,
+  "sharpe": 0.1658650414034799,
+  "max_dd": -0.14598097381872843,
+  "signal_win": 0.48484848484848486,
+  "payoff": 1.029307909128993,
+  "mean_hold": 0.00032423652489383005,
+  "net_per_signal": -0.0006757634751061708,
+  "note": "Calendar month splits one unit of capital across names that fire the same day. The average signal itself is -6.8bp after the 10bp cost."
+}

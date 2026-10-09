@@ -1,0 +1,67 @@
+{
+  "rule": "ZN only. The 60-minute bar where session volume reaches one half sets the sign from the session open to that close. That sign earns the rest of the session, one contract, flat overnight. Round trip 3.2bp. Sessions are bounded by the daily timestamps.",
+  "sign": "follow_the_first_volume_half",
+  "scored": true,
+  "modal_hour_utc": 14,
+  "modal_hour_frac": 0.42961687473095134,
+  "median_second_half_ticks": 7.0,
+  "package_2sigma_usd": 427.69194801408287,
+  "fits_drawdown_room": true,
+  "room_usd": 2753.0,
+  "days": 2269,
+  "start": "2017-08-01",
+  "end": "2026-10-01",
+  "geo_month_pct": -1.4844961271923807,
+  "sharpe": -2.7381386147250284,
+  "max_dd": -0.8123188323353621,
+  "win": 0.40943146760687527,
+  "payoff": 0.8845916752798226,
+  "in_market": 1.0,
+  "gross_before_cost": {
+    "days": 2269,
+    "start": "2017-08-01",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.05430595563027385,
+    "sharpe": 0.1339078189870053,
+    "max_dd": -0.1596194541206123,
+    "win": 0.49008373732921995,
+    "payoff": 0.9763682174379501
+  },
+  "always_long_second_half": {
+    "days": 2269,
+    "start": "2017-08-01",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.34570434514418213,
+    "sharpe": -0.6094255095093538,
+    "max_dd": -0.3501226461477084,
+    "win": 0.4530630233583076,
+    "payoff": 0.9977758646402474
+  },
+  "excess_vs_second_half": {
+    "days": 2143,
+    "start": "2018-01-31",
+    "end": "2026-10-01",
+    "geo_month_pct": -1.4757236222354586,
+    "sharpe": -2.6710415818692144,
+    "max_dd": -0.8002418083845111,
+    "win": 0.40783947736817544,
+    "payoff": 0.8936375618359617
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_positive": false,
+    "fits_room": true,
+    "joint": false
+  }
+}

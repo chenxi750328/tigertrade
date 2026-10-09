@@ -1,0 +1,67 @@
+{
+  "rule": "15 mains. Fade the close versus settlement. The new weight starts at the next open; the overnight gap stays with the weight already on. Equal weight, gross 1. Drop |return|>15%. Per-contract one-way bps. No gap cutoff.",
+  "sign": "fade_close_vs_settlement",
+  "gap_abs_median": 0.0010487961455416632,
+  "gap_zero_frac": 0.047587041268987766,
+  "close_to_close_if_filled_at_settlement": {
+    "days": 1004,
+    "start": "2022-10-12",
+    "end": "2026-10-07",
+    "geo_month_pct": 0.40947806204205683,
+    "sharpe": 0.5557619330796778,
+    "max_dd": -0.13296103673295545,
+    "win": 0.5069721115537849,
+    "payoff": 1.0618972184938638
+  },
+  "days": 1000,
+  "start": "2022-10-12",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.46183189897389676,
+  "sharpe": -0.5189801670313156,
+  "max_dd": -0.3501850501558854,
+  "win": 0.483,
+  "payoff": 0.9750632126466096,
+  "in_market": 0.995,
+  "names": 15,
+  "corr_with_equal_weight": 0.001034167253187149,
+  "excess_vs_lagged_beta": {
+    "days": 873,
+    "start": "2023-04-14",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.6605201691502138,
+    "sharpe": -0.7545496388096244,
+    "max_dd": -0.3580673194857884,
+    "win": 0.47308132875143183,
+    "payoff": 0.9790952298894552
+  },
+  "halves": {
+    "through_2024": {
+      "days": 432,
+      "start": "2022-10-12",
+      "end": "2024-06-28",
+      "geo_month_pct": -0.892645245470558,
+      "sharpe": -1.2511587657984131,
+      "max_dd": -0.23510115226742567,
+      "win": 0.4537037037037037,
+      "payoff": 0.9774163071385837
+    },
+    "from_2024_07": {
+      "days": 568,
+      "start": "2024-07-01",
+      "end": "2026-10-01",
+      "geo_month_pct": -0.13749336241694055,
+      "sharpe": -0.09899553564482343,
+      "max_dd": -0.2130695188166324,
+      "win": 0.5052816901408451,
+      "payoff": 0.9591505340463607
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

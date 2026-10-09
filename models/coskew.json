@@ -1,0 +1,64 @@
+{
+  "rule": "15 mains. Month-end Harvey-Siddique coskewness over the prior 252 sessions versus the equal-weight market. Short the 30% with the highest coskewness, long the 30% with the lowest, dollar neutral, gross 1. That weight earns the next month. Drop |return|>15%. Per-contract one-way bps.",
+  "sign": "short_high_coskew",
+  "days": 3990,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": 0.10081275849600502,
+  "sharpe": 0.16714299051577536,
+  "max_dd": -0.4282598090199021,
+  "win": 0.5140350877192983,
+  "payoff": 0.9692133116485977,
+  "in_market": 1.0,
+  "corr_with_equal_weight": -0.03577101242958362,
+  "equal_weight": {
+    "days": 3990,
+    "start": "2011-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.36181819994656195,
+    "sharpe": 0.4113795267111546,
+    "max_dd": -0.33620588669668827,
+    "win": 0.5228070175438596,
+    "payoff": 0.9779396361827056
+  },
+  "excess_vs_lagged_beta": {
+    "days": 3864,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.047600789874602256,
+    "sharpe": 0.10694722463177825,
+    "max_dd": -0.4414158112804968,
+    "win": 0.5137163561076604,
+    "payoff": 0.9628691552892423
+  },
+  "halves": {
+    "through_2017": {
+      "days": 1772,
+      "start": "2011-01-03",
+      "end": "2017-12-29",
+      "geo_month_pct": 0.30504943145248653,
+      "sharpe": 0.37956447871882826,
+      "max_dd": -0.18772688897869738,
+      "win": 0.518058690744921,
+      "payoff": 0.989288505862196
+    },
+    "from_2018": {
+      "days": 2218,
+      "start": "2018-01-02",
+      "end": "2026-10-01",
+      "geo_month_pct": -0.06073978017280268,
+      "sharpe": -0.022817563035518375,
+      "max_dd": -0.4065016840043777,
+      "win": 0.5108205590622182,
+      "payoff": 0.9504245208782378
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

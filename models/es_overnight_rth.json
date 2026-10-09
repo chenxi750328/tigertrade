@@ -1,0 +1,27 @@
+{
+  "rule": "ES 60min. Overnight is prior 16:00 ET close to 09:00 ET open. RTH is 09:00 open to 16:00 close. 2bp per round trip. Always in that session, flat the other.",
+  "overnight": {
+    "days": 2299,
+    "start": "2017-07-11",
+    "end": "2026-10-01",
+    "gross_bps": 4.021631746264627,
+    "net_bps": 2.021631746264628,
+    "geo_month_pct": 0.363100938500871,
+    "sharpe": 0.44916264632912234,
+    "max_dd": -0.24201281056709645,
+    "win": 0.5489343192692475,
+    "payoff": 0.8967951991497983
+  },
+  "rth": {
+    "days": 2300,
+    "start": "2017-07-10",
+    "end": "2026-10-01",
+    "gross_bps": 1.704022418025226,
+    "net_bps": -0.2959775819747723,
+    "geo_month_pct": -0.14786684712080334,
+    "sharpe": -0.050958982772502444,
+    "max_dd": -0.2787945406797121,
+    "win": 0.5347826086956522,
+    "payoff": 0.8615747940611915
+  }
+}

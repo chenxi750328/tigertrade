@@ -1,0 +1,99 @@
+{
+  "day": "2026-10-08",
+  "rule": "sign of tick-rule imbalance before 14:30 CST; overnight return not known yet; A-shares are T+1 so this is the tradable horizon",
+  "scored": false,
+  "names": {
+    "600519": {
+      "ticks": 3790,
+      "preclose_ticks": 3290,
+      "imbalance": 0.030967179151673754,
+      "complete": true,
+      "close": 1255.79
+    },
+    "601318": {
+      "ticks": 4727,
+      "preclose_ticks": 4186,
+      "imbalance": -0.012293960221397724,
+      "complete": true,
+      "close": 52.67
+    },
+    "600036": {
+      "ticks": 4704,
+      "preclose_ticks": 4164,
+      "imbalance": 0.04030905282755411,
+      "complete": true,
+      "close": 41.71
+    },
+    "000858": {
+      "ticks": 4480,
+      "preclose_ticks": 3947,
+      "imbalance": -0.019842437765655266,
+      "complete": true,
+      "close": 70.14
+    },
+    "601398": {
+      "ticks": 4724,
+      "preclose_ticks": 4182,
+      "imbalance": 0.026814828885300915,
+      "complete": true,
+      "close": 8.31
+    },
+    "600900": {
+      "ticks": 4721,
+      "preclose_ticks": 4180,
+      "imbalance": 0.058822426538369,
+      "complete": true,
+      "close": 28.9
+    },
+    "000333": {
+      "ticks": 4726,
+      "preclose_ticks": 4185,
+      "imbalance": -0.0573305546316949,
+      "complete": true,
+      "close": 81.74
+    },
+    "002594": {
+      "ticks": 4669,
+      "preclose_ticks": 4128,
+      "imbalance": -0.09956453726799983,
+      "complete": true,
+      "close": 81.72
+    },
+    "601899": {
+      "ticks": 4733,
+      "preclose_ticks": 4191,
+      "imbalance": -0.04344191437012549,
+      "complete": true,
+      "close": 29.37
+    },
+    "600276": {
+      "ticks": 4718,
+      "preclose_ticks": 4177,
+      "imbalance": -0.019773036213400944,
+      "complete": true,
+      "close": 47.01
+    },
+    "510300": {
+      "ticks": 4681,
+      "preclose_ticks": 4142,
+      "imbalance": -0.09138510564028222,
+      "complete": true,
+      "close": 4.389
+    }
+  },
+  "cost_rt": 0.001,
+  "next_session": "20261009",
+  "awaiting_open": [
+    "600519",
+    "601318",
+    "600036",
+    "000858",
+    "601398",
+    "600900",
+    "000333",
+    "002594",
+    "601899",
+    "600276",
+    "510300"
+  ]
+}

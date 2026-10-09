@@ -1,0 +1,17 @@
+{
+  "rule": "HGmain return from 18:00 ET to 08:00 ET, sign applied to the same calendar day's ESmain 09:00-16:00. Signal window ends before entry. 2bp per round trip on turnover. |HG|>8% dropped.",
+  "days": 2272,
+  "start": "2017-08-01",
+  "end": "2026-10-01",
+  "gross_bps": 2.757978554858701,
+  "net_bps": 1.7364116534502507,
+  "geo_month_pct": 0.26857713595132005,
+  "sharpe": 0.2977105307173736,
+  "max_dd": -0.4024432650296257,
+  "win": 0.508362676056338,
+  "payoff": 1.0201058207204434,
+  "in_market_long": 0.5039612676056338,
+  "buyhold_month_pct": 0.2140290329263328,
+  "buyhold_sharpe": 0.25246656601771533,
+  "buyhold_max_dd": -0.22050811131525805
+}

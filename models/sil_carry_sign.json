@@ -1,0 +1,56 @@
+{
+  "rule": "SIL listed months already on disk. Long the front next session when front close > next month, short the front when front close < next month. Same-contract return, so the roll gap is not a profit. 2 bp per unit position change; a same-sign roll pays 4 bp. Drop |move|>15%. No z-score.",
+  "sign": "follow_carry",
+  "contracts": [
+    "2507",
+    "2509",
+    "2512",
+    "2603",
+    "2605",
+    "2607",
+    "2609",
+    "2612",
+    "2703",
+    "2705",
+    "2707"
+  ],
+  "frac_backwardation": 0.035343035343035345,
+  "days": 471,
+  "start": "2024-10-18",
+  "end": "2026-10-07",
+  "geo_month_pct": -7.934662659368275,
+  "sharpe": -2.2975999446432995,
+  "max_dd": -0.8901461221033999,
+  "win": 0.4394904458598726,
+  "payoff": 0.8510214086351549,
+  "in_market": 0.9978768577494692,
+  "corr_with_front": -0.8346901769052307,
+  "front_buyhold": {
+    "days": 471,
+    "start": "2024-10-18",
+    "end": "2026-10-07",
+    "geo_month_pct": 4.405011341362419,
+    "sharpe": 1.530378154516195,
+    "max_dd": -0.43488211187412906,
+    "win": 0.554140127388535,
+    "payoff": 1.0450787162437722
+  },
+  "excess_vs_lagged_beta": {
+    "days": 411,
+    "start": "2025-02-06",
+    "end": "2026-10-07",
+    "geo_month_pct": -3.0504169710355966,
+    "sharpe": -1.3924464689133225,
+    "max_dd": -0.5048616763510134,
+    "win": 0.43309002433090027,
+    "payoff": 0.5631450052752729
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

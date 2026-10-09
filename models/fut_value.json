@@ -1,0 +1,42 @@
+{
+  "rule": "15 mains. Month-end return from 60 months ago to 12 months ago, roll gaps excluded. Short the 30% with the highest past return, long the 30% with the lowest, dollar neutral, gross 1. That weight earns the next month. Drop |return|>15%. Per-contract one-way bps.",
+  "sign": "long_past_loser",
+  "days": 3990,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.3762085071755905,
+  "sharpe": -0.43811060671536034,
+  "max_dd": -0.5690168560044222,
+  "win": 0.3719298245614035,
+  "payoff": 0.9765021571358621,
+  "in_market": 0.7676691729323308,
+  "corr_with_equal_weight": 0.0702679439490563,
+  "equal_weight": {
+    "days": 3990,
+    "start": "2011-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.36181819994656195,
+    "sharpe": 0.4113795267111546,
+    "max_dd": -0.33620588669668827,
+    "win": 0.5228070175438596,
+    "payoff": 0.9779396361827056
+  },
+  "excess_vs_lagged_beta": {
+    "days": 3864,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.4246285153570062,
+    "sharpe": -0.5032588641164072,
+    "max_dd": -0.5991930727620416,
+    "win": 0.47851966873706003,
+    "payoff": 0.9886957182922373
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

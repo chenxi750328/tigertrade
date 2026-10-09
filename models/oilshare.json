@@ -1,0 +1,72 @@
+{
+  "rule": "Short one soybean-oil contract and long one meal contract when yesterday's oil share of product value is above one half; the opposite when it is below. Open to close. 2.9bp per leg on a position change. The one-half line stays.",
+  "sign": "short_oil_when_share_above_half",
+  "scored": true,
+  "frac_above_half": 0.061341571050308914,
+  "frac_below_half": 0.9382171226831421,
+  "median_share": 0.39680819880301743,
+  "package_2sigma_usd": 1443.6232741514032,
+  "fits_drawdown_room": true,
+  "room_usd": 2753.0,
+  "days": 2266,
+  "start": "2017-09-28",
+  "end": "2026-10-02",
+  "geo_month_pct": 0.18933438032646688,
+  "sharpe": 0.21551380396144867,
+  "max_dd": -0.5609318909523928,
+  "mean_usd": 9.791866654898584,
+  "win": 0.5167696381288615,
+  "payoff": 0.9690700337393815,
+  "gross_before_turnover_cost": {
+    "days": 2266,
+    "start": "2017-09-28",
+    "end": "2026-10-02",
+    "geo_month_pct": 0.20525205570052218,
+    "sharpe": 0.22414713199945047,
+    "max_dd": -0.5604651724449874,
+    "mean_usd": 10.18093556928517,
+    "win": 0.5167696381288615,
+    "payoff": 0.9696010341500417
+  },
+  "in_market": 0.999117387466902,
+  "frac_short_oil": 0.061341571050308914,
+  "static_short_oil": {
+    "days": 2266,
+    "start": "2017-09-28",
+    "end": "2026-10-02",
+    "geo_month_pct": -0.13841596121674238,
+    "sharpe": 0.03715253179118472,
+    "max_dd": -0.5647644739667759,
+    "mean_usd": 1.6893203883494472,
+    "win": 0.4854368932038835,
+    "payoff": 1.066705224472529
+  },
+  "excess_vs_static_short_oil": {
+    "days": 2140,
+    "start": "2018-04-02",
+    "end": "2026-10-02",
+    "geo_month_pct": 0.25069581920613704,
+    "sharpe": 0.3597784696309524,
+    "max_dd": -0.16196970935253163,
+    "mean_usd": 7.085171131846401,
+    "win": 0.4939252336448598,
+    "payoff": 1.2169627700669499
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_positive": true,
+    "fits_room": true,
+    "joint": false
+  }
+}

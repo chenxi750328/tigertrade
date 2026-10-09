@@ -1,0 +1,67 @@
+{
+  "rule": "FX front-month basis vs FRED spot; long 2 highest carry, short 2 lowest; signal lagged 1 day; drop |basis|>2%; 1bp per side on turnover",
+  "diag": {
+    "EURmain": {
+      "n": 2326,
+      "median_basis": 0.001990999531049975,
+      "frac_abs_gt_2pct": 0.0004299226139294927,
+      "start": "2017-07-21",
+      "end": "2026-10-02"
+    },
+    "AUDmain": {
+      "n": 6442,
+      "median_basis": -0.001253506158130524,
+      "frac_abs_gt_2pct": 0.0018627755355479665,
+      "start": "2000-01-03",
+      "end": "2026-10-02"
+    },
+    "NZDmain": {
+      "n": 2326,
+      "median_basis": 0.00015105757070998926,
+      "frac_abs_gt_2pct": 0.0004299226139294927,
+      "start": "2017-07-21",
+      "end": "2026-10-02"
+    },
+    "CADmain": {
+      "n": 6496,
+      "median_basis": 8.840500000006912e-05,
+      "frac_abs_gt_2pct": 0.0003078817733990148,
+      "start": "2000-01-03",
+      "end": "2026-10-02"
+    },
+    "CHFmain": {
+      "n": 6574,
+      "median_basis": 0.0019331099999999601,
+      "frac_abs_gt_2pct": 0.001216915120170368,
+      "start": "2000-01-03",
+      "end": "2026-10-02"
+    },
+    "MJYmain": {
+      "n": 1017,
+      "median_basis": 0.001731080000000107,
+      "frac_abs_gt_2pct": 0.0,
+      "start": "2020-07-24",
+      "end": "2026-10-02"
+    }
+  },
+  "book": {
+    "days": 2326,
+    "start": "2017-08-01",
+    "end": "2026-10-02",
+    "geo_month_pct": 0.008545225910316923,
+    "sharpe": 0.049711773845545974,
+    "max_dd": -0.16520870218071493,
+    "day_win": 0.5051590713671539,
+    "payoff": 0.9871334510563354
+  },
+  "book_2022": {
+    "days": 1195,
+    "start": "2022-01-03",
+    "end": "2026-10-02",
+    "geo_month_pct": 0.12753039001811572,
+    "sharpe": 0.2555480640548944,
+    "max_dd": -0.11837431660454734,
+    "day_win": 0.5213389121338912,
+    "payoff": 0.9591206553293569
+  }
+}

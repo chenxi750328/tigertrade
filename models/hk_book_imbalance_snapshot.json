@@ -1,0 +1,9 @@
+{
+  "rule": "HK L2 snapshot, |imb_l5|>=0.2, sign applied to the next snapshot's price change. Files are the saved collector runs only.",
+  "n": 107,
+  "names": 10,
+  "gross_bps": 0.717672385837668,
+  "se_bps": 0.7811346528514641,
+  "net_if_round_trip_26bp": -25.28232761416233,
+  "win": 0.22429906542056074
+}

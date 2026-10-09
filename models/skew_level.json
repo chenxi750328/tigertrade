@@ -1,0 +1,70 @@
+{
+  "rule": "Long one ES next session when yesterday's CBOE SKEW is above 100, else flat. Open to close. 0.5bp per side on a position change. The line stays at 100.",
+  "sign": "long_es_when_skew_above_100",
+  "scored": true,
+  "line": 100.0,
+  "frac_above_line": 1.0,
+  "package_2sigma_usd": 2985.1986045328663,
+  "fits_drawdown_room": false,
+  "room_usd": 2753.0,
+  "days": 6709,
+  "start": "2000-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": 1.1975861540905575,
+  "sharpe": 0.5436406651660451,
+  "max_dd": -0.7544134295060221,
+  "mean_usd": 51.11352884185423,
+  "win": 0.5410642420629006,
+  "payoff": 0.9308163743827434,
+  "gross_before_turnover_cost": {
+    "days": 6709,
+    "start": "2000-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 1.1976340621254744,
+    "sharpe": 0.5436530453392049,
+    "max_dd": -0.7544134295060223,
+    "mean_usd": 51.114622149351625,
+    "win": 0.5410642420629006,
+    "payoff": 0.9308188068526801
+  },
+  "in_market": 0.9998509464897898,
+  "buyhold_open_to_close": {
+    "days": 6709,
+    "start": "2000-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 1.190686864015933,
+    "sharpe": 0.541864870932089,
+    "max_dd": -0.7544134295060223,
+    "mean_usd": 50.94880011924282,
+    "win": 0.5410642420629006,
+    "payoff": 0.9307590361056424
+  },
+  "excess_vs_buyhold": {
+    "days": 6583,
+    "start": "2000-07-03",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.00014797644846131774,
+    "sharpe": -0.08102775455360303,
+    "max_dd": -0.001195985856584425,
+    "mean_usd": -0.0036094973515198307,
+    "win": 0.47501139298192313,
+    "payoff": 0.9565106453514622
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": true,
+    "excess_month_positive": false,
+    "fits_room": false,
+    "joint": false
+  }
+}

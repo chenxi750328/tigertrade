@@ -1,0 +1,70 @@
+{
+  "rule": "One lean hog. Short the next open-to-close when yesterday's corn close-to-close rose, else long. Flat if corn was unchanged. Two ticks, $20, because the position is closed the same day. Meal is not added after the result.",
+  "sign": "short_hogs_after_corn_rises",
+  "scored": true,
+  "round_trip_usd": 20.0,
+  "package_2sigma_usd": 1100.5486643114098,
+  "fits_drawdown_room": true,
+  "room_usd": 2753.0,
+  "days": 2223,
+  "start": "2017-10-02",
+  "end": "2026-10-01",
+  "geo_month_pct": -1.040763836031966,
+  "sharpe": -0.6667160593989834,
+  "max_dd": -0.7427103054551312,
+  "mean_usd": -23.117408906882623,
+  "win": 0.47548358074673863,
+  "payoff": 0.9888357265295719,
+  "in_market": 1.0,
+  "frac_short": 0.50472334682861,
+  "gross_before_cost": {
+    "days": 2223,
+    "start": "2017-10-02",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.2440115826695899,
+    "sharpe": -0.08990741956869025,
+    "max_dd": -0.48041736064282203,
+    "mean_usd": -3.117408906882622,
+    "win": 0.48582995951417,
+    "payoff": 1.0191071195077281
+  },
+  "buyhold_open_to_close": {
+    "days": 2223,
+    "start": "2017-10-02",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.6489520558724649,
+    "sharpe": -0.3826981165616699,
+    "max_dd": -0.5786087199257504,
+    "mean_usd": -13.265856950067542,
+    "win": 0.47818263607737294,
+    "payoff": 1.0018343249941388
+  },
+  "excess_vs_buyhold": {
+    "days": 2097,
+    "start": "2018-04-11",
+    "end": "2026-10-01",
+    "geo_month_pct": -1.2765555109198745,
+    "sharpe": -0.8194507092035365,
+    "max_dd": -0.7634135729823236,
+    "mean_usd": -28.99639743461314,
+    "win": 0.47067238912732473,
+    "payoff": 0.9822724640297409
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_positive": false,
+    "fits_room": true,
+    "joint": false
+  }
+}

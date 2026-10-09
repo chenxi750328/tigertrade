@@ -1,0 +1,42 @@
+{
+  "rule": "One corn contract versus one wheat contract. Fade yesterday's close-to-close gap. Next session open to close. 6.7bp corn and 5.5bp wheat, in and out. No z-score. Scaled to the 50884 dollar commodity baseline.",
+  "sign": "fade_the_grain_that_outperformed",
+  "days": 5680,
+  "mean_usd": -75.6363642165493,
+  "sharpe": -2.35458352742972,
+  "max_dd": -0.999839646633704,
+  "max_dd_usd": -51012.342937186324,
+  "win": 0.4269366197183099,
+  "payoff": 0.8678256703644714,
+  "start": "2004-01-06",
+  "end": "2026-10-02",
+  "geo_month_pct": -3.1378361622559914,
+  "gross_before_round_trip": {
+    "days": 5680,
+    "mean_usd": -14.240757042253518,
+    "sharpe": -0.4438763848068464,
+    "max_dd": -0.8948807708412421,
+    "max_dd_usd": -48238.715722619585,
+    "win": 0.48274647887323946,
+    "payoff": 0.9680399475218937,
+    "start": "2004-01-06",
+    "end": "2026-10-02",
+    "geo_month_pct": -0.6817620209382924
+  },
+  "in_market": 0.9992957746478873,
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "joint": false
+  }
+}

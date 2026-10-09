@@ -1,0 +1,64 @@
+{
+  "rule": "15 mains, fade IBS each day: short the 30% that closed nearest the high, long the 30% that closed nearest the low, dollar neutral, gross 1, next close-to-close, per-contract one-way bps. Roll days dropped.",
+  "sign": "fade_ibs",
+  "days": 3990,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": 0.2697725175246912,
+  "sharpe": 0.35060450368264323,
+  "max_dd": -0.26064649575983956,
+  "win": 0.4982456140350877,
+  "payoff": 1.067025004202899,
+  "in_market": 0.9894736842105263,
+  "corr_with_equal_weight": 0.07064581359120685,
+  "equal_weight": {
+    "days": 3990,
+    "start": "2011-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.4340325657295141,
+    "sharpe": 0.47861025083740255,
+    "max_dd": -0.3422225679138552,
+    "win": 0.5258145363408522,
+    "payoff": 0.9769948427698381
+  },
+  "excess_vs_lagged_beta": {
+    "days": 3864,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.2179720646989347,
+    "sharpe": 0.29429588381348804,
+    "max_dd": -0.2891381338444916,
+    "win": 0.5023291925465838,
+    "payoff": 1.0414281867697632
+  },
+  "halves": {
+    "through_2017": {
+      "days": 1772,
+      "start": "2011-01-03",
+      "end": "2017-12-29",
+      "geo_month_pct": 0.5408068247194864,
+      "sharpe": 0.6332493370488574,
+      "max_dd": -0.20259788697990144,
+      "win": 0.5056433408577878,
+      "payoff": 1.0849191615092229
+    },
+    "from_2018": {
+      "days": 2218,
+      "start": "2018-01-02",
+      "end": "2026-10-01",
+      "geo_month_pct": 0.055509626885030805,
+      "sharpe": 0.11590299872040585,
+      "max_dd": -0.2222842640942292,
+      "win": 0.49233543733092877,
+      "payoff": 1.051518568853952
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "rule": "Wednesday, liquid names (20-day turnover >= 50m HKD), short the 30% with the highest 21-day maximum daily return and long the 30% with the lowest, dollar neutral, gross 1, earn the next day, 13bp per side. Sign fades the lottery day.",
+  "sign": "fade_max",
+  "sample_note": "Research book on the liquid HK universe. Confirmed short estimates exist for 12 names only, and cash quantity was 0. Not a Tiger NAV test and not an order.",
+  "days": 2891,
+  "start": "2015-01-01",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.3004301111993235,
+  "sharpe": -0.2850875321866776,
+  "max_dd": -0.49634994105573427,
+  "win": 0.4787270840539606,
+  "payoff": 1.0345140671541144,
+  "in_market": 0.9982704946385333,
+  "corr_with_liquid_basket": -0.6425894305800293,
+  "liquid_basket": {
+    "days": 2891,
+    "start": "2015-01-01",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.6746746608268905,
+    "sharpe": 0.4914851043927287,
+    "max_dd": -0.43107121152823225,
+    "win": 0.534763057765479,
+    "payoff": 0.9456383233015145
+  },
+  "names": 188,
+  "halves": {
+    "through_2019": {
+      "days": 1230,
+      "start": "2015-01-01",
+      "end": "2019-12-30",
+      "geo_month_pct": -0.2665268193559056,
+      "sharpe": -0.31290237493399903,
+      "max_dd": -0.21923715817130096,
+      "win": 0.4666666666666667,
+      "payoff": 1.0757028719134876
+    },
+    "from_2020": {
+      "days": 1661,
+      "start": "2020-01-01",
+      "end": "2026-10-01",
+      "geo_month_pct": -0.32523009598021124,
+      "sharpe": -0.27354658411327015,
+      "max_dd": -0.35944342492992054,
+      "win": 0.4876580373269115,
+      "payoff": 1.0042353553531913
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "month_gt_1_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

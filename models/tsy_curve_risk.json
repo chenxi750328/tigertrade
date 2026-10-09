@@ -1,0 +1,56 @@
+{
+  "rule": "No position. One TN minus one ZN, and one UB minus one ZB, in dollars per day. The mean of a static hold is not a signal.",
+  "scored": false,
+  "room_usd": 2753.0,
+  "tn_minus_zn": {
+    "full": {
+      "days": 2217,
+      "mean_usd": -3.8058186738836266,
+      "std_usd": 231.59938691104475,
+      "two_sigma_usd": 463.1987738220895,
+      "fits_drawdown_room": true,
+      "frac_abs_gt_room": 0.0,
+      "t_of_mean": -0.7737373004290599,
+      "geo_month_pct": -0.17625487291712538,
+      "max_dd": -0.33297229794878924
+    },
+    "last_252": {
+      "days": 252,
+      "mean_usd": -7.378472222222222,
+      "std_usd": 95.16489961049568,
+      "two_sigma_usd": 190.32979922099136,
+      "fits_drawdown_room": true,
+      "frac_abs_gt_room": 0.0,
+      "t_of_mean": -1.2308069026814852,
+      "geo_month_pct": -0.28408244545511385,
+      "max_dd": -0.04511892019992925
+    }
+  },
+  "ub_minus_zb": {
+    "full": {
+      "days": 2216,
+      "mean_usd": -6.134363718411552,
+      "std_usd": 737.1822573909761,
+      "two_sigma_usd": 1474.3645147819523,
+      "fits_drawdown_room": true,
+      "frac_abs_gt_room": 0.006768953068592058,
+      "t_of_mean": -0.3917234101435488,
+      "geo_month_pct": -0.46570210793902556,
+      "max_dd": -0.6705988927888562
+    },
+    "last_252": {
+      "days": 252,
+      "mean_usd": -10.044642857142858,
+      "std_usd": 163.71562393062993,
+      "two_sigma_usd": 327.43124786125986,
+      "fits_drawdown_room": true,
+      "frac_abs_gt_room": 0.0,
+      "t_of_mean": -0.9739678976414125,
+      "geo_month_pct": -0.3919202067132366,
+      "max_dd": -0.07376614047952035
+    }
+  },
+  "gates": {
+    "joint": false
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "rule": "15 mains. Position is the opposite of swap-dealer or asset-manager net length over open interest. A report older than 12 calendar days is flat. What remains is shifted four trading days. Equal weight, gross 1. No z-score. Drop |return|>15%. Per-contract one-way bps.",
+  "sign": "long_when_swaps_short",
+  "days": 3990,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.0032712921325672717,
+  "sharpe": 0.030164611488677422,
+  "max_dd": -0.3229761529119701,
+  "win": 0.4731829573934837,
+  "payoff": 1.0232938840569932,
+  "in_market": 0.9551378446115288,
+  "corr_with_equal_weight": 0.6756599948989717,
+  "corr_with_producer_book": 0.13904724898356036,
+  "equal_weight": {
+    "days": 3990,
+    "start": "2011-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.36181819994656195,
+    "sharpe": 0.4113795267111546,
+    "max_dd": -0.33620588669668827,
+    "win": 0.5228070175438596,
+    "payoff": 0.9779396361827056
+  },
+  "excess_vs_lagged_beta": {
+    "days": 3864,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.13480634706420913,
+    "sharpe": -0.28167386950147794,
+    "max_dd": -0.326820198636945,
+    "win": 0.4780020703933747,
+    "payoff": 1.0385804078633116
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "rule": "long CLmain next close-to-close day only when prior close futures < same-day WTI spot (backwardation). Flat in contango. 1.9 bp per unit position change. Drop |CL return|>15%. No z-score.",
+  "days": 5493,
+  "start": "2004-01-14",
+  "end": "2026-09-29",
+  "in_market": 0.460404150737302,
+  "basis_median": 0.0,
+  "frac_backwardation": 0.4613144001456399,
+  "geo_month_pct": 0.2950096449283679,
+  "sharpe": 0.26600221652489486,
+  "max_dd": -0.695826900628411,
+  "active_win": 0.5227362593910636,
+  "payoff": 0.9822351810244891,
+  "buyhold_geo_month_pct": 0.1619418733031175,
+  "buyhold_sharpe": 0.24210525981576908,
+  "excess_geo_month_pct": -0.511004616971733,
+  "excess_sharpe": -0.08189303802974313
+}

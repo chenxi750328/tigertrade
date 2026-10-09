@@ -1,0 +1,66 @@
+{
+  "rule": "ZN only. The 60-minute bar with the most volume inside the daily session sets the sign of that bar's open-to-close. A tie takes the earlier bar. The next session open-to-close earns that sign, one contract. 1.6bp one-way on the position change. Sessions are bounded by the daily timestamps.",
+  "sign": "follow_the_busiest_hour",
+  "scored": true,
+  "modal_hour_utc": 14,
+  "modal_hour_frac": 0.2531209642703401,
+  "package_2sigma_usd": 819.8694675033335,
+  "fits_drawdown_room": true,
+  "room_usd": 2753.0,
+  "days": 2321,
+  "start": "2017-08-02",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.5135071604488894,
+  "sharpe": -0.42751659475783466,
+  "max_dd": -0.45878741984643756,
+  "win": 0.46574752261956054,
+  "payoff": 1.046758158522769,
+  "in_market": 0.9642395519172771,
+  "gross_before_cost": {
+    "days": 2321,
+    "start": "2017-08-02",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.29163049859617374,
+    "sharpe": 0.3407180844582865,
+    "max_dd": -0.2731326551285129,
+    "win": 0.4834123222748815,
+    "payoff": 1.017082235492817
+  },
+  "buyhold": {
+    "days": 2321,
+    "start": "2017-08-02",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.44235256812269474,
+    "sharpe": -0.35367170623783645,
+    "max_dd": -0.5013552300373172,
+    "win": 0.4791038345540715,
+    "payoff": 0.9884023881906309
+  },
+  "excess_vs_buyhold": {
+    "days": 2195,
+    "start": "2018-01-29",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.6045525092135962,
+    "sharpe": -0.5051188963187819,
+    "max_dd": -0.48896718206066725,
+    "win": 0.4683371298405467,
+    "payoff": 1.0257777565908894
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_positive": false,
+    "fits_room": true,
+    "joint": false
+  }
+}

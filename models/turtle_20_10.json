@@ -1,0 +1,64 @@
+{
+  "rule": "15 mains. Turtle system 1: 20-session breakout entry, 10-session breakout exit. New weight at the next open; overnight gap stays with the weight already on. Equal weight, gross 1, no volatility scaling. Drop |move|>15%. Per-contract one-way bps.",
+  "sign": "follow_breakout",
+  "days": 3990,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.32063644189346263,
+  "sharpe": -0.26976571470988286,
+  "max_dd": -0.531188116410406,
+  "win": 0.5015037593984962,
+  "payoff": 0.9472829962865131,
+  "in_market": 0.9989974937343359,
+  "corr_with_equal_weight": -0.09874441472197323,
+  "equal_weight": {
+    "days": 3990,
+    "start": "2011-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.36181819994656195,
+    "sharpe": 0.4113795267111546,
+    "max_dd": -0.33620588669668827,
+    "win": 0.5228070175438596,
+    "payoff": 0.9779396361827056
+  },
+  "excess_vs_lagged_beta": {
+    "days": 3864,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.20377244553285712,
+    "sharpe": -0.15131633045774753,
+    "max_dd": -0.45729591906766975,
+    "win": 0.5031055900621118,
+    "payoff": 0.9617740842355231
+  },
+  "halves": {
+    "through_2017": {
+      "days": 1772,
+      "start": "2011-01-03",
+      "end": "2017-12-29",
+      "geo_month_pct": -0.4951622299603442,
+      "sharpe": -0.4250894722269913,
+      "max_dd": -0.36647595640209973,
+      "win": 0.4971783295711061,
+      "payoff": 0.9369450457601827
+    },
+    "from_2018": {
+      "days": 2218,
+      "start": "2018-01-02",
+      "end": "2026-10-01",
+      "geo_month_pct": -0.18211561024096268,
+      "sharpe": -0.1366360717906452,
+      "max_dd": -0.2987211866095981,
+      "win": 0.5049594229035167,
+      "payoff": 0.9566406839104126
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

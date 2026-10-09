@@ -1,0 +1,10 @@
+{
+  "rule": "No position. The highest-volume silver month is compared with the highest-open-interest month. A static leader is not a timing signal.",
+  "scored": false,
+  "days_with_two_liquid_months": 302,
+  "frac_volume_leader_is_open_interest_leader": 0.9834437086092715,
+  "volume_leader_changes": 7,
+  "gates": {
+    "joint": false
+  }
+}

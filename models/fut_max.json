@@ -1,0 +1,64 @@
+{
+  "rule": "15 mains. Wednesday, short the 30% with the highest 21-session maximum daily return and long the 30% with the lowest, dollar neutral, gross 1, next session. Roll gaps dropped. Per-contract one-way bps. Sign fades the lottery day.",
+  "sign": "fade_max",
+  "days": 3990,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.19439096640064824,
+  "sharpe": -0.14526365843794323,
+  "max_dd": -0.3616525750236904,
+  "win": 0.49849624060150377,
+  "payoff": 0.9744267812643319,
+  "in_market": 0.9992481203007518,
+  "corr_with_equal_weight": -0.4678026587971116,
+  "equal_weight": {
+    "days": 3990,
+    "start": "2011-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.36181819994656195,
+    "sharpe": 0.4113795267111546,
+    "max_dd": -0.33620588669668827,
+    "win": 0.5228070175438596,
+    "payoff": 0.9779396361827056
+  },
+  "excess_vs_lagged_beta": {
+    "days": 3864,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.0568532573001157,
+    "sharpe": 0.11827096452957987,
+    "max_dd": -0.31701927069322344,
+    "win": 0.5093167701863354,
+    "payoff": 0.9817867844253313
+  },
+  "halves": {
+    "through_2017": {
+      "days": 1772,
+      "start": "2011-01-03",
+      "end": "2017-12-29",
+      "geo_month_pct": -0.14628156822894534,
+      "sharpe": -0.08137789842489954,
+      "max_dd": -0.30360720608665914,
+      "win": 0.5090293453724605,
+      "payoff": 0.9350521438809166
+    },
+    "from_2018": {
+      "days": 2218,
+      "start": "2018-01-02",
+      "end": "2026-10-01",
+      "geo_month_pct": -0.2324989324336446,
+      "sharpe": -0.20320135667321723,
+      "max_dd": -0.3300024281784619,
+      "win": 0.49008115419296666,
+      "payoff": 1.0056139607173535
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

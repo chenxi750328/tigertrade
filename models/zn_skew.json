@@ -1,0 +1,78 @@
+{
+  "rule": "One ZN. Long the next close-to-close when yesterday's CBOE SKEW rose, short when it fell. The level versus 100 is not used, because SKEW is above 100 throughout the file. Same-day SKEW is not used. Roll gaps removed. 1.6bp one-way on a position change. One lot.",
+  "sign": "long_zn_after_skew_rise",
+  "pos_corr_with_vix_long_only": -0.07717292073480152,
+  "pos_corr_with_es_lag": -0.14262568676815773,
+  "overlap_days": 2230,
+  "scored": true,
+  "lots": 1,
+  "margin_usd": 2165.625,
+  "room_usd": 2753.0,
+  "worst_last_252_usd": -1187.5,
+  "fits_drawdown_room": true,
+  "in_market": 0.9982054733064154,
+  "frac_long": 0.5020188425302826,
+  "dollar_per_month": -129.49915178571433,
+  "trip_count": 1155,
+  "trip_win": 0.47705627705627707,
+  "trip_payoff": 1.031706029964766,
+  "mean_trip_usd": -12.506495670995678,
+  "days": 2229,
+  "start": "2017-07-31",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.3237377668696251,
+  "sharpe": -0.24231076202425086,
+  "max_dd": -0.42365340873602686,
+  "win": 0.4849708389412293,
+  "payoff": 1.0010907432925154,
+  "excess_vs_lagged_beta": {
+    "days": 2103,
+    "start": "2018-01-31",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.2408612241749375,
+    "sharpe": -0.155683488951999,
+    "max_dd": -0.3786128141960986,
+    "win": 0.48359486447931527,
+    "payoff": 1.023348661193895
+  },
+  "halves": {
+    "first": {
+      "days": 1115,
+      "start": "2017-07-31",
+      "end": "2022-02-02",
+      "geo_month_pct": -0.05178845662975329,
+      "sharpe": -0.0008925508282786702,
+      "max_dd": -0.24237520005509228,
+      "win": 0.48161434977578477,
+      "payoff": 1.0557002245056608
+    },
+    "second": {
+      "days": 1115,
+      "start": "2022-02-02",
+      "end": "2026-10-01",
+      "geo_month_pct": -0.5811261059511685,
+      "sharpe": -0.4268557848204894,
+      "max_dd": -0.3644743761132988,
+      "win": 0.48878923766816146,
+      "payoff": 0.9592673436524095
+    }
+  },
+  "gates": {
+    "month_gt_1_5": false,
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_gt_0": false,
+    "fits_room": true,
+    "joint": false
+  }
+}

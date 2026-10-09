@@ -1,0 +1,35 @@
+{
+  "rule": "Wednesday, ten A-share names, short the 30% with the largest five-day rise in margin financing balance and long the 30% with the smallest, dollar neutral, gross 1, next-day return, 5bp per side.",
+  "sign": "fade_margin_increase",
+  "days": 1670,
+  "start": "2018-01-02",
+  "end": "2026-09-29",
+  "net_bps": -3.9155331246573053,
+  "geo_month_pct": -0.6839887556507218,
+  "sharpe": -0.6961596032864183,
+  "max_dd": -0.5863414309253429,
+  "win": 0.48922155688622754,
+  "payoff": 0.9273458027545889,
+  "in_market": 0.9988023952095808,
+  "corr_with_basket": 0.0006050267857592255,
+  "basket": {
+    "days": 1670,
+    "start": "2018-01-02",
+    "end": "2026-09-29",
+    "net_bps": 5.056633179815677,
+    "geo_month_pct": 0.7036632517125385,
+    "sharpe": 0.7053002974450073,
+    "max_dd": -0.2465552483368646,
+    "win": 0.5137724550898204,
+    "payoff": 1.067842637693449
+  },
+  "gates": {
+    "month_gt_5": false,
+    "month_gt_1_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

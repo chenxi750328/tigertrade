@@ -1,0 +1,34 @@
+{
+  "rule": "BZ versus CL. Long the cheaper close and short the richer close, half gross each, next session. No z-score and no minimum gap. Drop |move|>15%. CL 1.9 bp, BZ 2 bp, per unit weight change.",
+  "sign": "long_cheap_barrel",
+  "frac_bz_richer": 0.9894209354120267,
+  "basis_abs_median": 0.05516027316409344,
+  "days": 1782,
+  "start": "2019-08-16",
+  "end": "2026-10-02",
+  "geo_month_pct": 0.0973747775356637,
+  "sharpe": 0.19498714809201434,
+  "max_dd": -0.15905873495502065,
+  "win": 0.4882154882154882,
+  "payoff": 1.102353937151241,
+  "in_market": 1.0,
+  "corr_with_equal_weight": 0.12406019107794786,
+  "excess_vs_lagged_beta": {
+    "days": 1656,
+    "start": "2020-02-14",
+    "end": "2026-10-02",
+    "geo_month_pct": 0.010855359101080708,
+    "sharpe": 0.055784216198685864,
+    "max_dd": -0.14792103903968612,
+    "win": 0.4776570048309179,
+    "payoff": 1.1098751873882888
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

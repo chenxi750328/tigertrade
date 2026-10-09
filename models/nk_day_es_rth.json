@@ -1,0 +1,17 @@
+{
+  "rule": "NKmain daily bar is stamped 06:25-06:55 UTC, before the US cash open. Sign of that close-to-close return applied to the same calendar day's ESmain 09:00-16:00 ET. 2bp per round trip on turnover. |move|>8% dropped.",
+  "days": 2236,
+  "start": "2017-07-20",
+  "end": "2026-10-01",
+  "gross_bps": -0.9931335056317291,
+  "net_bps": -2.0481424501755567,
+  "geo_month_pct": -0.4945045622184674,
+  "sharpe": -0.36455907112357583,
+  "max_dd": -0.5804312880189454,
+  "win": 0.5,
+  "payoff": 0.9329745384750472,
+  "in_market_long": 0.5277280858676208,
+  "buyhold_month_pct": 0.07173218912210899,
+  "buyhold_sharpe": 0.13399997477504133,
+  "buyhold_max_dd": -0.23977918239175
+}

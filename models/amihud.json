@@ -1,0 +1,54 @@
+{
+  "rule": "15 mains. Long the 30% with the highest 20-day Amihud impact, short the 30% with the lowest. Wednesday, dollar neutral, gross 1, next session. Multipliers are contract specs. Per-contract one-way bps.",
+  "sign": "long_illiquid",
+  "days": 3990,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.22580694865030893,
+  "sharpe": -0.22936482526774962,
+  "max_dd": -0.5171914338155443,
+  "win": 0.4889724310776942,
+  "payoff": 1.0011877230303168,
+  "in_market": 0.9992481203007518,
+  "corr_with_equal_weight": 0.43233797319505196,
+  "excess_vs_lagged_beta": {
+    "days": 3864,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.30581763073037616,
+    "sharpe": -0.37664084586136576,
+    "max_dd": -0.5402383325656266,
+    "win": 0.48162525879917184,
+    "payoff": 1.0093641011903647
+  },
+  "halves": {
+    "through_2017": {
+      "days": 1772,
+      "start": "2011-01-03",
+      "end": "2017-12-29",
+      "geo_month_pct": -0.6635024217030439,
+      "sharpe": -0.7340542518248933,
+      "max_dd": -0.4530271071193267,
+      "win": 0.4802483069977427,
+      "payoff": 0.9476281058047885
+    },
+    "from_2018": {
+      "days": 2218,
+      "start": "2018-01-02",
+      "end": "2026-10-01",
+      "geo_month_pct": 0.12241535382107038,
+      "sharpe": 0.20331434362260295,
+      "max_dd": -0.2090595515415834,
+      "win": 0.49594229035166815,
+      "payoff": 1.051099158999932
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "rule": "SIL listed months. When yesterday's front open interest fell and the next month's rose, the next session is short that front and long that next month from the open to the close. Else flat. Each leg is 0.5. Drop |leg|>15%. 2bp to enter and 2bp to exit. No z-score.",
+  "sign": "short_front_when_open_interest_rolls_out",
+  "days": 481,
+  "start": "2024-10-17",
+  "end": "2026-10-07",
+  "geo_month_pct": 0.29215804568305526,
+  "sharpe": 0.8449109207448513,
+  "max_dd": -0.0423811634494371,
+  "win": 0.10395010395010396,
+  "payoff": 2.4630363154466473,
+  "in_market": 0.2765072765072765,
+  "corr_with_front_open_to_close": 0.0715246223201077,
+  "active_days": 133,
+  "active": {
+    "days": 133,
+    "start": "2024-12-13",
+    "end": "2026-09-25",
+    "geo_month_pct": 0.33206385715378595,
+    "sharpe": 1.6083835562703774,
+    "max_dd": -0.0423811634494371,
+    "win": 0.37593984962406013,
+    "payoff": 2.4630363154466473
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": true,
+    "win_gt_60": false,
+    "payoff_gt_2": true,
+    "joint": false
+  }
+}

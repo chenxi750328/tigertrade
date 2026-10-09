@@ -1,0 +1,34 @@
+{
+  "rule": "Dollar-neutral SIL curve. Long the front and short the next month when front close is higher; the opposite when front close is lower. Each leg is 0.5. Same two contracts' next close-to-close. 2 bp on the gross weight change; a roll pays a full round trip of both legs. Drop a day if either leg moves more than 15%. No z-score.",
+  "sign": "long_rich_front",
+  "contracts": [
+    "2507",
+    "2509",
+    "2512",
+    "2603",
+    "2605",
+    "2607",
+    "2609",
+    "2612",
+    "2703",
+    "2705",
+    "2707"
+  ],
+  "days": 470,
+  "start": "2024-10-18",
+  "end": "2026-10-07",
+  "geo_month_pct": -1.054075280206923,
+  "sharpe": -2.1221786722208598,
+  "max_dd": -0.21149342245461633,
+  "win": 0.46808510638297873,
+  "payoff": 0.6308050641532068,
+  "in_market": 1.0,
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

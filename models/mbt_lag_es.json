@@ -1,0 +1,17 @@
+{
+  "rule": "Sign of yesterday's MBTmain close-to-close return, applied to today's ESmain close-to-close. Both bars are end-of-day, so the signal is known before the ES bar it trades. 2bp per round trip on turnover. |MBT|>25% or |ES|>15% dropped.",
+  "days": 1355,
+  "start": "2021-05-11",
+  "end": "2026-10-01",
+  "gross_bps": 1.0891438103195115,
+  "net_bps": 0.01977111659257571,
+  "geo_month_pct": -0.11557416162009115,
+  "sharpe": 0.002941594734346132,
+  "max_dd": -0.3998594207153384,
+  "win": 0.5151291512915129,
+  "payoff": 0.9417532815960297,
+  "in_market_long": 0.5018450184501845,
+  "buyhold_month_pct": 0.9685916773083614,
+  "buyhold_sharpe": 0.7697127712456991,
+  "buyhold_max_dd": -0.2472506264227845
+}

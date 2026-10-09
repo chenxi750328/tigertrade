@@ -1,0 +1,31 @@
+{
+  "rule": "Long SIL front into the next snapshot only when front > next month. Else flat. 2bp per flip. The return is that same contract's next close, so a roll is not a profit.",
+  "sign": "long_front_in_backwardation",
+  "one_snapshot_passes_monthly_gates": false,
+  "one_lot_fits_room": false,
+  "do_not_order": true,
+  "snapshots": [
+    {
+      "day": "2026-10-07",
+      "front": "SIL2612",
+      "front_close": 60.06,
+      "next": "SIL2703",
+      "next_close": 60.805,
+      "backwardation": false
+    },
+    {
+      "day": "2026-10-08",
+      "front": "SIL2612",
+      "front_close": 59.43,
+      "next": "SIL2703",
+      "next_close": 60.125,
+      "backwardation": false,
+      "held": "SIL2612",
+      "ret": -0.010489510489510523,
+      "pos": 0.0
+    }
+  ],
+  "scored": true,
+  "n": 1,
+  "net_mean": 0.0
+}

@@ -1,0 +1,43 @@
+{
+  "rule": "long the front silver month next day only when yesterday front > next month; 2bp per flip; contracts already inside the 100-symbol quota",
+  "contracts": {
+    "SIL2507": 229,
+    "SIL2509": 223,
+    "SIL2512": 220,
+    "SIL2603": 207,
+    "SIL2605": 240,
+    "SIL2607": 227,
+    "SIL2609": 245,
+    "SIL2612": 193,
+    "SIL2703": 89,
+    "SIL2705": 87,
+    "SIL2707": 47
+  },
+  "curve_days": 481,
+  "carry_mean": -0.009014693394889936,
+  "frac_backwardation": 0.035343035343035345,
+  "filter": {
+    "label": "filter",
+    "days": 481,
+    "start": "2024-10-17",
+    "end": "2026-10-07",
+    "geo_month_pct": -1.3367314551253728,
+    "sharpe": -1.3009663636451625,
+    "max_dd": -0.28568878318662316,
+    "day_win": 0.014553014553014554,
+    "payoff": 1.0758486049931855,
+    "in_market": 0.06860706860706861
+  },
+  "buyhold_front": {
+    "label": "bh",
+    "days": 481,
+    "start": "2024-10-17",
+    "end": "2026-10-07",
+    "geo_month_pct": 2.3879231046566085,
+    "sharpe": 0.8776297470360672,
+    "max_dd": -0.5283671600013362,
+    "day_win": 0.5509355509355509,
+    "payoff": 0.9573983162571851,
+    "in_market": 0.997920997920998
+  }
+}

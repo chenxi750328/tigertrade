@@ -1,0 +1,9 @@
+{
+  "rule": "Full-day tick imbalance, follow the sign, earn the next session open-to-close, 26bp round trip. Signal days start 20261009.",
+  "sign": "follow_imbalance",
+  "scored": false,
+  "one_session_passes_monthly_gates": false,
+  "awaiting": [
+    "no tick file on or after 20261009"
+  ]
+}

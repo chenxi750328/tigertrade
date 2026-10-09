@@ -1,0 +1,64 @@
+{
+  "rule": "15 mains. Month-end residual volatility versus the equal-weight market over the prior 252 sessions. Short the 30% with the highest idiosyncratic volatility, long the 30% with the lowest, dollar neutral, gross 1. That weight earns the next month. Drop |return|>15%. Per-contract one-way bps.",
+  "sign": "short_high_ivol",
+  "days": 3990,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": 0.06692234135161623,
+  "sharpe": 0.12688167262371816,
+  "max_dd": -0.36574264999688233,
+  "win": 0.5175438596491229,
+  "payoff": 0.9441951785595223,
+  "in_market": 1.0,
+  "corr_with_equal_weight": -0.4599545461375973,
+  "equal_weight": {
+    "days": 3990,
+    "start": "2011-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.36181819994656195,
+    "sharpe": 0.4113795267111546,
+    "max_dd": -0.33620588669668827,
+    "win": 0.5228070175438596,
+    "payoff": 0.9779396361827056
+  },
+  "excess_vs_lagged_beta": {
+    "days": 3864,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.22760276327582485,
+    "sharpe": 0.30973811099764487,
+    "max_dd": -0.2884224525161442,
+    "win": 0.514751552795031,
+    "payoff": 0.9916904548502419
+  },
+  "halves": {
+    "through_2017": {
+      "days": 1772,
+      "start": "2011-01-03",
+      "end": "2017-12-29",
+      "geo_month_pct": 0.375112521634402,
+      "sharpe": 0.3990030632227786,
+      "max_dd": -0.2214919748748192,
+      "win": 0.5338600451467269,
+      "payoff": 0.9193150653526565
+    },
+    "from_2018": {
+      "days": 2218,
+      "start": "2018-01-02",
+      "end": "2026-10-01",
+      "geo_month_pct": -0.1766316446230709,
+      "sharpe": -0.1402281843222005,
+      "max_dd": -0.36574264999688233,
+      "win": 0.5045085662759242,
+      "payoff": 0.9561121639464725
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

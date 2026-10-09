@@ -1,0 +1,30 @@
+{
+  "rule": "Same frozen rule as GLD/GC. Premium = SLV/SIL - 1 (one ounce per share, not fitted). 60-day z, fade |z|>=1.5, exit |z|<=0.5 or |z|>=4. Position from prior close. PnL = position * (SLV return - SIL return), 5bp per unit change.",
+  "days": 1557,
+  "start": "2020-07-21",
+  "end": "2026-10-01",
+  "prem_median": -0.08763427749558678,
+  "in_market": 0.2813102119460501,
+  "net_bps": 4.131134546051291,
+  "geo_month_pct": 0.8570926034707105,
+  "sharpe": 1.957410987860543,
+  "max_dd": -0.031276150749047216,
+  "win_all_days": 0.16698779704560052,
+  "active_days": 438,
+  "active_win": 0.593607305936073,
+  "payoff": 2.3962861014802503,
+  "halves": {
+    "first": {
+      "start": "2020-07-21",
+      "end": "2023-08-23",
+      "geo_month_pct": 0.5223116890127777,
+      "sharpe": 2.5918451295040135
+    },
+    "second": {
+      "start": "2023-08-23",
+      "end": "2026-10-01",
+      "geo_month_pct": 1.1909134479159755,
+      "sharpe": 2.043485592325534
+    }
+  }
+}

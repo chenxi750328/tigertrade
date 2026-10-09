@@ -1,0 +1,61 @@
+{
+  "rule": "Fade yesterday's close-to-close on ZN, ZB, ZC, ZS, and ZW. Next session open to close. Equal weight. Panel one-way bps on the position change. The list is the contracts that fit the room, and it is not edited after the result.",
+  "sign": "fade_yesterdays_close_to_close",
+  "names": [
+    "ZN",
+    "ZB",
+    "ZC",
+    "ZS",
+    "ZW"
+  ],
+  "scored": true,
+  "package_2sigma_usd": 3771.315416519237,
+  "fits_drawdown_room": false,
+  "room_usd": 2753.0,
+  "days": 5737,
+  "start": "2004-01-08",
+  "end": "2026-10-01",
+  "geo_month_pct": -1.3855364502175727,
+  "sharpe": -0.7339510334133338,
+  "max_dd": -0.9846675664990248,
+  "win": 0.4756841554819592,
+  "payoff": 0.9598291459856223,
+  "in_market": 1.0,
+  "buyhold": {
+    "days": 5737,
+    "start": "2004-01-08",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.5680371275659013,
+    "sharpe": -0.19856433450219022,
+    "max_dd": -0.8344550224172382,
+    "win": 0.47620707686944397,
+    "payoff": 1.060709061962273
+  },
+  "excess_vs_buyhold": {
+    "days": 5611,
+    "start": "2004-07-12",
+    "end": "2026-10-01",
+    "geo_month_pct": -1.5230074138577465,
+    "sharpe": -0.8119142041822083,
+    "max_dd": -0.9858745228402319,
+    "win": 0.4740687934414543,
+    "payoff": 0.9521253622101318
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_positive": false,
+    "fits_room": false,
+    "joint": false
+  }
+}

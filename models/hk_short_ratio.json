@@ -1,0 +1,38 @@
+{
+  "rule": "Wednesday, liquid names (20-day turnover >= 50m HKD), short the top 30% short ratio and long the bottom 30%, dollar neutral, gross 1, earn the next day, 13bp per side. Sign follows the shorts.",
+  "sign": "follow_shorts",
+  "sample_note": "Eastmoney only publishes about one year of short ratios. This is not a three-month Tiger NAV test and is not a reason to place orders.",
+  "days": 186,
+  "start": "2025-10-08",
+  "end": "2026-09-29",
+  "net_bps": -9.457611827907312,
+  "geo_month_pct": -1.46451198082308,
+  "sharpe": -4.470951034254262,
+  "max_dd": -0.1760056934743255,
+  "win": 0.40860215053763443,
+  "payoff": 0.6793196558519783,
+  "in_market": 0.9946236559139785,
+  "active_win": 0.41081081081081083,
+  "corr_with_liquid_basket": 0.2473321787034128,
+  "liquid_basket": {
+    "days": 186,
+    "start": "2025-10-08",
+    "end": "2026-09-29",
+    "net_bps": -8.461084002769459,
+    "geo_month_pct": -1.3909949548141953,
+    "sharpe": -1.2528177884620895,
+    "max_dd": -0.1743076096913515,
+    "win": 0.4731182795698925,
+    "payoff": 0.9161053229275405
+  },
+  "names": 128,
+  "gates": {
+    "month_gt_5": false,
+    "month_gt_1_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

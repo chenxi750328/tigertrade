@@ -1,0 +1,18 @@
+{
+  "rule": "Fade a ZN minute that moved at least one tick. The fillable trade enters the next minute at its open and exits at its close, and only when both bars are exactly one minute apart. One tick costs 15.625 dollars to cross. No maker fill.",
+  "sign": "fade_the_last_minute",
+  "min_move_ticks": 1,
+  "n_minutes": 2091589,
+  "start": "2020-07-01 00:00:00+00:00",
+  "end": "2026-10-02 20:59:00+00:00",
+  "frac_minutes_that_move": 0.4900613744491623,
+  "gross_ticks_close_to_close": 0.27797788500750237,
+  "gross_ticks_in_session": 0.27367417020391915,
+  "n_fillable": 957193,
+  "gross_ticks": 0.015031451337400085,
+  "tick_dollars": 15.625,
+  "clears_one_tick": false,
+  "gates": {
+    "joint": false
+  }
+}

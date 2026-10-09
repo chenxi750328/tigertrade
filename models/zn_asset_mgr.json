@@ -1,0 +1,92 @@
+{
+  "rule": "One ZN. Short when cot_ZN_sw_ratio 156-week z is above +1, long when below -1, else flat. The Tuesday print is used only on sessions at least 7 days later. Close to close. 1.6bp one-way when the position changes.",
+  "sign": "fade_asset_manager_crowding",
+  "column": "cot_ZN_sw_ratio",
+  "scored": true,
+  "corr_with_leveraged_money": -0.9183135674443982,
+  "z_window": 156,
+  "z_enter": 1.0,
+  "room_usd": 2753.0,
+  "package_2sigma_usd": 835.9607787634313,
+  "worst_close_to_close_usd": -2796.875,
+  "worst_last_252_usd": -1000.0,
+  "fits_drawdown_room": true,
+  "note": "cot_ZN_sw_ratio correlates -0.92 with leveraged money. This is the mirror of the fade already scored in cot_es_zn, not a new sign. Do not flip it. Last-252 worst day is the room test. Do not change the z window.",
+  "days": 2323,
+  "start": "2017-07-31",
+  "end": "2026-10-01",
+  "geo_month_pct": 0.04018996336891956,
+  "sharpe": 0.09898188840331534,
+  "max_dd": -0.377337049641136,
+  "win": 0.34739560912613,
+  "payoff": 0.9747633626016868,
+  "in_market": 0.6831683168316832,
+  "frac_short": 0.5385277658200602,
+  "gross_before_cost": {
+    "days": 2323,
+    "start": "2017-07-31",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.05410820258346938,
+    "sharpe": 0.11538161605753723,
+    "max_dd": -0.37230010303021177,
+    "win": 0.34782608695652173,
+    "payoff": 0.9502126287897608
+  },
+  "buyhold": {
+    "days": 2281,
+    "start": "2017-07-31",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.44951713142976635,
+    "sharpe": -0.35782187116119607,
+    "max_dd": -0.5357935521261501,
+    "win": 0.4831214379658045,
+    "payoff": 1.0073683843852614
+  },
+  "excess_vs_lagged_beta": {
+    "days": 2197,
+    "start": "2018-01-25",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.26301781640027944,
+    "sharpe": 0.50074149582047,
+    "max_dd": -0.14229710169837884,
+    "win": 0.512972234865726,
+    "payoff": 1.0192379995748777
+  },
+  "first_half": {
+    "days": 1162,
+    "start": "2017-07-31",
+    "end": "2022-02-17",
+    "geo_month_pct": -0.5622069581573408,
+    "sharpe": -0.8759200046233019,
+    "max_dd": -0.3368848444039104,
+    "win": 0.2848537005163511,
+    "payoff": 0.8853416070198136
+  },
+  "second_half": {
+    "days": 1162,
+    "start": "2022-02-17",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.6348628325322458,
+    "sharpe": 0.6892749029505434,
+    "max_dd": -0.13921214003186388,
+    "win": 0.40963855421686746,
+    "payoff": 0.9967511277519978
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_positive": true,
+    "fits_room": true,
+    "joint": false
+  }
+}

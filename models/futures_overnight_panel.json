@@ -1,0 +1,27 @@
+{
+  "rule": "Same clock for every *main 60min file: prior 16:00 ET close to 09:00 ET open, equal weight of names with a print, at least 8 names, 2bp per name per night. |return|>15% dropped.",
+  "names": {
+    "SILmain": 11.61,
+    "CLmain": 7.42,
+    "NGmain": 6.82,
+    "RTYmain": 6.38,
+    "NQmain": 6.09,
+    "GCmain": 6.07,
+    "PLmain": 5.38,
+    "HGmain": 5.03,
+    "ESmain": 4.02,
+    "YMmain": 3.39,
+    "ZNmain": -0.51,
+    "ZBmain": -1.78
+  },
+  "days": 2287,
+  "start": "2017-08-01",
+  "end": "2026-10-01",
+  "net_bps": 2.688396870666733,
+  "geo_month_pct": 0.5152352923373238,
+  "sharpe": 0.6859480324589068,
+  "max_dd": -0.17039141183037432,
+  "win": 0.5526891123742894,
+  "payoff": 0.9146700868795088,
+  "median_names": 12.0
+}

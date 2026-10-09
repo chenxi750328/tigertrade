@@ -1,0 +1,17 @@
+{
+  "rule": "short VIXmain next day when yesterday future > VIX spot, else flat; 5bp per flip",
+  "fut_rows": 1000,
+  "days_aligned": 995,
+  "frac_future_rich": 0.8010050251256281,
+  "short_rich": {
+    "days": 994,
+    "start": "2022-10-20",
+    "end": "2026-10-02",
+    "geo_month_pct": -6.09452639308995,
+    "sharpe": -0.8889689014341942,
+    "max_dd": -0.9813239480461246,
+    "day_win": 0.44969818913480886,
+    "payoff": 0.7422229091499031,
+    "in_market": 0.852112676056338
+  }
+}

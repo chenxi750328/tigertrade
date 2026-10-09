@@ -1,0 +1,90 @@
+{
+  "rule": "One ZN. Long the next open-to-close when the prior DFII10 print fell, else flat. Same-day yield is not used. Flat overnight. 1.6bp one-way on a position change. Same sign as the GC/SIL real-yield rule.",
+  "sign": "long_after_real_yield_fall",
+  "scored": true,
+  "room_usd": 2753.0,
+  "worst_last_252_open_to_close_usd": -1000.0,
+  "fits_drawdown_room": true,
+  "days": 2324,
+  "start": "2017-07-21",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.9008259621068659,
+  "sharpe": -1.2488774123610564,
+  "max_dd": -0.6369082334448212,
+  "win": 0.20223752151462995,
+  "payoff": 1.7828627837023412,
+  "in_market": 0.45266781411359724,
+  "mean_usd_per_month": -445.15645089285715,
+  "p1_usd_per_month": 763.26015,
+  "trips": 560,
+  "trip_win": 0.35535714285714287,
+  "trip_payoff": 1.2364744426954655,
+  "gross_before_cost": {
+    "days": 2324,
+    "start": "2017-07-21",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.5250587529236572,
+    "sharpe": -0.7088812997860702,
+    "max_dd": -0.4683389409113249,
+    "win": 0.20740103270223753,
+    "payoff": 0.9484781577076618
+  },
+  "buyhold_open_to_close": {
+    "days": 2324,
+    "start": "2017-07-21",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.43324786501167667,
+    "sharpe": -0.3484327917524233,
+    "max_dd": -0.501355230037317,
+    "win": 0.4789156626506024,
+    "payoff": 0.9892257236771562
+  },
+  "excess_vs_lagged_beta": {
+    "days": 2198,
+    "start": "2018-01-24",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.7344765057402114,
+    "sharpe": -1.3368662701157883,
+    "max_dd": -0.5448167317057017,
+    "win": 0.45905368516833484,
+    "payoff": 0.9218209080486091
+  },
+  "first_half": {
+    "days": 1163,
+    "start": "2017-07-21",
+    "end": "2022-02-17",
+    "geo_month_pct": -0.48153246134139405,
+    "sharpe": -0.7269218209360115,
+    "max_dd": -0.24102504537259328,
+    "win": 0.20894239036973344,
+    "payoff": 1.9439386869740845
+  },
+  "second_half": {
+    "days": 1162,
+    "start": "2022-02-17",
+    "end": "2026-10-01",
+    "geo_month_pct": -1.2953743482633118,
+    "sharpe": -1.6910369265602248,
+    "max_dd": -0.5318273855458857,
+    "win": 0.19535283993115318,
+    "payoff": 1.6796116533349257
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_positive": false,
+    "fits_room": true,
+    "joint": false
+  },
+  "note": "Sign is the one already used on GC and SIL. Do not flip it. Dollar pace is compared with 1.5% of the 2026-10-06 equity."
+}

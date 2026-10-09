@@ -1,0 +1,64 @@
+{
+  "rule": "One billboard print per name, largest buy+sell. Long if buy>sell. Earn the close-to-close return from the next session to the one after. Gross 1, 10bp round trip.",
+  "sign": "follow_net_buy",
+  "names": 5924,
+  "events": 226024,
+  "strategy": {
+    "days": 5168,
+    "start": "2004-06-25",
+    "end": "2026-09-29",
+    "net_bps": 38.71804928404459,
+    "geo_month_pct": 7.574949450739177,
+    "sharpe": 4.907349241406123,
+    "max_dd": -0.4142004238055427,
+    "win": 0.6375773993808049,
+    "payoff": 1.3599918508332776
+  },
+  "excess_over_all_listed": {
+    "days": 5168,
+    "start": "2004-06-25",
+    "end": "2026-09-29",
+    "net_bps": 62.72547988455353,
+    "geo_month_pct": 12.173852916209649,
+    "sharpe": 4.060539010957681,
+    "max_dd": -0.44385801752605236,
+    "win": 0.5957817337461301,
+    "payoff": 1.3454738742168015
+  },
+  "all_listed": {
+    "days": 5168,
+    "start": "2004-06-25",
+    "end": "2026-09-29",
+    "net_bps": -24.007430600508943,
+    "geo_month_pct": -5.042103136218157,
+    "sharpe": -1.618687322595544,
+    "max_dd": -0.9999996408808832,
+    "win": 0.46575077399380804,
+    "payoff": 0.8801616761320984
+  },
+  "corr_with_all_listed": 0.18626567147219633,
+  "executable_entry": {
+    "note": "Entry is the next session's close. A long is removed when that close is at the board's limit-up, and a short when it is at the limit-down. The unfilled strategy assumes those closes fill. This book is A-shares, so it does not change the commodity segment.",
+    "locked_frac": 0.1316984037093406,
+    "counts_as_commodity_nav": false,
+    "days": 5163,
+    "start": "2004-06-25",
+    "end": "2026-09-29",
+    "net_bps": -5.6839847664394005,
+    "geo_month_pct": -1.2301259840330814,
+    "sharpe": -0.7426631763967285,
+    "max_dd": -0.9904467695123534,
+    "win": 0.47220608173542516,
+    "payoff": 0.9779512209130036,
+    "joint": false
+  },
+  "gates": {
+    "month_gt_5": false,
+    "month_gt_1_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

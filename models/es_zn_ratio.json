@@ -1,0 +1,37 @@
+{
+  "rule": "ES log price minus ZN log price. Same 60-day z, |z|>=1.5 in, |z|<=0.5 or |z|>=4 out, dollar-neutral hedge lagged one bar. Costs 0.5bp and 1.6bp averaged. No volatility scaling.",
+  "full": {
+    "days": 2162,
+    "start": "2017-07-22",
+    "end": "2026-10-02",
+    "geo_month_pct": 0.2122864646857403,
+    "sharpe": 0.428988518597262,
+    "max_dd": -0.14407466470736463,
+    "active_win": 0.4763271162123386,
+    "payoff": 1.2226513003852562,
+    "in_market": 0.6447733580018501
+  },
+  "since_2018": {
+    "days": 2054,
+    "start": "2018-01-03",
+    "end": "2026-10-02",
+    "geo_month_pct": 0.22841670388040747,
+    "sharpe": 0.4500613715305265,
+    "max_dd": -0.1440746647073643,
+    "active_win": 0.4758723088344469,
+    "payoff": 1.2292592185187357,
+    "in_market": 0.6557935735150925
+  },
+  "corr_with_es": 0.13331493192745525,
+  "es_buyhold_since_2018": {
+    "days": 2053,
+    "start": "2018-01-03",
+    "end": "2026-10-02",
+    "geo_month_pct": 1.038835816343342,
+    "sharpe": 0.8100761139381185,
+    "max_dd": -0.2654253503806354,
+    "active_win": 0.5549584758182706,
+    "payoff": 0.9318094423809568,
+    "in_market": 0.9970774476376035
+  }
+}

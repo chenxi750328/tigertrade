@@ -1,0 +1,30 @@
+{
+  "symbol": "510300",
+  "ticks": 4681,
+  "bars_10s": 1424,
+  "start": "2026-10-08 01:25:00+00:00",
+  "end": "2026-10-08 07:00:00+00:00",
+  "cost_bps_round_trip": 3.0,
+  "note": "A-share ETFs are T+1, so these intraday round trips cannot be traded. The number only says whether the tick rule predicts the next print.",
+  "30s": {
+    "n": 1198,
+    "gross_bps": 0.1618327493195578,
+    "se_bps": 0.10729839050616308,
+    "net_bps_if_tradable": -2.838167250680442,
+    "win_rate": 0.3797996661101836
+  },
+  "120s": {
+    "n": 1191,
+    "gross_bps": 0.4451259232858427,
+    "se_bps": 0.2342954505423859,
+    "net_bps_if_tradable": -2.554874076714157,
+    "win_rate": 0.47774979009235935
+  },
+  "600s": {
+    "n": 1152,
+    "gross_bps": 0.16542611322722067,
+    "se_bps": 0.583742376940435,
+    "net_bps_if_tradable": -2.8345738867727794,
+    "win_rate": 0.4947916666666667
+  }
+}

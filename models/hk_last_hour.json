@@ -1,0 +1,9 @@
+{
+  "rule": "12 HK names, 60min bars; sign of the 14:00-15:00 bar, enter the 15:00 open, exit the 16:00 close; 26bp round trip",
+  "trades": 1798,
+  "gross_bps": 0.1625565249941053,
+  "se_bps": 1.11632112926328,
+  "net_bps": -25.837443475005895,
+  "win": 0.25583982202447164,
+  "payoff": 0.6694059794610098
+}

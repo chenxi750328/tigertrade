@@ -1,0 +1,64 @@
+{
+  "rule": "Month-end sign of the CBOE SKEW change over the prior 21 SKEW sessions. SKEW up shorts ES, SKEW down longs ES. That weight earns the next month. No level cutoff, no z-score. Drop |ES return|>15%. 0.5 bp per unit position change.",
+  "sign": "short_when_skew_rises",
+  "days": 3893,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": 0.05202576156717598,
+  "sharpe": 0.12275998829454106,
+  "max_dd": -0.4806408490308245,
+  "win": 0.4978165938864629,
+  "payoff": 1.0052602912560682,
+  "in_market": 0.9946057025430259,
+  "corr_with_es": -0.0586890353019527,
+  "es_buyhold": {
+    "days": 3859,
+    "start": "2011-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.9619239513894318,
+    "sharpe": 0.7760321568935764,
+    "max_dd": -0.3456061388622442,
+    "win": 0.5491059860067375,
+    "payoff": 0.9514883950230619
+  },
+  "excess_vs_lagged_beta": {
+    "days": 3767,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.09103719035945534,
+    "sharpe": 0.15090538494838715,
+    "max_dd": -0.40915973170309716,
+    "win": 0.5022564374834085,
+    "payoff": 1.0040431972324086
+  },
+  "halves": {
+    "through_2017": {
+      "days": 1762,
+      "start": "2011-01-03",
+      "end": "2017-12-29",
+      "geo_month_pct": 0.07089045697776797,
+      "sharpe": 0.1310832917732561,
+      "max_dd": -0.24402236609626637,
+      "win": 0.48637911464245176,
+      "payoff": 1.0271896876102125
+    },
+    "from_2018": {
+      "days": 2131,
+      "start": "2018-01-02",
+      "end": "2026-10-01",
+      "geo_month_pct": 0.037078906038479076,
+      "sharpe": 0.11956635665655654,
+      "max_dd": -0.36807275035624676,
+      "win": 0.5072735804786486,
+      "payoff": 0.9880689560422428
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

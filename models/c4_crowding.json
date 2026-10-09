@@ -1,0 +1,43 @@
+{
+  "rule": "15 mains. Position is the opposite of (top-4 long concentration minus top-4 short concentration). A report older than 12 calendar days is flat. What remains is shifted four trading days. Equal weight, gross 1. No z-score. Drop |return|>15%. Per-contract one-way bps.",
+  "sign": "fade_the_more_concentrated_side",
+  "days": 3990,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": 0.23926557985936014,
+  "sharpe": 0.44150515019590636,
+  "max_dd": -0.19018022045066885,
+  "win": 0.49122807017543857,
+  "payoff": 1.022728203480017,
+  "in_market": 0.9551378446115288,
+  "corr_with_equal_weight": 0.43691333264745064,
+  "corr_with_swap_book": 0.1594645039764442,
+  "equal_weight": {
+    "days": 3990,
+    "start": "2011-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.36181819994656195,
+    "sharpe": 0.4113795267111546,
+    "max_dd": -0.33620588669668827,
+    "win": 0.5228070175438596,
+    "payoff": 0.9779396361827056
+  },
+  "excess_vs_lagged_beta": {
+    "days": 3864,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.02639029803443993,
+    "sharpe": 0.09020014824076857,
+    "max_dd": -0.17344051854181852,
+    "win": 0.5010351966873706,
+    "payoff": 1.0106803748758313
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "rule": "GC and ZN. Sign of the session's 1-minute up-bar volume minus down-bar volume. That sign earns the next session close-to-close. Equal weight, gross 1. Drop |move|>15%. Per-contract one-way bps. Bars after 21:00 UTC belong to the next session.",
+  "sign": "follow_uptick_volume",
+  "days": 1547,
+  "start": "2020-07-01",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.31787412813880644,
+  "sharpe": -0.45881134454434913,
+  "max_dd": -0.3523975600865785,
+  "win": 0.4835164835164835,
+  "payoff": 0.9714311403396023,
+  "in_market": 0.9993535875888817,
+  "corr_with_equal_weight": -0.04422518379820052,
+  "excess_vs_lagged_beta": {
+    "days": 1421,
+    "start": "2021-01-04",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.5430057040435643,
+    "sharpe": -0.8304681289539926,
+    "max_dd": -0.36147728279221814,
+    "win": 0.47994370161857847,
+    "payoff": 0.9344802060160914
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

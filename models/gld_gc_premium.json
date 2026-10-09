@@ -1,0 +1,47 @@
+{
+  "rule": "Premium = 10*GLD/GC - 1 (GLD is one-tenth ounce). 60-day z, enter |z|>=1.5 fading the rich side, exit |z|<=0.5 or |z|>=4. Position from prior close. PnL is position times (GLD return - GC return), 5bp per unit position change.",
+  "days": 4025,
+  "start": "2010-09-14",
+  "end": "2026-10-01",
+  "prem_median": -0.05537585487416802,
+  "in_market": 0.27627329192546585,
+  "net_bps": 4.092896903090128,
+  "geo_month_pct": 0.8521590618718378,
+  "sharpe": 2.5195583605689302,
+  "max_dd": -0.03604129766026898,
+  "win": 0.17043478260869566,
+  "payoff": 3.0381382598065185,
+  "gc_buyhold_month_pct": 0.6336089135039691,
+  "gc_buyhold_sharpe": 0.5233640729123253,
+  "gc_buyhold_max_dd": -0.4452138062265455,
+  "active_days": 1112,
+  "active_win": 0.6169064748201439,
+  "active_mean_bps": 15.772401110555547,
+  "corr_with_gc": -0.06320645723796896,
+  "top20_pnl_share": 0.2717457367365965,
+  "ex_large_gc_days": {
+    "month_pct": 0.597326378166807,
+    "sharpe": 2.4639166487181057,
+    "max_dd": -0.02029753748047336
+  },
+  "first_half": {
+    "end": "2018-09-25",
+    "geo_month_pct": 1.3295705459645424,
+    "sharpe": 3.200336907125788
+  },
+  "second_half": {
+    "start": "2018-09-26",
+    "geo_month_pct": 0.3763161605019105,
+    "sharpe": 1.6074788898559575
+  },
+  "gates": {
+    "month_gt_5": false,
+    "month_gt_1_5": false,
+    "win_gt_60_all_days": false,
+    "sharpe_gt_2": true,
+    "dd_lt_10": true,
+    "payoff_gt_2": true,
+    "joint": false
+  },
+  "note": "Spread volatility is small, so Sharpe and drawdown look strong while the monthly return stays below 1%. Second half is weaker. Do not lever. Not a pass."
+}

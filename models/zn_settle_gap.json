@@ -1,0 +1,69 @@
+{
+  "rule": "Short one ZN next session when yesterday's close was above its settlement, else long. Open to close. Equal gap is flat. No minimum gap. 1.6bp each side.",
+  "sign": "fade_close_above_settlement",
+  "same_rule_as": "models/settlement_gap.json",
+  "scored": true,
+  "frac_close_disagrees": 0.0,
+  "frac_nonzero_gap": 0.9122983870967742,
+  "days": 992,
+  "start": "2022-10-17",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.963911383224525,
+  "sharpe": -0.8844957727394335,
+  "max_dd": -0.43701621653035916,
+  "mean_usd": -22.707419354838716,
+  "win": 0.4314516129032258,
+  "payoff": 0.9560277433347766,
+  "gross_before_round_trip": {
+    "days": 992,
+    "start": "2022-10-17",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.3223155845785364,
+    "sharpe": 0.3786193407513931,
+    "max_dd": -0.23772683705136566,
+    "mean_usd": 9.718371975806452,
+    "win": 0.4576612903225806,
+    "payoff": 1.0316270050833165
+  },
+  "in_market": 0.9112903225806451,
+  "frac_short": 0.4657258064516129,
+  "buyhold_open_to_close": {
+    "days": 992,
+    "start": "2022-10-17",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.38543483642345944,
+    "sharpe": -0.29684789509309417,
+    "max_dd": -0.2543849595610914,
+    "mean_usd": -7.938508064516129,
+    "win": 0.4727822580645161,
+    "payoff": 1.0360169567789321
+  },
+  "excess": {
+    "days": 866,
+    "start": "2023-04-18",
+    "end": "2026-10-01",
+    "geo_month_pct": -1.0500970928203013,
+    "sharpe": -1.0527167915140097,
+    "max_dd": -0.4437286591933668,
+    "mean_usd": -25.240565943035794,
+    "win": 0.4780600461893764,
+    "payoff": 0.9100877298289084
+  },
+  "corr_with_buyhold": 0.012424214739680443,
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_positive": false,
+    "joint": false
+  }
+}

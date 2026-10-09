@@ -1,0 +1,89 @@
+{
+  "rule": "One ZN. Long the last two sessions of each calendar month, flat otherwise. Close to close. 1.6bp one-way when the position changes. Not the equity turn-of-month, and not held into the next month.",
+  "sign": "long_into_month_end",
+  "scored": true,
+  "room_usd": 2753.0,
+  "worst_last_252_usd": -1000.0,
+  "fits_drawdown_room": true,
+  "days": 2323,
+  "start": "2017-07-31",
+  "end": "2026-10-01",
+  "geo_month_pct": 0.05679456790981252,
+  "sharpe": 0.1949531844318943,
+  "max_dd": -0.12913870936921235,
+  "win": 0.050365906155832973,
+  "payoff": 2.0266931269697603,
+  "in_market": 0.09556607834696514,
+  "trips": 112,
+  "trip_win": 0.5357142857142857,
+  "trip_payoff": 0.994744293153872,
+  "trip_mean_usd": 32.13267857142857,
+  "gross_before_cost": {
+    "days": 2323,
+    "start": "2017-07-31",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.13134157306227134,
+    "sharpe": 0.42468963364956636,
+    "max_dd": -0.10992690669403926,
+    "win": 0.050365906155832973,
+    "payoff": 1.1089666211238898
+  },
+  "buyhold": {
+    "days": 2281,
+    "start": "2017-07-31",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.44951713142976635,
+    "sharpe": -0.35782187116119607,
+    "max_dd": -0.5357935521261501,
+    "win": 0.4831214379658045,
+    "payoff": 1.0073683843852614
+  },
+  "excess_vs_lagged_beta": {
+    "days": 2197,
+    "start": "2018-01-25",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.12962227878468013,
+    "sharpe": 0.4271479913692384,
+    "max_dd": -0.09946535468981277,
+    "win": 0.4997724169321802,
+    "payoff": 1.0950879994680214
+  },
+  "first_half": {
+    "days": 1162,
+    "start": "2017-07-31",
+    "end": "2022-02-17",
+    "geo_month_pct": -0.12708631766421563,
+    "sharpe": -0.4585272980341183,
+    "max_dd": -0.10862637459316271,
+    "win": 0.04561101549053356,
+    "payoff": 1.6111743599276724
+  },
+  "second_half": {
+    "days": 1162,
+    "start": "2022-02-17",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.236780687715199,
+    "sharpe": 0.6704310154452162,
+    "max_dd": -0.060167117639363665,
+    "win": 0.055077452667814115,
+    "payoff": 2.2778843929081636
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": true,
+    "excess_month_positive": true,
+    "fits_room": true,
+    "joint": false
+  },
+  "note": "Win rate is completed month-end trips, matching \u76c8\u5229\u6b21\u6570/\u4ea4\u6613\u6b21\u6570. Flat days are not trades. Do not flip the sign."
+}

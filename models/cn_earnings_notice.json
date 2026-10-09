@@ -1,0 +1,49 @@
+{
+  "rule": "After the earnings notice, hold sign(year-on-year profit growth) for the next 20 sessions. Equal weight, gross 1, 5bp per side. Not an analyst surprise.",
+  "sign": "follow_profit_growth",
+  "events_used": 787,
+  "in_market": 0.514366462552991,
+  "strategy": {
+    "days": 2123,
+    "start": "2018-01-02",
+    "end": "2026-10-07",
+    "net_bps": 1.934901928622107,
+    "geo_month_pct": 0.3102892890639142,
+    "sharpe": 0.34835754276237074,
+    "max_dd": -0.22472594244088695,
+    "win": 0.25577013659915215,
+    "payoff": 1.1595727068856914
+  },
+  "excess_over_basket": {
+    "days": 2123,
+    "start": "2018-01-02",
+    "end": "2026-10-07",
+    "net_bps": -3.6801620964772805,
+    "geo_month_pct": -0.8567428460870441,
+    "sharpe": -0.526782787758329,
+    "max_dd": -0.7048813966555739,
+    "win": 0.479510127178521,
+    "payoff": 0.982957287824057
+  },
+  "basket": {
+    "days": 2123,
+    "start": "2018-01-02",
+    "end": "2026-10-07",
+    "net_bps": 5.615064025099387,
+    "geo_month_pct": 0.9808948909656667,
+    "sharpe": 0.732544884958223,
+    "max_dd": -0.3597322589376032,
+    "win": 0.5138954309938766,
+    "payoff": 1.0743890598886334
+  },
+  "corr_with_basket": 0.47915053857559287,
+  "gates": {
+    "month_gt_5": false,
+    "month_gt_1_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

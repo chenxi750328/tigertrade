@@ -1,0 +1,22 @@
+{
+  "rule": "MGC versus GC, both per ounce. Long the cheaper close and short the richer close, half gross each, next session. No z-score and no minimum gap. Drop |move|>15%. GC 0.4 bp, MGC 2 bp, per unit weight change.",
+  "sign": "long_cheap_ounce",
+  "basis_abs_median": 7.092720485268877e-05,
+  "days": 1844,
+  "start": "2017-07-18",
+  "end": "2026-10-02",
+  "geo_month_pct": -0.003223186529355271,
+  "sharpe": -0.047199461698233205,
+  "max_dd": -0.056421438542179625,
+  "win": 0.3888286334056399,
+  "payoff": 1.5440336670717114,
+  "in_market": 1.0,
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": true,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

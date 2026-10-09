@@ -1,0 +1,52 @@
+{
+  "rule": "Fade yesterday's FX-adjusted H/A premium with its sign. No z-score. Scored only if median premium is between -60% and +60%. Gross exposure 1. Cost 18bp per unit position change. Drop a day if either local move exceeds 15%.",
+  "medians": {
+    "icbc": {
+      "median_premium": -0.2533950399806275,
+      "days": 2060,
+      "sane": true
+    },
+    "pingan": {
+      "median_premium": -0.08869481036966331,
+      "days": 2060,
+      "sane": true
+    },
+    "byd": {
+      "median_premium": -0.15178726055994402,
+      "days": 2060,
+      "sane": true
+    }
+  },
+  "book": {
+    "days": 2059,
+    "start": "2018-01-03",
+    "end": "2026-09-30",
+    "sharpe": 0.07266542884328692,
+    "geo_month_pct": 0.021783780798112495,
+    "max_dd": -0.13613814964473292,
+    "in_market": 1.0,
+    "active_win": 0.4963574550752793,
+    "payoff": 1.0270322644437362,
+    "names": [
+      "byd",
+      "icbc",
+      "pingan"
+    ]
+  },
+  "first_half": {
+    "days": 1030,
+    "start": "2018-01-03",
+    "end": "2022-05-23",
+    "sharpe": -0.02783342992883075,
+    "geo_month_pct": -0.04466167738039761,
+    "max_dd": -0.12095560328103239
+  },
+  "second_half": {
+    "days": 1030,
+    "start": "2022-05-23",
+    "end": "2026-09-30",
+    "sharpe": 0.14729408683167228,
+    "geo_month_pct": 0.07233366802650298,
+    "max_dd": -0.0809508102866916
+  }
+}

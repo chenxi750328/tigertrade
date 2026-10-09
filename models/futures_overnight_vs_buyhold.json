@@ -1,0 +1,31 @@
+{
+  "rule": "Same 12-name overnight book, 2bp/night, minus equal-weight close-to-close long of the same names (no daily cost). Excess is the overnight book minus that long.",
+  "overnight_net": {
+    "days": 2287,
+    "net_bps": 2.5033114986563874,
+    "geo_month_pct": 0.47777472742069893,
+    "sharpe": 0.6455254170752462,
+    "max_dd": -0.16579427155957605,
+    "win": 0.5509400961958898,
+    "payoff": 0.9140919656406252
+  },
+  "buyhold": {
+    "days": 2287,
+    "net_bps": 4.52374346794702,
+    "geo_month_pct": 0.8572627747531314,
+    "sharpe": 0.8244503754160865,
+    "max_dd": -0.22480917814415968,
+    "win": 0.5601224311324879,
+    "payoff": 0.9069337800091473
+  },
+  "excess": {
+    "days": 2287,
+    "net_bps": -2.020431969290633,
+    "geo_month_pct": -0.45441186873551587,
+    "sharpe": -0.5208076673115943,
+    "max_dd": -0.44882827628175725,
+    "win": 0.4674245736773065,
+    "payoff": 1.0408293945095852
+  },
+  "corr": 0.7071908965905533
+}

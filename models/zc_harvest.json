@@ -1,0 +1,92 @@
+{
+  "rule": "One ZC. Short September, October and November, flat otherwise. Close to close. 6.7bp one-way when the position changes. December is outside the window. Wheat is excluded because its margin exceeds the room.",
+  "sign": "short_us_corn_harvest",
+  "scored": true,
+  "margin_usd": 1732.5,
+  "room_usd": 2753.0,
+  "worst_last_252_usd": -1174.9999999999973,
+  "fits_drawdown_room": true,
+  "days": 5681,
+  "start": "2004-01-07",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.019068843875058583,
+  "sharpe": -0.009717239602074138,
+  "max_dd": -0.236662583478779,
+  "win": 0.12480197148389369,
+  "payoff": 0.9345466721714548,
+  "in_market": 0.24449920788593557,
+  "mean_usd_per_month": -2.4030606751824513,
+  "p1_usd_per_month": 763.26015,
+  "trips": 23,
+  "trip_win": 0.391304347826087,
+  "trip_payoff": 1.5233452558891034,
+  "trip_mean_usd": -28.62776630434749,
+  "gross_before_cost": {
+    "days": 5681,
+    "start": "2004-01-07",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.014443952484066713,
+    "sharpe": -0.00018442608356231672,
+    "max_dd": -0.23624503992905077,
+    "win": 0.12480197148389369,
+    "payoff": 0.9068486744046738
+  },
+  "buyhold": {
+    "days": 5561,
+    "start": "2004-01-07",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.010523094821612844,
+    "sharpe": 0.0798643874904969,
+    "max_dd": -0.4320348049773033,
+    "win": 0.5011688545225679,
+    "payoff": 1.0105923534648213
+  },
+  "excess_vs_lagged_beta": {
+    "days": 5555,
+    "start": "2004-07-09",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.0681862398543398,
+    "sharpe": 0.18163459051236155,
+    "max_dd": -0.17170676789650052,
+    "win": 0.4991899189918992,
+    "payoff": 0.989383434108312
+  },
+  "first_half": {
+    "days": 2841,
+    "start": "2004-01-07",
+    "end": "2015-04-20",
+    "geo_month_pct": 0.08515082681539443,
+    "sharpe": 0.17723636508252008,
+    "max_dd": -0.236662583478779,
+    "win": 0.12777191129883844,
+    "payoff": 0.9428047243551468
+  },
+  "second_half": {
+    "days": 2841,
+    "start": "2015-04-20",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.12079709832051311,
+    "sharpe": -0.3454167010943869,
+    "max_dd": -0.20206070701117174,
+    "win": 0.12178810278071102,
+    "payoff": 0.8901737510733104
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_positive": true,
+    "fits_room": true,
+    "joint": false
+  },
+  "note": "One trip is one harvest. Win rate is harvests, not flat days. Do not move the window and do not flip the sign."
+}

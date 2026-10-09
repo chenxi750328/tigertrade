@@ -1,0 +1,44 @@
+{
+  "rule": "No position. One HO minus one RB, the one-lot gasoline crack package, and one palladium or platinum outright. The heating-oil crack rule is not moved onto gasoline.",
+  "scored": false,
+  "room_usd": 2753.0,
+  "ho_minus_rb": {
+    "days": 5132,
+    "mean_usd": 12.62209664848013,
+    "std_usd": 1733.3219507312579,
+    "two_sigma_usd": 3466.6439014625157,
+    "fits_drawdown_room": false,
+    "t_of_mean": 0.5216696708634713
+  },
+  "frac_ho_richer_than_rb": 0.7056302357295928,
+  "gasoline_crack_package": {
+    "days": 5132,
+    "mean_usd": 4.495635229929851,
+    "std_usd": 1354.8566176663373,
+    "two_sigma_usd": 2709.7132353326747,
+    "fits_drawdown_room": true,
+    "t_of_mean": 0.23770649741776792
+  },
+  "gasoline_crack_frac_negative": 0.011299435028248588,
+  "gasoline_crack_median_usd_bbl": 17.198399999999992,
+  "one_pa": {
+    "days": 6680,
+    "mean_usd": 10.944610778443113,
+    "std_usd": 2856.5669146775717,
+    "two_sigma_usd": 5713.1338293551435,
+    "fits_drawdown_room": false,
+    "t_of_mean": 0.31314404041598615
+  },
+  "one_pl": {
+    "days": 5558,
+    "mean_usd": 10.067470313062252,
+    "std_usd": 1209.6013490962973,
+    "two_sigma_usd": 2419.2026981925947,
+    "fits_drawdown_room": true,
+    "t_of_mean": 0.6204936856314085
+  },
+  "frac_pa_richer_than_pl": 0.31533321293119015,
+  "gates": {
+    "joint": false
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "rule": "soy crush $/bu = meal*0.022 + oil*11 - beans; 60-day z; enter |z|>=1.5, exit |z|<=0.5 or |z|>=4; lagged one day; 5bp per flip",
+  "levels_last": {
+    "zs": 12.7725,
+    "zm": 347.0,
+    "zl": 0.6863
+  },
+  "book": {
+    "days": 2265,
+    "start": "2017-09-30",
+    "end": "2026-10-03",
+    "geo_month_pct": -0.07261678461967236,
+    "sharpe": -0.054095540001195166,
+    "max_dd": -0.285333854511831,
+    "day_win": 0.25916114790286976,
+    "payoff": 1.0956359856134572,
+    "in_market": 0.5474613686534217,
+    "median_crush_usd_bu": 1.3026
+  }
+}

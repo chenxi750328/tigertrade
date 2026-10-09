@@ -1,0 +1,59 @@
+{
+  "rule": "15 mains. If open interest rose today, hold the sign of today's close-to-close return for the next session; otherwise flat. Equal weight, gross 1. Drop |return|>15%. Per-contract one-way bps.",
+  "sign": "follow_when_oi_up",
+  "days": 1004,
+  "start": "2022-10-12",
+  "end": "2026-10-07",
+  "geo_month_pct": -2.1115855931363336,
+  "sharpe": -1.765375651629379,
+  "max_dd": -0.6733719500932568,
+  "win": 0.450199203187251,
+  "payoff": 0.8738406369307182,
+  "in_market": 0.9711155378486056,
+  "names": 15,
+  "corr_with_equal_weight": -0.06215722002798038,
+  "equal_weight": {
+    "days": 1003,
+    "start": "2022-10-13",
+    "end": "2026-10-07",
+    "geo_month_pct": 0.8684068575966597,
+    "sharpe": 0.9423276997123413,
+    "max_dd": -0.10920424837518039,
+    "win": 0.5343968095712861,
+    "payoff": 1.020223839381042
+  },
+  "excess_vs_lagged_beta": {
+    "days": 877,
+    "start": "2023-04-14",
+    "end": "2026-10-07",
+    "geo_month_pct": -2.121949775428511,
+    "sharpe": -1.7979150714938616,
+    "max_dd": -0.6323121236197398,
+    "win": 0.44811858608893956,
+    "payoff": 0.889730799394491
+  },
+  "halves": {
+    "through_2017": {
+      "days": 0
+    },
+    "from_2018": {
+      "days": 1004,
+      "start": "2022-10-12",
+      "end": "2026-10-07",
+      "geo_month_pct": -2.1115855931363336,
+      "sharpe": -1.765375651629379,
+      "max_dd": -0.6733719500932568,
+      "win": 0.450199203187251,
+      "payoff": 0.8738406369307182
+    }
+  },
+  "gates": {
+    "month_gt_1_5": false,
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "rule": "Control is always short the premium (long future, short ETF) on every name with a print, 5bp once. Rule is the frozen z fade, gross capped at 1.",
+  "since_2018": {
+    "rule": {
+      "start": "2018-05-18",
+      "end": "2026-10-01",
+      "days": 2103,
+      "geo_month_pct": 1.335026638115444,
+      "sharpe": 2.8332798731103663,
+      "max_dd": -0.05989226547926685,
+      "win": 0.6209439528023599,
+      "payoff": 1.4439314262340566
+    },
+    "always_short_premium": {
+      "start": "2018-05-18",
+      "end": "2026-10-01",
+      "days": 2103,
+      "geo_month_pct": 0.06869870382264498,
+      "sharpe": 0.1837790286828534,
+      "max_dd": -0.05982157240835162,
+      "win": 0.4940561103185925,
+      "payoff": 1.0646812353736312
+    },
+    "rule_minus_always": {
+      "start": "2018-05-18",
+      "end": "2026-10-01",
+      "days": 2103,
+      "geo_month_pct": 1.240378577705381,
+      "sharpe": 1.8819361231255378,
+      "max_dd": -0.08919551878133025,
+      "win": 0.5571428571428572,
+      "payoff": 1.2309489638846027
+    }
+  }
+}

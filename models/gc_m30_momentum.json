@@ -1,0 +1,47 @@
+{
+  "rule": "Follow the sign of the previous 30-minute GC return. Earn the next close-to-close only if it starts 30 minutes later. 0.4 bp one way on the position change. Flat across halts.",
+  "sign": "follow",
+  "gross_daily_bps": -2.9993760289071805,
+  "gross_sharpe": -0.5839344510364455,
+  "cost_daily_bps": 15.268906361686918,
+  "bars": 53279,
+  "in_market": 0.9323936260064941,
+  "days": 1399,
+  "start": "2020-07-01",
+  "end": "2024-12-31",
+  "geo_month_pct": -4.712839779784151,
+  "sharpe": -3.4776075928991137,
+  "max_dd": -0.9298296863411752,
+  "win": 0.3695496783416726,
+  "payoff": 0.9180367823193288,
+  "halves": {
+    "through_2022": {
+      "days": 777,
+      "start": "2020-07-01",
+      "end": "2022-12-30",
+      "geo_month_pct": -6.14790028854072,
+      "sharpe": -4.411607015433077,
+      "max_dd": -0.8606353665083174,
+      "win": 0.36036036036036034,
+      "payoff": 0.8041178755641216
+    },
+    "from_2023": {
+      "days": 622,
+      "start": "2023-01-02",
+      "end": "2024-12-31",
+      "geo_month_pct": -2.8881175625192768,
+      "sharpe": -2.2220579386344705,
+      "max_dd": -0.5207984674481283,
+      "win": 0.38102893890675243,
+      "payoff": 1.0965982373855712
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "rule": "One ZN. If open interest rose today, the next session holds the sign of today's close-to-close return; otherwise flat. Same sign as the 15-name OI panel. Roll gaps removed. 1.6bp one-way on a position change. One lot.",
+  "sign": "follow_when_oi_up",
+  "same_sign_as": "models/oi_confirm.json",
+  "overlap_days": 950,
+  "scored": true,
+  "lots": 1,
+  "margin_usd": 2165.625,
+  "room_usd": 2753.0,
+  "worst_last_252_usd": -1187.5,
+  "fits_drawdown_room": true,
+  "in_market": 0.44257112750263433,
+  "frac_long": 0.2297154899894626,
+  "dollar_per_month": -376.794081632653,
+  "trip_count": 317,
+  "trip_win": 0.3943217665615142,
+  "trip_payoff": 1.2028482063207444,
+  "mean_trip_usd": -45.95993690851735,
+  "days": 949,
+  "start": "2022-10-18",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.7690817428868679,
+  "sharpe": -1.0652447642014495,
+  "max_dd": -0.3292213139772837,
+  "win": 0.20864067439409906,
+  "payoff": 1.7200752010628804,
+  "excess_vs_lagged_beta": {
+    "days": 823,
+    "start": "2023-04-27",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.8075892821519104,
+    "sharpe": -1.2252806591804795,
+    "max_dd": -0.308070415544922,
+    "win": 0.4289185905224787,
+    "payoff": 1.001238128394337
+  },
+  "halves": {
+    "first": {
+      "days": 475,
+      "start": "2022-10-18",
+      "end": "2024-10-10",
+      "geo_month_pct": -0.5160804060518887,
+      "sharpe": -0.5936768104363401,
+      "max_dd": -0.2222071989025718,
+      "win": 0.22736842105263158,
+      "payoff": 1.6810902522392948
+    },
+    "second": {
+      "days": 475,
+      "start": "2024-10-10",
+      "end": "2026-10-01",
+      "geo_month_pct": -0.9908682077733322,
+      "sharpe": -1.814821238702318,
+      "max_dd": -0.2228258814837506,
+      "win": 0.18947368421052632,
+      "payoff": 1.664473005926051
+    }
+  },
+  "gates": {
+    "month_gt_1_5": false,
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_gt_0": false,
+    "fits_room": true,
+    "joint": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "expost_vrp_vol_points": {
+    "n": 4249,
+    "start": "2009-09-18",
+    "end": "2026-09-01",
+    "mean_gvz_minus_next21_rv": 1.8140912504556743,
+    "win_rate_implied_rich": 0.7486467404095081,
+    "payoff_vol_points": 0.8666112861687637,
+    "note": "positive mean means implied overstated the next 21 sessions; selling that premium is not available (option quotes denied) and the payoff is below 1 by construction of the left tail"
+  },
+  "proxy_long_when_vrp_positive": {
+    "label": "proxy",
+    "days": 4270,
+    "start": "2009-09-18",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.39964265114698083,
+    "sharpe": 0.40703348118998417,
+    "max_dd": -0.43673901498639056,
+    "day_win": 0.4,
+    "payoff": 1.077496120871762,
+    "in_market": 0.7964871194379392
+  },
+  "buyhold": {
+    "label": "buyhold",
+    "days": 4270,
+    "start": "2009-09-18",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.687652759663937,
+    "sharpe": 0.5660115643946484,
+    "max_dd": -0.44527861391228396,
+    "day_win": 0.5257611241217799,
+    "payoff": 0.9917788110968851,
+    "in_market": null
+  }
+}

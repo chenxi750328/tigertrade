@@ -1,0 +1,42 @@
+{
+  "rule": "15 mains. Position is the opposite of producer net length over open interest. A report older than 12 calendar days is flat. What remains is shifted four trading days so the Friday release is already out. Equal weight, gross 1. No z-score. Drop |return|>15%. Per-contract one-way bps.",
+  "sign": "long_when_producers_short",
+  "days": 3990,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": 0.06513714228779666,
+  "sharpe": 0.14274772982705816,
+  "max_dd": -0.2561192302627736,
+  "win": 0.48972431077694234,
+  "payoff": 0.9736335130655112,
+  "in_market": 0.9551378446115288,
+  "corr_with_equal_weight": 0.833522064531354,
+  "equal_weight": {
+    "days": 3990,
+    "start": "2011-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.36181819994656195,
+    "sharpe": 0.4113795267111546,
+    "max_dd": -0.33620588669668827,
+    "win": 0.5228070175438596,
+    "payoff": 0.9779396361827056
+  },
+  "excess_vs_lagged_beta": {
+    "days": 3864,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.13374023572220173,
+    "sharpe": -0.3792829674694297,
+    "max_dd": -0.24746879582299997,
+    "win": 0.4906832298136646,
+    "payoff": 0.9604107988391942
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

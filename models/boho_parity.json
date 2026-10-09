@@ -1,0 +1,68 @@
+{
+  "rule": "One heating-oil contract versus the soybean-oil contracts that match its gallons at 0.922 specific gravity. Short heating oil when its close is above that gallon parity, else long it. Next session open to close. 1.9bp and 2.9bp on a position change. The density is not refit.",
+  "sign": "short_heating_oil_when_rich_to_soy",
+  "scored": true,
+  "lb_per_gal": 7.694462904761824,
+  "soy_contracts": 5,
+  "frac_heating_oil_rich": 0.024271844660194174,
+  "package_2sigma_usd": 6502.041508304622,
+  "fits_drawdown_room": false,
+  "room_usd": 2753.0,
+  "days": 2262,
+  "start": "2017-10-02",
+  "end": "2026-10-02",
+  "geo_month_pct": 1.6317219567073105,
+  "sharpe": 0.6905289253747386,
+  "max_dd": -0.9023896098694001,
+  "win": 0.5114942528735632,
+  "payoff": 1.0843530404052313,
+  "in_market": 1.0,
+  "frac_short_heating_oil": 0.02431476569407604,
+  "gross_before_cost": {
+    "days": 2262,
+    "start": "2017-10-02",
+    "end": "2026-10-02",
+    "geo_month_pct": 1.6377424026034593,
+    "sharpe": 0.6912622140066954,
+    "max_dd": -0.9023896098694,
+    "win": 0.5119363395225465,
+    "payoff": 1.0825759858112227
+  },
+  "buyhold_legs": {
+    "days": 2262,
+    "start": "2017-10-02",
+    "end": "2026-10-02",
+    "geo_month_pct": 0.3766821464065817,
+    "sharpe": 0.3056063592122721,
+    "max_dd": -0.574438104140389,
+    "win": 0.5207780725022104,
+    "payoff": 0.9693538315431437
+  },
+  "excess_vs_buyhold": {
+    "days": 2136,
+    "start": "2018-04-04",
+    "end": "2026-10-02",
+    "geo_month_pct": 2.5032632352787854,
+    "sharpe": 0.7942894919826964,
+    "max_dd": -0.9022572958948887,
+    "win": 0.5131086142322098,
+    "payoff": 1.0981690819260153
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": true,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_positive": true,
+    "fits_room": false,
+    "joint": false
+  }
+}

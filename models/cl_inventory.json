@@ -1,0 +1,35 @@
+{
+  "rule": "EIA crude stocks excluding SPR, week ending Friday, released the next Wednesday. Position = -sign(weekly stock change), set at that Wednesday close. 1.9bp per unit position change. Drop a day if CL moves more than 15%.",
+  "sign": "fade_stock_build",
+  "days": 5716,
+  "start": "2004-01-09",
+  "end": "2026-10-01",
+  "net_bps": -0.1035423627816762,
+  "geo_month_pct": -0.6100977299224541,
+  "sharpe": -0.006906065707597172,
+  "max_dd": -0.8835771966452834,
+  "win": 0.48915325402379284,
+  "payoff": 1.038809708874179,
+  "in_market": 0.9991252624212736,
+  "corr_with_cl": -0.1647207770114279,
+  "cl_buyhold": {
+    "days": 5716,
+    "start": "2004-01-09",
+    "end": "2026-10-01",
+    "net_bps": 3.639493751839068,
+    "geo_month_pct": 0.16752925117002881,
+    "sharpe": 0.2427244024084881,
+    "max_dd": -0.9073736904666829,
+    "win": 0.5190692792162351,
+    "payoff": 0.9632643771158327
+  },
+  "gates": {
+    "month_gt_5": false,
+    "month_gt_1_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

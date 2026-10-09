@@ -1,0 +1,23 @@
+{
+  "rule": "Same fade as cot_es_zn: managed-money z>1 short, z<-1 long, else flat. Position earns the Tuesday-to-Tuesday return that starts the week AFTER the as-of Tuesday (Friday release is in between). 1bp times the change in position. Equal weight of the 15 names with both COT and a daily file.",
+  "panel": {
+    "label": "panel",
+    "weeks": 782,
+    "start": "2010-12-28",
+    "end": "2025-12-16",
+    "names": 14,
+    "in_market": 0.36709292412617217,
+    "net_bps_per_week": 1.8194241416008294,
+    "geo_month_pct": 0.06989944009248017,
+    "sharpe": 0.20008403427667745,
+    "max_dd": -0.15942417443596457,
+    "week_win": 0.5051150895140665,
+    "week_payoff": 1.0615184077526056,
+    "round_trips": 598,
+    "trip_win": 0.4866220735785953,
+    "trip_payoff": 0.8304131227177058,
+    "buyhold_month_pct": 0.36157997290888755,
+    "buyhold_sharpe": 0.43304996102346305,
+    "buyhold_max_dd": -0.33227082570642863
+  }
+}

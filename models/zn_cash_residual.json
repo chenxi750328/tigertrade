@@ -1,0 +1,62 @@
+{
+  "rule": "Short ZN next session when yesterday's close-to-close outran a duration-7 cash 10-year move, else long. Open to close. Flat if that yield is missing. 1.6bp each side. Duration stays 7.",
+  "sign": "fade_futures_that_outran_cash",
+  "duration": 7.0,
+  "days": 2324,
+  "start": "2017-07-21",
+  "end": "2026-10-01",
+  "geo_month_pct": -0.9345483110924646,
+  "sharpe": -2.072376667971813,
+  "max_dd": -0.6548040183781143,
+  "win": 0.4238382099827883,
+  "payoff": 0.8998843008372465,
+  "gross_before_round_trip": {
+    "days": 2324,
+    "start": "2017-07-21",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.2948770255398969,
+    "sharpe": -0.6334547297313535,
+    "max_dd": -0.31104990325296633,
+    "win": 0.45481927710843373,
+    "payoff": 0.9812580034920689
+  },
+  "in_market": 0.9690189328743546,
+  "frac_short": 0.4965576592082616,
+  "buyhold_open_to_close": {
+    "days": 2324,
+    "start": "2017-07-21",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.16177814942933688,
+    "sharpe": -0.3314507000128474,
+    "max_dd": -0.23609569603127634,
+    "win": 0.4789156626506024,
+    "payoff": 0.9919299579467659
+  },
+  "excess": {
+    "days": 2198,
+    "start": "2018-01-24",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.9459242514445076,
+    "sharpe": -2.040173582440348,
+    "max_dd": -0.6403081893642179,
+    "win": 0.4408553230209281,
+    "payoff": 0.8889835193026587
+  },
+  "corr_with_buyhold": 0.035278098482557516,
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_positive": false,
+    "joint": false
+  }
+}

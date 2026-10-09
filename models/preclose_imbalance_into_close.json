@@ -1,0 +1,215 @@
+{
+  "day": "2026-10-08",
+  "hk": {
+    "rule": "imbalance before 15:30 HKT, hold to the cash close; 26bp round trip because HK can be sold the same day",
+    "names": {
+      "00005": {
+        "imbalance": -0.05148390888386609,
+        "entry": 142.9,
+        "exit": 142.6,
+        "gross_bps": 20.993701889433503,
+        "net_bps": -5.006298110566497,
+        "pre_ticks": 22501
+      },
+      "00388": {
+        "imbalance": 0.04907246955378609,
+        "entry": 375.4,
+        "exit": 375.0,
+        "gross_bps": -10.655301012253426,
+        "net_bps": -36.655301012253425,
+        "pre_ticks": 5443
+      },
+      "00700": {
+        "imbalance": -0.14378798711975552,
+        "entry": 413.6,
+        "exit": 411.8,
+        "gross_bps": 43.52030947775698,
+        "net_bps": 17.52030947775698,
+        "pre_ticks": 79105
+      },
+      "00939": {
+        "imbalance": 0.17210695166627002,
+        "entry": 9.675,
+        "exit": 9.665,
+        "gross_bps": -10.335917312662701,
+        "net_bps": -36.3359173126627,
+        "pre_ticks": 13304
+      },
+      "00981": {
+        "imbalance": -0.18742651973482835,
+        "entry": 57.4,
+        "exit": 56.8,
+        "gross_bps": 104.52961672473893,
+        "net_bps": 78.52961672473893,
+        "pre_ticks": 38163
+      },
+      "01211": {
+        "imbalance": -0.11844263479978798,
+        "entry": 72.95,
+        "exit": 72.9,
+        "gross_bps": 6.8540095956126645,
+        "net_bps": -19.145990404387334,
+        "pre_ticks": 14693
+      },
+      "01299": {
+        "imbalance": 0.27448644601838973,
+        "entry": 68.875,
+        "exit": 69.25,
+        "gross_bps": 54.44646098003547,
+        "net_bps": 28.446460980035468,
+        "pre_ticks": 21770
+      },
+      "01398": {
+        "imbalance": 0.265789146990391,
+        "entry": 7.59,
+        "exit": 7.565,
+        "gross_bps": -32.93807641633673,
+        "net_bps": -58.93807641633673,
+        "pre_ticks": 10904
+      },
+      "01810": {
+        "imbalance": 0.13068740226051867,
+        "entry": 23.7,
+        "exit": 23.66,
+        "gross_bps": -16.877637130801038,
+        "net_bps": -42.877637130801034,
+        "pre_ticks": 45927
+      },
+      "02318": {
+        "imbalance": -0.003546051168322081,
+        "entry": 51.45,
+        "exit": 51.3,
+        "gross_bps": 29.1545189504383,
+        "net_bps": 3.1545189504383018,
+        "pre_ticks": 7255
+      },
+      "03690": {
+        "imbalance": 0.08946070087624698,
+        "entry": 69.45,
+        "exit": 69.4,
+        "gross_bps": -7.199424046075986,
+        "net_bps": -33.19942404607599,
+        "pre_ticks": 19792
+      },
+      "09988": {
+        "imbalance": -0.029360580336903724,
+        "entry": 104.5,
+        "exit": 104.3,
+        "gross_bps": 19.13875598086201,
+        "net_bps": -6.861244019137992,
+        "pre_ticks": 48964
+      }
+    },
+    "pool_net": {
+      "n": 12,
+      "mean_bps": -9.280748526604334,
+      "median_bps": -13.003617211762663,
+      "win": 0.3333333333333333
+    },
+    "pool_gross": {
+      "n": 12,
+      "mean_bps": 16.719251473395662,
+      "median_bps": 12.996382788237337,
+      "win": 0.5833333333333334
+    }
+  },
+  "cn": {
+    "rule": "imbalance before 14:30 CST, mark to the cash close. Not a round trip: A-shares cannot be sold the same day",
+    "names": {
+      "000333": {
+        "imbalance": -0.0573305546316949,
+        "entry": 81.38,
+        "exit": 81.74,
+        "gross_bps": -44.23691324649815,
+        "net_bps": null,
+        "pre_ticks": 4185
+      },
+      "000858": {
+        "imbalance": -0.019842437765655266,
+        "entry": 69.95,
+        "exit": 70.14,
+        "gross_bps": -27.162258756254776,
+        "net_bps": null,
+        "pre_ticks": 3947
+      },
+      "002594": {
+        "imbalance": -0.09956453726799983,
+        "entry": 81.57,
+        "exit": 81.72,
+        "gross_bps": -18.3891136447234,
+        "net_bps": null,
+        "pre_ticks": 4128
+      },
+      "510300": {
+        "imbalance": -0.09138510564028222,
+        "entry": 4.361,
+        "exit": 4.389,
+        "gross_bps": -64.20545746388618,
+        "net_bps": null,
+        "pre_ticks": 4142
+      },
+      "600036": {
+        "imbalance": 0.04030905282755411,
+        "entry": 41.63,
+        "exit": 41.71,
+        "gross_bps": 19.21691088157429,
+        "net_bps": null,
+        "pre_ticks": 4164
+      },
+      "600276": {
+        "imbalance": -0.019773036213400944,
+        "entry": 46.56,
+        "exit": 47.01,
+        "gross_bps": -96.64948453608213,
+        "net_bps": null,
+        "pre_ticks": 4177
+      },
+      "600519": {
+        "imbalance": 0.030967179151673754,
+        "entry": 1251.24,
+        "exit": 1255.79,
+        "gross_bps": 36.36392698443069,
+        "net_bps": null,
+        "pre_ticks": 3290
+      },
+      "600900": {
+        "imbalance": 0.058822426538369,
+        "entry": 28.87,
+        "exit": 28.9,
+        "gross_bps": 10.391409767924742,
+        "net_bps": null,
+        "pre_ticks": 4180
+      },
+      "601318": {
+        "imbalance": -0.012293960221397724,
+        "entry": 52.47,
+        "exit": 52.67,
+        "gross_bps": -38.117019249095385,
+        "net_bps": null,
+        "pre_ticks": 4186
+      },
+      "601398": {
+        "imbalance": 0.026814828885300915,
+        "entry": 8.29,
+        "exit": 8.31,
+        "gross_bps": 24.125452352232735,
+        "net_bps": null,
+        "pre_ticks": 4182
+      },
+      "601899": {
+        "imbalance": -0.04344191437012549,
+        "entry": 29.22,
+        "exit": 29.37,
+        "gross_bps": -51.33470225872738,
+        "net_bps": null,
+        "pre_ticks": 4191
+      }
+    },
+    "pool_gross": {
+      "n": 11,
+      "mean_bps": -22.727022651736814,
+      "median_bps": -27.162258756254776,
+      "win": 0.36363636363636365
+    }
+  }
+}

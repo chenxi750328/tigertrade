@@ -1,0 +1,65 @@
+{
+  "rule": "15 mains. Sign of the return from 12 months ago to 1 month ago. Month-end signal earns the next month. Equal weight, gross 1, no volatility scaling. Drop |return|>15%. Per-contract one-way bps.",
+  "sign": "follow_12_1",
+  "days": 3990,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": 0.2143939847052856,
+  "sharpe": 0.31377041620094065,
+  "max_dd": -0.1857272043212509,
+  "win": 0.5197994987468672,
+  "payoff": 0.9718760540418708,
+  "in_market": 1.0,
+  "names": 15,
+  "corr_with_equal_weight": 0.19492102791203655,
+  "equal_weight": {
+    "days": 3990,
+    "start": "2011-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.36181819994656195,
+    "sharpe": 0.4113795267111546,
+    "max_dd": -0.33620588669668827,
+    "win": 0.5228070175438596,
+    "payoff": 0.9779396361827056
+  },
+  "excess_vs_lagged_beta": {
+    "days": 3864,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.017394017977734322,
+    "sharpe": 0.0669303707212412,
+    "max_dd": -0.21602409629843045,
+    "win": 0.5191511387163561,
+    "payoff": 0.936212553893746
+  },
+  "halves": {
+    "through_2017": {
+      "days": 1772,
+      "start": "2011-01-03",
+      "end": "2017-12-29",
+      "geo_month_pct": 0.1478694491701349,
+      "sharpe": 0.219755217728062,
+      "max_dd": -0.1857272043212509,
+      "win": 0.5158013544018059,
+      "payoff": 0.9731833050991449
+    },
+    "from_2018": {
+      "days": 2218,
+      "start": "2018-01-02",
+      "end": "2026-10-01",
+      "geo_month_pct": 0.26714292407585827,
+      "sharpe": 0.405200384906216,
+      "max_dd": -0.15267990868228787,
+      "win": 0.5229936880072137,
+      "payoff": 0.9725096767804791
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

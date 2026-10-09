@@ -1,0 +1,55 @@
+{
+  "rule": "15 mains. If today's volume is above the prior 20-session median, take the opposite of today's return next session; else flat. Equal weight, gross 1. Drop |return|>15%. Per-contract one-way bps.",
+  "sign": "fade_high_volume",
+  "days": 1004,
+  "start": "2022-10-12",
+  "end": "2026-10-07",
+  "geo_month_pct": 0.29096331554248067,
+  "sharpe": 0.3157648949305105,
+  "max_dd": -0.2215077224918487,
+  "win": 0.46713147410358563,
+  "payoff": 1.1749595049520776,
+  "in_market": 0.9701195219123506,
+  "names": 15,
+  "corr_with_equal_weight": 0.020432629078554032,
+  "excess_vs_lagged_beta": {
+    "days": 877,
+    "start": "2023-04-14",
+    "end": "2026-10-07",
+    "geo_month_pct": -0.20546172812735408,
+    "sharpe": -0.09735607603148591,
+    "max_dd": -0.25202815417168034,
+    "win": 0.475484606613455,
+    "payoff": 1.0828444804917488
+  },
+  "halves": {
+    "through_2024": {
+      "days": 432,
+      "start": "2022-10-12",
+      "end": "2024-06-28",
+      "geo_month_pct": -0.15955808180375675,
+      "sharpe": -0.0826728834255634,
+      "max_dd": -0.18775119508480764,
+      "win": 0.4444444444444444,
+      "payoff": 1.1596609860849447
+    },
+    "from_2024_07": {
+      "days": 572,
+      "start": "2024-07-01",
+      "end": "2026-10-07",
+      "geo_month_pct": 0.630187978811847,
+      "sharpe": 0.5692566158795376,
+      "max_dd": -0.11951705954049763,
+      "win": 0.48426573426573427,
+      "payoff": 1.1820913485375624
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

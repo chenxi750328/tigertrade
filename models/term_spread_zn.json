@@ -1,0 +1,25 @@
+{
+  "rule": "long ZN next day when yesterday 10y-2y is below its trailing 252-day median, else flat; 1bp per flip",
+  "filter": {
+    "days": 2293,
+    "start": "2017-07-31",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.2414538601850591,
+    "sharpe": -0.676468201551049,
+    "max_dd": -0.2605109121582003,
+    "day_win": 0.23288268643698212,
+    "payoff": 1.0316983680966338,
+    "in_market": 0.5146096816397733
+  },
+  "buyhold": {
+    "days": 2293,
+    "start": "2017-07-31",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.18325370522699336,
+    "sharpe": -0.37541829293017925,
+    "max_dd": -0.2587281012340118,
+    "day_win": 0.47361535106846925,
+    "payoff": 1.0073691710549006,
+    "in_market": 0.9821194941125163
+  }
+}

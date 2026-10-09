@@ -1,0 +1,64 @@
+{
+  "rule": "15 mains. Month-end downside beta over the prior 252 sessions, using only days the equal-weight market fell. Long the 30% with the highest downside beta, short the 30% with the lowest, dollar neutral, gross 1. That weight earns the next month. Drop |return|>15%. Per-contract one-way bps.",
+  "sign": "long_high_downside_beta",
+  "days": 3990,
+  "start": "2011-01-03",
+  "end": "2026-10-01",
+  "geo_month_pct": 0.12191535442407364,
+  "sharpe": 0.18820938264876977,
+  "max_dd": -0.3767495350362753,
+  "win": 0.5020050125313283,
+  "payoff": 1.0202337093943499,
+  "in_market": 1.0,
+  "corr_with_equal_weight": 0.4932475599263884,
+  "equal_weight": {
+    "days": 3990,
+    "start": "2011-01-03",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.36181819994656195,
+    "sharpe": 0.4113795267111546,
+    "max_dd": -0.33620588669668827,
+    "win": 0.5228070175438596,
+    "payoff": 0.9779396361827056
+  },
+  "excess_vs_lagged_beta": {
+    "days": 3864,
+    "start": "2011-07-05",
+    "end": "2026-10-01",
+    "geo_month_pct": -0.08481151978912971,
+    "sharpe": -0.06297522539174975,
+    "max_dd": -0.4537651408403782,
+    "win": 0.49094202898550726,
+    "payoff": 1.0250000791983167
+  },
+  "halves": {
+    "through_2017": {
+      "days": 1772,
+      "start": "2011-01-03",
+      "end": "2017-12-29",
+      "geo_month_pct": -0.251156660256302,
+      "sharpe": -0.2189622740366328,
+      "max_dd": -0.3648758186155996,
+      "win": 0.4887133182844244,
+      "payoff": 1.0051888097163708
+    },
+    "from_2018": {
+      "days": 2218,
+      "start": "2018-01-02",
+      "end": "2026-10-01",
+      "geo_month_pct": 0.4185480607439951,
+      "sharpe": 0.5145511188519888,
+      "max_dd": -0.2043942982688144,
+      "win": 0.5126239855725879,
+      "payoff": 1.032829880643659
+    }
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "rule": "One heating-oil contract versus one crude contract. Long only when yesterday's heating-oil crack is negative. Open to close. 1.9bp per leg on the turn. Gasoline is not a substitute and the zero is not moved.",
+  "sign": "long_ho_crack_when_negative",
+  "scored": true,
+  "flat_is_not_a_pass": true,
+  "frac_negative": 0.0,
+  "median_crack": 22.7436,
+  "package_2sigma_usd": 2781.4367526130222,
+  "fits_drawdown_room": false,
+  "room_usd": 2753.0,
+  "days": 5133,
+  "start": "2006-05-31",
+  "end": "2026-10-02",
+  "geo_month_pct": 0.0,
+  "sharpe": 0.0,
+  "max_dd": 0.0,
+  "mean_usd": 0.0,
+  "win": 0.0,
+  "payoff": 0.0,
+  "in_market": 0.0,
+  "gross_before_cost": {
+    "days": 5133,
+    "start": "2006-05-31",
+    "end": "2026-10-02",
+    "geo_month_pct": 0.0,
+    "sharpe": 0.0,
+    "max_dd": 0.0,
+    "mean_usd": 0.0,
+    "win": 0.0,
+    "payoff": 0.0
+  },
+  "always_long_crack": {
+    "days": 5133,
+    "start": "2006-05-31",
+    "end": "2026-10-02",
+    "geo_month_pct": -0.21520281899882754,
+    "sharpe": 0.16068826589666987,
+    "max_dd": -0.9049251260984118,
+    "mean_usd": 14.077420611728215,
+    "win": 0.49016169881161115,
+    "payoff": 1.0764514591749634
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": false,
+    "win_gt_52": false,
+    "excess_month_positive": false,
+    "fits_room": false,
+    "joint": false
+  }
+}

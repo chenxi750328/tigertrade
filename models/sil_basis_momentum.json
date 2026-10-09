@@ -1,0 +1,35 @@
+{
+  "rule": "SIL listed months already on disk. Month-end sign of the prior 252 same-contract compounded returns: front minus second month. Positive is long the front and short the second month for the next month, half gross each. Roll gaps are not profits. 2 bp on the weight change; an open roll pays 4 bp. Drop |leg|>15%. No z-score.",
+  "sign": "follow_basis_momentum",
+  "window": 252,
+  "contracts": [
+    "2507",
+    "2509",
+    "2512",
+    "2603",
+    "2605",
+    "2607",
+    "2609",
+    "2612",
+    "2703",
+    "2705",
+    "2707"
+  ],
+  "days": 207,
+  "start": "2025-12-01",
+  "end": "2026-10-07",
+  "geo_month_pct": -0.09235649175877159,
+  "sharpe": -0.10308068109960854,
+  "max_dd": -0.04007161361633316,
+  "win": 0.5072463768115942,
+  "payoff": 0.9465128604081426,
+  "in_market": 1.0,
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": true,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

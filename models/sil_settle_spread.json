@@ -1,0 +1,39 @@
+{
+  "rule": "Two SIL months with the highest open interest yesterday, settlement above zero. Next session is short the leg whose close minus settlement is larger, long the other, open to close. Else flat. Each leg is 0.5. Drop |leg|>15%. 2bp to enter and 2bp to exit. No z-score.",
+  "sign": "fade_the_richer_settlement_gap",
+  "days": 478,
+  "start": "2024-10-17",
+  "end": "2026-10-07",
+  "geo_month_pct": 0.32561383941047684,
+  "sharpe": 0.671603611268271,
+  "max_dd": -0.1110704232284262,
+  "win": 0.36610878661087864,
+  "payoff": 1.95919850725077,
+  "gross_before_daily_round_trip": {
+    "days": 478,
+    "start": "2024-10-17",
+    "end": "2026-10-07",
+    "geo_month_pct": 1.0761619538837808,
+    "sharpe": 2.1350729067581113,
+    "max_dd": -0.03345239835339586,
+    "win": 0.5062761506276151,
+    "payoff": 1.5916841914360063
+  },
+  "sign_lasts": {
+    "signal_days": 471,
+    "frac_same_sign_and_same_pair": 0.4148936170212766,
+    "median_run_days": 1.0,
+    "frac_runs_of_one_day": 0.5471014492753623
+  },
+  "in_market": 0.9748953974895398,
+  "active_days": 466,
+  "active_win": 0.37553648068669526,
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

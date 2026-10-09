@@ -1,0 +1,71 @@
+{
+  "rule": "Long the 3-2-1 crack next session only when yesterday's crack is negative. Flat otherwise. Open to close. 2 RBOB, 1 heating oil, short 3 crude. 1.9bp per leg on the turn. No z-score and no short side.",
+  "sign": "long_crack_when_negative",
+  "scored": true,
+  "frac_negative": 0.0,
+  "median_crack": 18.897999999999982,
+  "package_2sigma_usd": 5937.801988816162,
+  "fits_drawdown_room": false,
+  "room_usd": 2753.0,
+  "days": 5133,
+  "start": "2006-05-31",
+  "end": "2026-10-02",
+  "geo_month_pct": 0.0,
+  "sharpe": 0.0,
+  "max_dd": 0.0,
+  "mean_usd": 0.0,
+  "win": 0.0,
+  "payoff": 0.0,
+  "gross_before_turnover_cost": {
+    "days": 5133,
+    "start": "2006-05-31",
+    "end": "2026-10-02",
+    "geo_month_pct": 0.0,
+    "sharpe": 0.0,
+    "max_dd": 0.0,
+    "mean_usd": 0.0,
+    "win": 0.0,
+    "payoff": 0.0
+  },
+  "in_market": 0.0,
+  "always_long_crack": {
+    "days": 5133,
+    "start": "2006-05-31",
+    "end": "2026-10-02",
+    "geo_month_pct": -1.2699507297466162,
+    "sharpe": 0.31061886066116845,
+    "max_dd": -0.9987630850958659,
+    "mean_usd": 58.0929281122153,
+    "win": 0.5061367621274109,
+    "payoff": 1.0325212321904933
+  },
+  "excess_vs_always_long": {
+    "days": 5007,
+    "start": "2006-11-30",
+    "end": "2026-10-02",
+    "geo_month_pct": 0.0,
+    "sharpe": 0.0,
+    "max_dd": 0.0,
+    "mean_usd": 0.0,
+    "win": 0.0,
+    "payoff": 0.0
+  },
+  "active_day_2sigma_usd": null,
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": true,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  },
+  "p1": {
+    "month_gt_1_5": false,
+    "sharpe_gt_1": false,
+    "dd_lt_12": true,
+    "win_gt_52": false,
+    "excess_month_positive": false,
+    "fits_room": false,
+    "joint": false
+  }
+}

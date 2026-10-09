@@ -1,0 +1,7 @@
+{
+  "rule": "Long yesterday's busiest of ZN, ZB, TN, UB and short the quietest. Not scored: one contract leads on more than half the days.",
+  "sign": "long_yesterdays_volume_leader",
+  "scored": false,
+  "modal_leader": "ZN",
+  "modal_leader_frac": 0.997744700045106
+}

@@ -1,0 +1,50 @@
+{
+  "rule": "Long for the next 20 sessions after a buyback print. Equal weight, gross 1, 13bp per side. Entry requires 20-day turnover >= 50m HKD on the print day. Sign follows the buyback.",
+  "sign": "follow_buyback",
+  "events_used": 6132,
+  "names_with_events": 97,
+  "in_market": 0.8692493946731235,
+  "strategy": {
+    "days": 2891,
+    "start": "2015-01-01",
+    "end": "2026-10-01",
+    "net_bps": 3.424047344439117,
+    "geo_month_pct": 0.4402785972690948,
+    "sharpe": 0.3419367501032647,
+    "max_dd": -0.61275825807357,
+    "win": 0.4303009339328952,
+    "payoff": 1.0860754102303154
+  },
+  "excess_over_liquid_basket": {
+    "days": 2891,
+    "start": "2015-01-01",
+    "end": "2026-10-01",
+    "net_bps": -0.8208635630190954,
+    "geo_month_pct": -0.2782843145346603,
+    "sharpe": -0.12475389353896016,
+    "max_dd": -0.6545731414655573,
+    "win": 0.4932549290902802,
+    "payoff": 1.004441823161393
+  },
+  "liquid_basket": {
+    "days": 2891,
+    "start": "2015-01-01",
+    "end": "2026-10-01",
+    "net_bps": 4.2449109074582125,
+    "geo_month_pct": 0.6746746608268905,
+    "sharpe": 0.4914851043927287,
+    "max_dd": -0.43107121152823225,
+    "win": 0.534763057765479,
+    "payoff": 0.9456383233015145
+  },
+  "corr_with_liquid_basket": 0.760663753714871,
+  "gates": {
+    "month_gt_5": false,
+    "month_gt_1_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "rule": "long ES next day only when yesterday HY OAS change < 0, else flat; 1bp per flip",
+  "oas_rows": 785,
+  "note": "FRED graph for BAMLH0A0HYM2 currently returns history only from 2023-10-09, not the 1996 start",
+  "filter": {
+    "days": 750,
+    "start": "2023-10-09",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.225051338041804,
+    "sharpe": 0.30339328582009695,
+    "max_dd": -0.15401344386278226,
+    "day_win": 0.2693333333333333,
+    "payoff": 1.9404924547914169,
+    "in_market": 0.7506666666666667
+  },
+  "buyhold": {
+    "days": 750,
+    "start": "2023-10-09",
+    "end": "2026-10-01",
+    "geo_month_pct": 1.5672313484611955,
+    "sharpe": 1.3362507385788809,
+    "max_dd": -0.18566206336312008,
+    "day_win": 0.56,
+    "payoff": 0.995800363186852,
+    "in_market": 0.996
+  }
+}

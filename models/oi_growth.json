@@ -1,0 +1,52 @@
+{
+  "rule": "15 mains, latest 1000 daily bars only. Month-end open-interest growth over 252 sessions. A one-day move larger than 50% adds nothing. Long the 30% with the highest growth, short the 30% with the lowest, dollar neutral, gross 1. That weight earns the next month. Drop |return|>15%. Per-contract one-way bps.",
+  "sign": "long_high_oi_growth",
+  "days": 738,
+  "start": "2023-11-01",
+  "end": "2026-10-07",
+  "geo_month_pct": 0.4176741344436685,
+  "sharpe": 0.44071637114250434,
+  "max_dd": -0.15665384521712988,
+  "win": 0.5013550135501355,
+  "payoff": 1.067765098188175,
+  "in_market": 1.0,
+  "corr_with_equal_weight": -0.18466198546714613,
+  "gross": {
+    "days": 738,
+    "start": "2023-11-01",
+    "end": "2026-10-07",
+    "geo_month_pct": 0.4184045370270617,
+    "sharpe": 0.4413607134107882,
+    "max_dd": -0.1566174308355428,
+    "win": 0.5013550135501355,
+    "payoff": 1.0678759097780348
+  },
+  "equal_weight": {
+    "days": 738,
+    "start": "2023-11-01",
+    "end": "2026-10-07",
+    "geo_month_pct": 1.2907205415854328,
+    "sharpe": 1.3775467782846105,
+    "max_dd": -0.10920424837518039,
+    "win": 0.5555555555555556,
+    "payoff": 1.009427018863082
+  },
+  "excess_vs_lagged_beta": {
+    "days": 612,
+    "start": "2024-05-02",
+    "end": "2026-10-07",
+    "geo_month_pct": 0.3267269038462528,
+    "sharpe": 0.3605254048834234,
+    "max_dd": -0.15657762731376934,
+    "win": 0.5016339869281046,
+    "payoff": 1.0537976571729617
+  },
+  "gates": {
+    "month_gt_5": false,
+    "sharpe_gt_2": false,
+    "dd_lt_10": false,
+    "win_gt_60": false,
+    "payoff_gt_2": false,
+    "joint": false
+  }
+}

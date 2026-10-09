@@ -1,0 +1,14 @@
+{
+  "rule": "Same z fade. Futures mark is the 60-minute bar that closes at 16:00 ET, same clock as the ETF close. Gross capped at 1. 5bp per unit change. From 2018-05-18.",
+  "book": {
+    "days": 2091,
+    "start": "2018-05-18",
+    "end": "2026-10-01",
+    "geo_month_pct": 0.616705751729385,
+    "sharpe": 1.7721664894468065,
+    "max_dd": -0.05881412796265717,
+    "active_win": 0.5727728983688833,
+    "payoff": 1.3225936268979264,
+    "in_market": 0.7623146819703491
+  }
+}
