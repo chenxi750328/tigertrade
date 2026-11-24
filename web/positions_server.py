@@ -164,6 +164,25 @@ def _load_manifest():
         return []
 
 
+def _worker_get(path, timeout=60):
+    """转发到策略 worker（独立进程）。worker 没起来也不影响页面本身。"""
+    import urllib.request
+    url = "http://127.0.0.1:%s%s" % (os.environ.get("TG_WORKER_PORT", "8792"), path)
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "error": "策略 worker 未运行（%s）: %s" % (url, e)}
+
+
+def strategy_health():
+    return _worker_get("/health", 10)
+
+
+def strategy_signal():
+    return _worker_get("/signal", 90)
+
+
 def reload_profiles():
     """显式档案（accounts.json）在前，自动发现的本地配置在后；同 props 以显式档案为准。"""
     with _LOCK:
@@ -1157,6 +1176,8 @@ ROUTES = {
     "/api/roll": get_roll,
     "/api/profiles": public_profiles,
     "/api/browse": browse,
+    "/api/strategy/health": strategy_health,
+    "/api/strategy/signal": strategy_signal,
 }
 browse._want_query = True
 

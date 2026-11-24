@@ -8,3 +8,5 @@ __pycache__/
 accounts.json
 .active-profile.json
 .custom-profiles.json
+.strategy.jsonl
+worker.out

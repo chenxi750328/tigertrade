@@ -40,6 +40,25 @@ body{background:#d8dce3;font-family:-apple-system,"PingFang SC","Microsoft YaHei
 .pk-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1f2329}
 .pk-item .bd{font-size:10px;padding:1px 6px;border-radius:9px;background:#eef1f5;color:#5a6472;white-space:nowrap}
 .pk-item .bd.ok{background:#e7f6ec;color:#1a7f37}
+.strat{margin:10px 14px 0;border:1px solid #e3e6eb;border-radius:10px;background:#fff;overflow:hidden}
+.st-h{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#f7f8fa;border-bottom:1px solid #eef0f3;font-size:12px;font-weight:600;color:#1f2329}
+.st-src{font-weight:400;color:#8a9199;font-size:11px}
+.st-body{padding:11px 12px;font-size:12px;color:#1f2329;line-height:1.6}
+.st-big{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.st-act{font-size:18px;font-weight:700}
+.st-act.long{color:#c0392b}
+.st-act.short{color:#1a7f37}
+.st-act.hold{color:#8a9199}
+.st-kv{color:#5a6472;font-size:11px}
+.st-bar{height:5px;border-radius:3px;background:#eef1f5;margin:7px 0;overflow:hidden}
+.st-bar i{display:block;height:100%;background:#1f6feb}
+.st-warn{margin-top:8px;padding:7px 9px;border-radius:6px;background:#fff6e8;color:#8a5300;font-size:11px;line-height:1.5}
+.st-acts{display:flex;gap:8px;padding:0 12px 10px}
+.st-acts button{flex:1;font-size:12px;padding:7px 0;border-radius:6px;border:1px solid #d9dde3;background:#fff;color:#1f2329}
+.st-acts button:disabled{color:#b6bcc4;background:#fafbfc}
+.st-acts #st-refresh:active{background:#f2f4f7}
+.st-note{padding:0 12px 10px;font-size:11px;color:#8a9199;line-height:1.5}
+.strat.demo .st-h{background:#fff8ef}
 .pk-use-btn{font-size:11px;padding:2px 8px;border:0;border-radius:5px;background:#1f6feb;color:#fff;cursor:pointer;white-space:nowrap}
 .pwarn{margin:6px 14px 0;padding:7px 10px;border-radius:6px;font-size:12px;line-height:1.5}
 .pwarn.danger{background:#fdecec;color:#a4271b;border:1px solid #f5c2c0}
@@ -251,6 +270,15 @@ table.rt td.na{color:#c3c7ce}
 
   <!-- ===== 操作页 ===== -->
   <div id="page-ops" style="display:none">
+    <div class="strat" id="strat-card">
+      <div class="st-h"><span>策略信号</span><span class="st-src" id="st-src">—</span></div>
+      <div class="st-body" id="st-body"><span class="spin"></span>读取中…</div>
+      <div class="st-acts">
+        <button id="st-refresh">重新计算</button>
+        <button id="st-adopt" disabled title="本页下单通道只接美股限价单">采用建议</button>
+      </div>
+      <div class="st-note" id="st-note"></div>
+    </div>
     <div class="ohead"><span>委托记录（近 30 天）</span><span id="orders-err"></span></div>
     <div class="list" id="orderlist"><div class="empty"><span class="spin"></span>加载中…</div></div>
 
@@ -821,6 +849,47 @@ document.getElementById('acct-browse').onclick = ()=>{
 };
 document.getElementById('pk-close').onclick = ()=>{ document.getElementById('picker').style.display='none'; };
 
+let STRAT=null;
+function fmtPct(x){ return (x==null) ? '—' : (x*100).toFixed(1)+'%'; }
+function renderStrat(r){
+  const body=document.getElementById('st-body'), src=document.getElementById('st-src'), note=document.getElementById('st-note');
+  if(!r || r.ok===false){
+    src.textContent='—';
+    body.innerHTML = `<span style="color:#c0392b">策略 worker 未就绪</span><br><span class="st-kv">${(r&&r.error)||'未知错误'}</span>`;
+    document.getElementById('st-adopt').disabled=true; note.textContent=''; return;
+  }
+  STRAT=r;
+  const cls = r.action===1?'long':(r.action===2?'short':'hold');
+  const conf = r.confidence==null?0:r.confidence;
+  const th = r.threshold||0;
+  const h = r.model_holdout||{};
+  body.innerHTML = `
+    <div class="st-big"><span class="st-act ${cls}">${r.action_text}</span>
+      <span class="st-kv">${r.symbol||''}</span></div>
+    <div class="st-kv">置信度 <b>${fmtPct(conf)}</b> · 触发阈值 ${fmtPct(th)} · ${r.above_threshold?'<span style="color:#1a7f37">已过阈值</span>':'<span style="color:#8a9199">未过阈值（不建议动）</span>'}</div>
+    <div class="st-bar"><i style="width:${Math.max(2,Math.min(100,conf*100))}%"></i></div>
+    <div class="st-kv">模型：验证准确率 ${fmtPct(r.model&&r.model.val_acc)} · 回测 ${h.trades||'—'} 笔 · 胜率 ${fmtPct(h.win_rate)} · 收益 ${h.return_pct==null?'—':((h.return_pct>0?'+':'')+Number(h.return_pct).toFixed(2)+'%')} · 最大回撤 ${fmtPct(h.max_drawdown)}</div>
+    <div class="st-kv">计算于 ${r.ts} · 耗时 ${r.elapsed_ms}ms</div>`;
+  src.textContent = r.strategy + ' · 独立进程';
+  const gap = (r.model&&r.model.val_acc!=null) ? (r.model.val_acc-1/3) : null;
+  note.innerHTML = gap==null ? '' :
+    `⚠ 三分类瞎猜=33.3%，该模型验证准确率只有 ${fmtPct(r.model.val_acc)}（高出 ${(gap*100).toFixed(1)} 个百分点），回测胜率 ${fmtPct(h.win_rate)}。学术上这属于「无统计显著优势」，只能当参考，不能当依据。`;
+  // 采用建议：期货合约无法走本页美股通道，置灰并说明
+  const adopt=document.getElementById('st-adopt');
+  adopt.disabled=true;
+  adopt.title='本页下单通道只接美股限价单；该信号为期货合约，需走项目内期货通道';
+}
+async function loadStrat(){
+  const body=document.getElementById('st-body');
+  body.innerHTML='<span class="spin"></span>计算中（首次加载模型约需 40 秒）…';
+  document.getElementById('st-adopt').disabled=true;
+  try{
+    const r = await j('/api/strategy/signal');
+    renderStrat(r);
+  }catch(e){ renderStrat({ok:false,error:String(e)}); }
+}
+document.getElementById('st-refresh').onclick = loadStrat;
+
 async function loadProfiles(){
   try{
     const r = await j('/api/profiles');
@@ -876,6 +945,7 @@ document.querySelectorAll('.tabs .t').forEach(t=>t.onclick=()=>{
   t.classList.add('on');
   document.getElementById('page-pos').style.display = t.dataset.tab==='pos' ? '' : 'none';
   document.getElementById('page-ops').style.display = t.dataset.tab==='ops' ? '' : 'none';
+  if(t.dataset.tab==='ops' && !STRAT) loadStrat();
   document.querySelectorAll('.bnav .n').forEach(x=>x.classList.remove('on'));
   const nav = document.querySelectorAll('.bnav .n');
   nav[t.dataset.tab==='pos'?1:2].classList.add('on');
