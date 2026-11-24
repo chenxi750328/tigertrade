@@ -185,6 +185,15 @@ def reload_profiles():
                 "source": "accounts.json",
             })
             seen.add(props)
+        for path in _load_custom():
+            try:
+                prof = _profile_from_path(path)
+            except Exception:  # noqa: BLE001
+                continue
+            if prof["props"] in seen:
+                continue
+            profiles.append(prof)
+            seen.add(prof["props"])
         for prof in _discover_configs():
             if prof["props"] in seen:
                 continue
@@ -256,8 +265,115 @@ def set_active_profile(pid):
     raise OrderError("未知的账户档案：%s" % pid)
 
 
-reload_profiles()
 
+CUSTOM_FILE = os.path.join(WEB_DIR, ".custom-profiles.json")
+
+
+def _under_allowed(path):
+    """只允许白名单根目录下的路径（防路径穿越 / 任意文件读取）。"""
+    rp = os.path.realpath(path)
+    for root in SCAN_ROOTS:
+        rr = os.path.realpath(root)
+        if rp == rr or rp.startswith(rr + os.sep):
+            return True
+    return False
+
+
+def _load_custom():
+    try:
+        with open(CUSTOM_FILE, "r", encoding="utf-8") as f:
+            return [x for x in (json.load(f) or []) if isinstance(x, str)]
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _save_custom(paths):
+    try:
+        with open(CUSTOM_FILE, "w", encoding="utf-8") as f:
+            json.dump(sorted(set(paths)), f, ensure_ascii=False, indent=1)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _profile_from_path(props, source="手动选择", allow_order=False):
+    meta = _read_props(props)
+    if not meta.get("tiger_id"):
+        raise OrderError("该目录没有 tiger_openapi_config.properties，或缺少 tiger_id")
+    base = os.path.basename(props.rstrip("/")) or props
+    return {"id": "path:" + os.path.realpath(props), "label": "%s（%s · 账户 %s）"
+            % (base, meta.get("env") or "?", meta.get("account") or "?"),
+            "props": os.path.realpath(props), "account": meta.get("account") or "",
+            "env": meta.get("env") or "", "tiger_id": meta.get("tiger_id") or "",
+            "allow_order": bool(allow_order), "source": source}
+
+
+def browse(q=None):
+    """浏览本地配置文件（只在白名单根目录内）。返回子目录 + 哪些是可用配置。"""
+    path = (q or {}).get("path") if isinstance(q, dict) else q
+    target = os.path.realpath(path or (SCAN_ROOTS[0] if SCAN_ROOTS else "/home/cx"))
+    if not _under_allowed(target):
+        raise OrderError("路径不在允许范围内：%s" % target)
+    if not os.path.isdir(target):
+        raise OrderError("不是目录：%s" % target)
+    meta = _read_props(target)
+    dirs = []
+    try:
+        names = sorted(os.listdir(target))
+    except Exception:  # noqa: BLE001
+        names = []
+    for n in names:
+        if n.startswith("."):
+            continue
+        fp = os.path.join(target, n)
+        try:
+            if not os.path.isdir(fp):
+                continue
+        except OSError:
+            continue
+        m = _read_props(fp)
+        dirs.append({"name": n, "path": fp, "is_config": bool(m.get("tiger_id")),
+                     "env": m.get("env") or "", "account": m.get("account") or ""})
+    parent = os.path.dirname(target)
+    return {"path": target,
+            "parent": parent if parent != target and _under_allowed(parent) else "",
+            "roots": SCAN_ROOTS,
+            "is_config": bool(meta.get("tiger_id")),
+            "env": meta.get("env") or "", "account": meta.get("account") or "",
+            "dirs": dirs[:300]}
+
+
+def add_profile(path):
+    """把用户选定的本地配置加入档案列表并立即切换（自动发现的仍默认只读）。"""
+    if not path:
+        raise OrderError("未提供配置路径")
+    rp = os.path.realpath(str(path))
+    if os.path.isfile(rp) and rp.endswith(".properties"):
+        rp = os.path.dirname(rp)
+    if not _under_allowed(rp):
+        raise OrderError("路径不在允许范围内：%s" % rp)
+    prof = _profile_from_path(rp)
+    with _LOCK:
+        # 同一份配置 + 同一账户已在列表里 ⇒ 不重复添加，直接切过去
+        dup = next((x for x in _STATE["profiles"]
+                    if os.path.realpath(x["props"]) == prof["props"]
+                    and x["account"] == prof["account"]), None)
+        if dup is not None:
+            _STATE["active"] = dup
+            with open(ACTIVE_FILE, "w", encoding="utf-8") as f:
+                json.dump({"id": dup["id"]}, f)
+            return dup
+        if not any(x["id"] == prof["id"] for x in _STATE["profiles"]):
+            _STATE["profiles"].insert(0, prof)
+        paths = [x for x in _load_custom() if x != rp]
+        paths.append(rp)
+        _save_custom(paths)
+        _STATE["active"] = next(x for x in _STATE["profiles"] if x["id"] == prof["id"])
+        with open(ACTIVE_FILE, "w", encoding="utf-8") as f:
+            json.dump({"id": prof["id"]}, f)
+    return prof
+
+
+reload_profiles()
 
 def _num(v):
     """转 float；None/非数值/非有限值（inf/nan，tigeropen 未赋值字段为 inf）一律 None。"""
@@ -1040,7 +1156,9 @@ ROUTES = {
     "/api/quote": get_quotes_route,
     "/api/roll": get_roll,
     "/api/profiles": public_profiles,
+    "/api/browse": browse,
 }
+browse._want_query = True
 
 # ===== 下单通道（B 档：手工单 + 二次确认 + 限额）=====
 ORDER_LOG = os.path.join(WEB_DIR, ".orders.jsonl")
@@ -1275,7 +1393,10 @@ class Handler(BaseHTTPRequestHandler):
         if path in ROUTES:
             fn = ROUTES[path]
             try:
-                payload = fn(query) if getattr(fn, "_want_query", False) else fn()
+                if getattr(fn, "_want_query", False):
+                    payload = fn({k: v[0] for k, v in query.items()})
+                else:
+                    payload = fn()
             except Exception:  # noqa: BLE001
                 traceback.print_exc()
                 payload = {"error": "server error", "trace": traceback.format_exc()[-800:]}
@@ -1290,7 +1411,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
-        if path not in ("/api/login", "/api/setup", "/api/order", "/api/profile"):
+        if path not in ("/api/login", "/api/setup", "/api/order", "/api/profile", "/api/profile/add"):
             return self._send(404, b'{"error":"not found"}', "application/json")
 
         ip = self._ip()
@@ -1320,6 +1441,22 @@ class Handler(BaseHTTPRequestHandler):
                 code = 200
                 self.log_message("PROFILE switch -> %s account=%s env=%s",
                                  prof["id"], prof["account"], prof["env"])
+            except OrderError as e:
+                out, code = {"ok": False, "error": str(e)}, 400
+            return self._send(code, json.dumps(out, ensure_ascii=False), "application/json; charset=utf-8")
+
+        # ---- 手动选定本地配置文件（加入档案并切换）----
+        if path == "/api/profile/add":
+            if not self._authed():
+                return self._send(401, json.dumps({"ok": False, "error": "未登录"},
+                                                  ensure_ascii=False), "application/json; charset=utf-8")
+            try:
+                body = json.loads(raw or "{}")
+                prof = add_profile(str(body.get("path") or ""))
+                out = {"ok": True, "active": prof["id"], "account": prof["account"],
+                       "env": prof["env"], "label": prof["label"], "props": prof["props"]}
+                code = 200
+                self.log_message("PROFILE add -> %s", prof["props"])
             except OrderError as e:
                 out, code = {"ok": False, "error": str(e)}, 400
             return self._send(code, json.dumps(out, ensure_ascii=False), "application/json; charset=utf-8")

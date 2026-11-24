@@ -7,3 +7,4 @@ __pycache__/
 .collar.json
 accounts.json
 .active-profile.json
+.custom-profiles.json

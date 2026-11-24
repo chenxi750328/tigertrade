@@ -24,6 +24,23 @@ body{background:#d8dce3;font-family:-apple-system,"PingFang SC","Microsoft YaHei
 .ptag.live{background:#fdecec;color:#c0392b;font-weight:600}
 .ptag.demo{background:#fff4e5;color:#b26a00;font-weight:600}
 .ptag.ro{background:#eef1f5;color:#5a6472}
+.pbtn{font-size:12px;padding:5px 9px;border:1px solid #d9dde3;border-radius:6px;background:#fff;color:#1f2329;white-space:nowrap;cursor:pointer}
+.pbtn:active{background:#f2f4f7}
+.picker{margin:8px 14px 0;border:1px solid #e3e6eb;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.08);overflow:hidden}
+.pk-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#f7f8fa;font-size:12px;font-weight:600;color:#1f2329;border-bottom:1px solid #eef0f3}
+.pk-head button{border:0;background:transparent;font-size:16px;line-height:1;color:#8a9199;cursor:pointer}
+.pk-path{padding:6px 10px;font-size:11px;color:#8a9199;word-break:break-all;border-bottom:1px solid #f2f4f7}
+.pk-cur{padding:8px 10px;font-size:12px;border-bottom:1px solid #f2f4f7}
+.pk-cur.ok{background:#f0f9f2}
+.pk-cur.no{background:#fafbfc;color:#8a9199}
+.pk-cur button{margin-left:8px;font-size:12px;padding:3px 9px;border-radius:5px;border:0;background:#1f6feb;color:#fff;cursor:pointer}
+.pk-list{max-height:260px;overflow:auto}
+.pk-item{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px;border-bottom:1px solid #f6f7f9;cursor:pointer}
+.pk-item:active{background:#f2f4f7}
+.pk-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1f2329}
+.pk-item .bd{font-size:10px;padding:1px 6px;border-radius:9px;background:#eef1f5;color:#5a6472;white-space:nowrap}
+.pk-item .bd.ok{background:#e7f6ec;color:#1a7f37}
+.pk-use-btn{font-size:11px;padding:2px 8px;border:0;border-radius:5px;background:#1f6feb;color:#fff;cursor:pointer;white-space:nowrap}
 .pwarn{margin:6px 14px 0;padding:7px 10px;border-radius:6px;font-size:12px;line-height:1.5}
 .pwarn.danger{background:#fdecec;color:#a4271b;border:1px solid #f5c2c0}
 .pwarn.warn{background:#fff7e6;color:#8a5a00;border:1px solid #ffd591}
@@ -193,7 +210,14 @@ table.rt td.na{color:#c3c7ce}
       <select id="acct-sel" title="切换账户 / 本地配置文件">
         <option value="">加载账户档案…</option>
       </select>
+      <button id="acct-browse" class="pbtn" title="从本地选择配置文件">选择文件…</button>
       <span id="prof-tag" class="ptag">—</span>
+    </div>
+    <div id="picker" class="picker" style="display:none">
+      <div class="pk-head"><span>选择本地配置文件</span><button id="pk-close">×</button></div>
+      <div class="pk-path" id="pk-path">—</div>
+      <div class="pk-cur" id="pk-cur"></div>
+      <div class="pk-list" id="pk-list"></div>
     </div>
     <div id="prof-warn" class="pwarn" style="display:none"></div>
     <div class="acct" id="acct-sub">RegTMargin / STANDARD · 美股 + 美商品</div>
@@ -743,6 +767,59 @@ function paintProfile(){
   document.querySelectorAll('#page-ops .form input, #page-ops .form button, #page-ops .bs .b')
     .forEach(el=>{ el.disabled = ro; });
 }
+
+let PK = {path:"", parent:"", is_config:false};
+async function openPicker(path){
+  const box = document.getElementById('picker');
+  box.style.display='';
+  try{
+    const r = await j('/api/browse' + (path ? '?path=' + encodeURIComponent(path) : ''));
+    if(r.error){ document.getElementById('pk-list').innerHTML = `<div class="pk-item">⛔ ${r.error}</div>`; return; }
+    PK = r;
+    document.getElementById('pk-path').textContent = r.path;
+    const cur = document.getElementById('pk-cur');
+    if(r.is_config){
+      cur.className='pk-cur ok';
+      cur.innerHTML = `✅ 此目录是可用的老虎配置（${r.env||'?'} · 账户 ${r.account||'?'}）<button id="pk-use">用这个配置</button>`;
+      document.getElementById('pk-use').onclick = ()=>usePath(r.path);
+    } else {
+      cur.className='pk-cur no';
+      cur.textContent = '此目录不含 tiger_openapi_config.properties，进入子目录选择';
+    }
+    const rows = [];
+    if(r.parent) rows.push({name:'⬆ 上级目录', path:r.parent, is_config:false, up:true});
+    (r.dirs||[]).forEach(d=>{ if(d.is_config || d.name.startsWith('openapicfg')) rows.push(d); });
+    document.getElementById('pk-list').innerHTML = rows.length ? rows.map(d=>`
+      <div class="pk-item" data-path="${d.path}" data-cfg="${d.is_config?1:0}">
+        <span class="nm">${d.up?'':(d.is_config?'🗂 ':'📁 ')}${d.name}</span>
+        ${d.is_config?`<span class="bd ok">${d.env||'?'} · ${d.account||''}</span><button class="pk-use-btn" data-use="${d.path}">选用</button>`:''}
+      </div>`).join('') : '<div class="pk-item"><span class="nm">（无子目录）</span></div>';
+    document.querySelectorAll('#pk-list .pk-item[data-path]').forEach(el=>{
+      el.onclick = (ev)=>{ if(ev.target.dataset.use) return; openPicker(el.dataset.path); };
+    });
+    document.querySelectorAll('#pk-list .pk-use-btn').forEach(btn=>{
+      btn.onclick = (ev)=>{ ev.stopPropagation(); usePath(btn.dataset.use); };
+    });
+  }catch(e){
+    document.getElementById('pk-list').innerHTML = `<div class="pk-item">⛔ ${e}</div>`;
+  }
+}
+async function usePath(path){
+  try{
+    const r = await fetch('/api/profile/add', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({path})}).then(x=>x.json());
+    if(!r.ok){ alert(r.error || '选择失败'); return; }
+    document.getElementById('picker').style.display='none';
+    await loadProfiles();
+    await refreshAll();
+  }catch(e){ alert('选择失败：'+e); }
+}
+document.getElementById('acct-browse').onclick = ()=>{
+  const box = document.getElementById('picker');
+  if(box.style.display !== 'none'){ box.style.display='none'; return; }
+  openPicker(PK.path || '');
+};
+document.getElementById('pk-close').onclick = ()=>{ document.getElementById('picker').style.display='none'; };
 
 async function loadProfiles(){
   try{
