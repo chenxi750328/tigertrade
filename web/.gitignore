@@ -1,0 +1,9 @@
+.auth/
+server.log
+server.out
+__pycache__/
+*.pyc
+.orders.jsonl
+.collar.json
+accounts.json
+.active-profile.json

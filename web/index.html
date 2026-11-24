@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>老虎证券 · 账户</title>
+<style>
+:root{
+  --tiger-blue:#2440b3; --tiger-blue-dark:#1a2f8c; --bg:#f4f5f7; --card:#fff;
+  --up:#e02020; --down:#0aa854; --text:#1a1a1a; --muted:#8a8f99; --line:#eceef1;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#d8dce3;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);display:flex;justify-content:center}
+.phone{width:100%;max-width:480px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+/* ===== header ===== */
+.hd{background:linear-gradient(160deg,var(--tiger-blue) 0%,var(--tiger-blue-dark) 100%);color:#fff;padding:14px 16px 34px;border-radius:0 0 18px 18px}
+.hd .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.92}
+.hd .brand{display:flex;align-items:center;gap:8px;font-weight:600}
+.hd .brand .logo{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:13px}
+.hd .top #acct-badge{margin-left:8px}
+.profbar{display:flex;align-items:center;gap:8px;margin:6px 14px 0}
+.profbar select{flex:1;min-width:0;font-size:12px;padding:5px 6px;border:1px solid #d9dde3;border-radius:6px;background:#fff;color:#1f2329}
+.ptag{font-size:11px;padding:2px 7px;border-radius:10px;white-space:nowrap;background:#eef1f5;color:#5a6472}
+.ptag.live{background:#fdecec;color:#c0392b;font-weight:600}
+.ptag.demo{background:#fff4e5;color:#b26a00;font-weight:600}
+.ptag.ro{background:#eef1f5;color:#5a6472}
+.pwarn{margin:6px 14px 0;padding:7px 10px;border-radius:6px;font-size:12px;line-height:1.5}
+.pwarn.danger{background:#fdecec;color:#a4271b;border:1px solid #f5c2c0}
+.pwarn.warn{background:#fff7e6;color:#8a5a00;border:1px solid #ffd591}
+.hd .logout{margin-left:10px;color:#fff;text-decoration:none;font-size:11.5px;padding:2px 8px;border:1px solid rgba(255,255,255,.45);border-radius:10px;opacity:.95;white-space:nowrap}
+.hd .logout:hover{background:rgba(255,255,255,.16)}
+.hd .acct{font-size:12px;opacity:.85;margin-top:2px}
+.hero{margin-top:18px}
+.hero .lbl{font-size:12px;opacity:.85}
+.hero .val{font-size:30px;font-weight:700;letter-spacing:.5px;margin-top:2px}
+.hero .delta{font-size:12px;margin-top:4px;opacity:.95}
+.up{color:var(--up)}.down{color:var(--down)}
+.hd .up{color:#ff9c9c}.hd .down{color:#7fe0a8}
+/* ===== summary card ===== */
+.sumcard{margin:-22px 12px 0;background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 6px 18px rgba(26,47,140,.10);position:relative;z-index:2}
+.sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px}
+.sumgrid .it .k{font-size:11px;color:var(--muted)}
+.sumgrid .it .v{font-size:14px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;gap:8px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.seg .box{flex:1;font-size:11px;color:var(--muted);background:#f7f8fa;border-radius:8px;padding:8px}
+.seg .box b{display:block;font-size:12.5px;color:var(--text);margin-top:2px;font-weight:600}
+/* ===== tabs ===== */
+.tabs{display:flex;margin:14px 12px 0;background:#e9ebef;border-radius:10px;padding:3px}
+.tabs .t{flex:1;text-align:center;padding:8px 0;font-size:14px;color:#5a6069;border-radius:8px;cursor:pointer}
+.tabs .t.on{background:#fff;font-weight:600;color:var(--tiger-blue);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.subtabs{display:flex;gap:8px;margin:10px 12px 0}
+.subtabs .s{font-size:13px;color:#5a6069;padding:5px 14px;border-radius:16px;background:#e9ebef;cursor:pointer}
+.subtabs .s.on{background:var(--tiger-blue);color:#fff;font-weight:600}
+/* ===== position list ===== */
+.list{margin:10px 12px 0;background:var(--card);border-radius:12px;overflow:hidden}
+.prow{padding:12px 14px;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:none}
+.prow .r1{display:flex;align-items:center;gap:8px}
+.prow .sym{font-size:15px;font-weight:700}
+.prow .nm{font-size:11px;color:var(--muted)}
+.badge{font-size:10px;padding:1px 6px;border-radius:4px;font-weight:600}
+.badge.stk{background:#eef2ff;color:var(--tiger-blue)}
+.badge.opt-call{background:#fdeeee;color:var(--up)}
+.badge.opt-put{background:#e8f7ef;color:var(--down)}
+.badge.fut{background:#fff4e5;color:#d97b06}
+.badge.short{background:#fff1f0;color:#cf1322;border:1px solid #ffccc7}
+.prow .r2{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;font-size:11px;color:var(--muted)}
+.prow .r2 b{display:block;font-size:13px;color:var(--text);font-weight:600;margin-top:1px}
+.prow .pnl{text-align:right;margin-top:8px;font-size:13px;font-weight:600}
+.prow .pnl small{font-size:11px;font-weight:400;margin-left:6px}
+.empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:13px}
+/* ===== 组合策略 ===== */
+.scard{padding:12px 14px;border-bottom:1px solid var(--line)}
+.scard:last-child{border-bottom:none}
+.scard .sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scard .sh .sym{font-size:15px;font-weight:700}
+.sbadge{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600;background:#eef2ff;color:var(--tiger-blue);white-space:nowrap}
+.sbadge.warn{background:#fff7e6;color:#d97b06}
+.sbadge.risk{background:#fdeeee;color:var(--up)}
+.scard .sh .agg{margin-left:auto;text-align:right;font-size:13px;font-weight:700}
+.scard .sh .agg small{display:block;font-size:10.5px;color:var(--muted);font-weight:400;margin-top:1px}
+.scard .meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+.sleg{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:baseline;margin-top:7px;padding-top:7px;border-top:1px dashed #f0f1f3;font-size:12.5px}
+.sleg:first-of-type{border-top:none;padding-top:2px;margin-top:6px}
+.sleg .lab{font-size:12.5px;line-height:1.45}
+.sleg .lab b{font-weight:700}
+.sleg .lab em{font-style:normal;color:var(--muted);font-size:11px;margin-left:5px}
+.sleg .mv{font-variant-numeric:tabular-nums;color:#3d434d;font-size:12px;text-align:right}
+.sleg .pl{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;min-width:76px}
+.sleg .pl small{font-weight:400;font-size:10.5px;color:var(--muted);margin-left:4px}
+/* ===== orders ===== */
+.ohead{display:flex;justify-content:space-between;align-items:center;margin:10px 12px 0;font-size:13px;color:var(--muted)}
+.orow{padding:12px 14px;border-bottom:1px solid var(--line)}
+.orow:last-child{border-bottom:none}
+.orow .r1{display:flex;justify-content:space-between;font-size:14px}
+.orow .r1 .sym{font-weight:700}
+.orow .side{font-weight:600;margin-left:5px}
+.orow .r2{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
+.st{font-size:10px;padding:1px 6px;border-radius:4px;font-weight:600;margin-left:6px}
+.st.filled{background:#e8f7ef;color:var(--down)}
+.st.open{background:#eef2ff;color:var(--tiger-blue)}
+.st.canc{background:#f0f1f3;color:#8a8f99}
+/* ===== order form (read-only preview) ===== */
+.form{margin:12px 12px 0;background:var(--card);border-radius:12px;padding:14px 16px}
+.form h3{font-size:14px;margin-bottom:10px}
+.bs{display:flex;gap:10px;margin-bottom:12px}
+.bs .b{flex:1;text-align:center;padding:10px 0;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--line);color:#5a6069;background:#f7f8fa}
+.bs .b.buy.on{background:#fdeeee;border-color:#f8b4b4;color:var(--up)}
+.bs .b.sell.on{background:#e8f7ef;border-color:#a5e3c3;color:var(--down)}
+.frow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.frow:last-of-type{border-bottom:none}
+.frow input,.frow select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13.5px;width:56%;background:#fff;color:#c9cdd4;font-weight:600;text-align:right}
+.frow select{text-align:left}
+.submit{margin-top:14px;width:100%;padding:13px 0;border:none;border-radius:10px;background:#c9cdd4;color:#fff;font-size:15px;font-weight:600;cursor:not-allowed}
+.redline{margin-top:10px;font-size:11.5px;color:#cf1322;background:#fff1f0;border:1px solid #ffccc7;border-radius:8px;padding:8px 10px;line-height:1.5}
+.roll{margin-top:10px;border:1px solid #e6e8ee;border-radius:8px;overflow:hidden;background:#fff}
+.roll-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 8px;background:#f4f6fa;font-size:11.5px;font-weight:700;color:#101828}
+.roll-h span{font-weight:400;font-size:10px;color:#6b7280;text-align:right}
+table.rt{width:100%;border-collapse:collapse;font-size:10.5px;table-layout:fixed}
+table.rt th{padding:4px 1px;color:#6b7280;font-weight:600;border-bottom:1px solid #eef0f4;text-align:center}
+table.rt th.rk{width:38px;color:#101828;font-weight:700}
+table.rt th i{display:block;font-style:normal;font-size:9px;color:#9aa0aa;font-weight:400}
+table.rt td{padding:4px 1px;text-align:center;border-bottom:1px solid #f2f4f7;line-height:1.25}
+table.rt td b{display:block;font-size:11px;font-weight:700}
+table.rt td i{display:block;font-style:normal;font-size:9.5px;color:#8a9099}
+table.rt td.pos b{color:#c0392b}table.rt td.neg b{color:#0a7a3d}table.rt td.mid b{color:#8a4b00}
+table.rt td.na{color:#c3c7ce}
+.roll-n{padding:5px 8px;font-size:9.5px;color:#8a9099;background:#fafbfc;line-height:1.5}
+.roll-n b.gn{color:#0a7a3d}.roll-n b.rd{color:#c0392b}
+.part-cur{display:flex;align-items:baseline;gap:4px;padding:5px 8px;font-size:10.5px;color:#6b7280;background:#fafbfc;border-bottom:1px solid #f0f2f6}
+.part-cur b{font-weight:800;font-size:11.5px}
+.part{margin-top:10px;padding:8px 8px 6px;border:1px solid #e6e8ee;border-radius:8px;background:#fbfcfd}
+.part-h{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}
+.part-h b{font-size:12px;color:#101828}
+.part-h span{font-size:10.5px;color:#8a9099}
+.part-l{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:2px}
+.part-l .pl{font-size:10.5px;color:#4b5565;background:#eef1f6;border-radius:4px;padding:1px 6px}
+.adv{margin-top:8px;padding-top:8px;border-top:1px dashed #e3e5ea}
+.adv-h{font-size:11px;color:#242a33;font-weight:700;margin-bottom:5px}
+.adv-i{font-size:11.5px;line-height:1.6;color:#3d434d;padding:5px 8px;border-radius:6px;margin-bottom:4px;background:#f7f8fa}
+.adv-i b{font-weight:700;margin-right:4px}
+.adv-i.warn{background:#fff6ec;color:#8a4b00}
+.adv-i.warn b{color:#c96a00}
+.adv-i.act{background:#eef3ff;color:#1a2f8c}
+.adv-i.act b{color:#1a2f8c}
+.adv-i.ok{background:#effaf3;color:#0a7a3d}
+.adv-i.ok b{color:#0a7a3d}
+.pay{margin-top:6px;padding-top:8px;border-top:1px dashed #e3e5ea}
+.pay-h{display:flex;justify-content:space-between;font-size:11px;color:#6b7280;margin-bottom:2px}
+.live{color:#101828;font-weight:700}
+.pay-sig{color:#9aa0aa}
+.pay-svg{width:100%;height:96px;display:block}
+.pay-svg .ax{font-size:9px;fill:#9aa0aa}
+.pay-m{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:4px}
+.pay-m div{display:flex;flex-direction:column;font-size:10.5px;color:#6b7280;line-height:1.35}
+.pay-m em{font-style:normal}
+.pay-m b{font-size:12px;color:#242a33;font-weight:700}
+.pay-z{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;font-size:10px}
+.pay-z span{border-radius:5px;padding:2px 6px}
+.pay-z .zw{background:#eaf7ef;color:#0a8f47}
+.pay-z .zl{background:#fdecec;color:#c92a2a}
+.o-out{margin-top:10px}
+.o-card{border:1px solid #e3e5ea;border-radius:10px;padding:10px 12px;background:#fafbfc;font-size:12.5px;line-height:1.7}
+.o-line b{font-weight:700}
+.o-ok{color:#0aa854;font-weight:600}
+.o-bad{color:#e02020;font-weight:600}
+.o-err{margin-top:10px;font-size:12px;color:#cf1322;background:#fff1f0;border:1px solid #ffccc7;border-radius:8px;padding:8px 10px}
+.o-info{margin-top:10px;font-size:12px;color:#6b7280}
+.o-confirm{margin-top:9px;padding-top:9px;border-top:1px dashed #e3e5ea;font-size:12px;color:#3d434d}
+.o-confirm input{width:100%;height:36px;margin:7px 0;border:1px solid #e3e5ea;border-radius:8px;padding:0 10px;font-size:13px;background:#fff}
+.o-go{width:100%;height:38px;border:none;border-radius:8px;background:linear-gradient(160deg,#2440b3,#1a2f8c);color:#fff;font-size:14px;font-weight:600}
+.o-go:disabled{background:#c9cdd4}
+/* ===== footer / bottom nav ===== */
+.foot{margin:14px 12px 74px;font-size:11px;color:var(--muted);text-align:center;line-height:1.7}
+.refresh{display:inline-block;margin-top:6px;font-size:12px;color:var(--tiger-blue);border:1px solid #c9d4f5;background:#f2f5ff;border-radius:14px;padding:5px 16px;cursor:pointer}
+.bnav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 0 max(6px, env(safe-area-inset-bottom))}
+.bnav .n{flex:1;text-align:center;font-size:11px;color:#8a8f99;padding:4px 0;cursor:pointer}
+.bnav .n .ic{font-size:18px;display:block;line-height:1.2}
+.bnav .n.on{color:var(--tiger-blue);font-weight:600}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #c9cdd4;border-top-color:var(--tiger-blue);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="hd">
+    <div class="top">
+      <div class="brand"><span class="logo">虎</span> 老虎证券 · 账户</div>
+      <span id="acct-badge">账户 —</span>
+      <a class="logout" href="/logout">退出</a>
+    </div>
+    <div class="profbar">
+      <select id="acct-sel" title="切换账户 / 本地配置文件">
+        <option value="">加载账户档案…</option>
+      </select>
+      <span id="prof-tag" class="ptag">—</span>
+    </div>
+    <div id="prof-warn" class="pwarn" style="display:none"></div>
+    <div class="acct" id="acct-sub">RegTMargin / STANDARD · 美股 + 美商品</div>
+    <div class="hero">
+      <div class="lbl">净权益（美元）</div>
+      <div class="val" id="h-liquidity">—</div>
+      <div class="delta" id="h-delta">—</div>
+    </div>
+  </div>
+
+  <div class="sumcard">
+    <div class="sumgrid" id="sumgrid"></div>
+    <div class="seg" id="segbox"></div>
+  </div>
+
+  <div class="tabs">
+    <div class="t on" data-tab="pos">持仓</div>
+    <div class="t" data-tab="ops">操作</div>
+  </div>
+
+  <!-- ===== 持仓页 ===== -->
+  <div id="page-pos">
+    <div class="subtabs" id="subtabs">
+      <div class="s on" data-st="combo">组合策略</div>
+      <div class="s" data-st="stk">股票</div>
+      <div class="s" data-st="opt">期权</div>
+      <div class="s" data-st="fut">期货</div>
+    </div>
+    <div class="list" id="poslist"><div class="empty"><span class="spin"></span>加载中…</div></div>
+  </div>
+
+  <!-- ===== 操作页 ===== -->
+  <div id="page-ops" style="display:none">
+    <div class="ohead"><span>委托记录（近 30 天）</span><span id="orders-err"></span></div>
+    <div class="list" id="orderlist"><div class="empty"><span class="spin"></span>加载中…</div></div>
+
+    <div class="form">
+      <h3>手工下单</h3>
+      <div class="bs">
+        <div class="b buy on" data-side="BUY">买入</div>
+        <div class="b sell" data-side="SELL">卖出</div>
+      </div>
+      <div class="frow"><span>代码</span><input id="o-sym" placeholder="如 GLD / MSTR" autocapitalize="characters"></div>
+      <div class="frow"><span>数量（股）</span><input id="o-qty" type="number" min="1" step="1" placeholder="0"></div>
+      <div class="frow"><span>限价</span><input id="o-px" type="number" step="0.01" placeholder="必填（本通道只接限价单）"></div>
+      <div class="frow"><span>有效期</span><select disabled><option>当日有效 DAY</option></select></div>
+      <button class="submit" id="o-submit">预演这一笔（不提交）</button>
+      <div id="o-out" class="o-out"></div>
+      <div class="redline">⚠️ 本通道为<b>手工单</b>：只接美股限价单；单笔 ≤ $5,000、单日 ≤ $10,000；提交需<b>再输一次密码</b>。试算由券商服务端执行，与真实审核同一套规则。</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    数据源：Tiger OpenAPI 实时查询（真实综合账户）· 本页面只读，不下单<br>
+    生成：chenzhengxia · <span id="fetched-at">—</span><br>
+    <span class="refresh" id="refresh">↻ 刷新数据</span>
+  </div>
+
+  <div class="bnav">
+    <div class="n"><span class="ic">📈</span>行情</div>
+    <div class="n on"><span class="ic">💼</span>持仓</div>
+    <div class="n"><span class="ic">⚙️</span>操作</div>
+    <div class="n"><span class="ic">👤</span>账户</div>
+  </div>
+</div>
+
+<script>
+const fmt = (v, d=2) => v===null||v===undefined||isNaN(v) ? '—' : Number(v).toLocaleString('en-US',{minimumFractionDigits:d, maximumFractionDigits:d});
+const fmt$ = (v, d=2) => (v===null||v===undefined||isNaN(v)) ? '—' : (v<0?'-':'') + '$' + fmt(Math.abs(v), d);
+const pnlCls = v => (v===null||v===undefined||v===0) ? '' : (v>0 ? 'up' : 'down');
+const pnlSign = v => v===null||v===undefined ? '' : (v>0?'+':'');
+
+let POS = null, PAY = [], ROLL = {};
+
+async function j(url){ const r = await fetch(url); return r.json(); }
+
+function renderSummary(s){
+  document.getElementById('h-liquidity').textContent = fmt$(s.net_liquidation, 0);
+  const d = document.getElementById('h-delta');
+  const up = s.unrealized_pnl;
+  d.innerHTML = `累计盈亏 <b class="${pnlCls(up)}">${pnlSign(up)}${fmt$(up,0)}</b>`;
+  const items = [
+    ['总资产（含融资）', fmt$(s.total_assets,0)],
+    ['购买力', fmt$(s.buying_power,0)],
+    ['可用现金', fmt$(s.available_cash!==null?s.available_cash:s.cash,0)],
+    ['持仓市值（绝对值）', fmt$(s.gross_position_value,0)],
+    ['初始保证金', fmt$(s.initial_margin,0)],
+    ['已实现盈亏', fmt$(s.realized_pnl,0)],
+  ];
+  document.getElementById('sumgrid').innerHTML = items.map(([k,v])=>`<div class="it"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  const segs = (s.segments||[]).map(g=>`<div class="box">${g.label}<b>权益 ${fmt$(g.equity,0)}</b>持仓 ${fmt$(g.gross_pos,0)} · 杠杆 ${fmt(g.leverage,2)}</div>`).join('');
+  document.getElementById('segbox').innerHTML = segs || '<div class="box">—</div>';
+}
+
+function optBadge(r){
+  const pc = (r.put_call||'').toUpperCase();
+  const cls = pc==='CALL' ? 'opt-call' : 'opt-put';
+  const short = r.qty!==null && r.qty<0;
+  let b = `<span class="badge ${cls}">${pc==='CALL'?'认购':'认沽'} ${fmt(r.strike,0)}</span>`;
+  if(short) b += `<span class="badge short">卖空</span>`;
+  return b;
+}
+
+function posRow(r){
+  const st = r.sec_type||'STK';
+  let badge = st==='OPT' ? optBadge(r)
+    : st==='FUT' ? `<span class="badge fut">期货${r.qty<0?' · 卖空':''}</span>`
+    : `<span class="badge stk">股票</span>`;
+  const exp = r.expiry ? ` · ${r.expiry}` : '';
+  return `<div class="prow">
+    <div class="r1"><span class="sym">${r.symbol||'—'}</span>${badge}${r.name?`<span class="nm">${r.name}</span>`:''}</div>
+    <div class="r2">
+      <div>数量<b>${fmt(r.qty, r.qty%1?2:0)}${st==='OPT'&&!r.qty<0?'/张':''}</b></div>
+      <div>成本价<b>${fmt$(r.avg_cost)}</b></div>
+      <div>现价<b>${fmt$(r.market_price)}</b></div>
+      <div>市值<b>${fmt$(r.market_value,0)}</b></div>
+      <div>已实现<b class="${pnlCls(r.realized_pnl)}">${fmt$(r.realized_pnl,0)}</b></div>
+      <div>${st==='OPT'?`到期${exp.slice(-9)}`:'今日'}<b>${st==='OPT'?'—':fmt$(r.today_pnl,0)}</b></div>
+    </div>
+    <div class="pnl ${pnlCls(r.unrealized_pnl)}">${pnlSign(r.unrealized_pnl)}${fmt$(r.unrealized_pnl,0)}<small>${pct(r.unrealized_pnl_percent)}</small></div>
+  </div>`;
+}
+
+/* ===== 组合策略：把正股 / 期权 / 期货按标的分组，识别组合结构 ===== */
+const PC_OF   = r => (r.put_call||'').toUpperCase();
+const IS_CALL = r => PC_OF(r)==='CALL';
+const IS_LONG = r => (r.qty||0) > 0;
+const pct = v => (v==null||isNaN(v)) ? '' : fmt(v*100,2)+'%';
+/* 期货 mv 是合约币种名义额；mv_usd 由服务端折算，同币种汇总用 MV() */
+const MV = r => (r.mv_usd == null ? (r.market_value||0) : r.mv_usd);
+
+const KIND_TXT = {
+  collar:'领口套保', covered:'备兑看涨', protect:'保护性看跌',
+  vcall:'垂直价差·看涨', vput:'垂直价差·看跌',
+  straddle:'跨式', strangle:'宽跨式',
+  stock:'股票', fut:'期货',
+};
+function kindText(g){
+  if(g.kind==='single'){
+    const r = g.legs[0];
+    return `${IS_LONG(r)?'买入':'卖出'}${IS_CALL(r)?'看涨':'看跌'}`;
+  }
+  return KIND_TXT[g.kind] || '组合';
+}
+function legLabel(r){
+  if(r.sec_type==='STK') return `<b>正股</b><em>${IS_LONG(r)?'持有':'卖空'} ${fmt(Math.abs(r.qty), Math.abs(r.qty)%1?2:0)} 股</em>`;
+  if(r.sec_type==='FUT') return `<b>期货 ${IS_LONG(r)?'多':'空'}</b><em>${fmt(Math.abs(r.qty),0)} 手${r.expiry?' · '+r.expiry:''}${r.currency&&r.currency!=='USD'?' · 名义 '+r.currency:''}</em>`;
+  const q = r.qty==null ? '—' : fmt(Math.abs(r.qty),0);
+  return `<b>${IS_LONG(r)?'买':'卖'}${IS_CALL(r)?'购':'沽'} K${fmt(r.strike,0)}</b><em>×${q}${r.expiry?' · '+r.expiry:''}</em>`;
+}
+
+function buildStrategies(){
+  const rows = [].concat((POS&&POS.stk)||[], (POS&&POS.opt)||[], (POS&&POS.fut)||[]);
+  const bySym = new Map();
+  rows.forEach(r=>{
+    const k = r.symbol || '—';
+    if(!bySym.has(k)) bySym.set(k, []);
+    bySym.get(k).push(r);
+  });
+  const groups = [];
+  bySym.forEach((list, sym)=>{
+    const nm = (list.find(r=>r.name)||{}).name || '';
+    const futs = list.filter(r=>r.sec_type==='FUT');
+    const stocks = list.filter(r=>r.sec_type==='STK');
+    let opts = list.filter(r=>r.sec_type==='OPT');
+
+    /* ① 正股 + 期权 → 结构性策略 */
+    stocks.forEach(s=>{
+      const legs = [s], longSide = IS_LONG(s);
+      const take = x => { if(!x) return; const i = opts.indexOf(x); if(i>=0){ opts.splice(i,1); legs.push(x); } };
+      const calls = opts.filter(IS_CALL), puts = opts.filter(r=>!IS_CALL(r));
+      const sc = calls.find(r=>!IS_LONG(r)), lc = calls.find(IS_LONG);
+      const lp = puts.find(IS_LONG),  sp = puts.find(r=>!IS_LONG(r));
+      let kind = 'stock';
+      if(longSide && sc && lp && sc.expiry===lp.expiry){ kind='collar'; take(sc); take(lp); }
+      else if(longSide && sc){ kind='covered'; take(sc); }
+      else if(longSide && lp){ kind='protect'; take(lp); }
+      else if(longSide && lc){ kind='protect'; take(lc); }
+      else if(!longSide && sc){ kind='covered'; take(sc); }
+      /* 覆盖比例（仅结构性策略） */
+      let note = '', warn = '';
+      if(kind==='collar' || kind==='covered' || kind==='protect'){
+        const shares = Math.abs(s.qty||0);
+        const hedged = legs.filter(r=>r.sec_type==='OPT' && !IS_LONG(r)).reduce((a,r)=>a+Math.abs(r.qty||0)*100,0)
+                     || legs.filter(r=>r.sec_type==='OPT' && IS_LONG(r) && !IS_CALL(r)).reduce((a,r)=>a+Math.abs(r.qty||0)*100,0);
+        if(shares>0 && hedged>0){
+          const ratio = hedged/shares;
+          note = `对冲覆盖 ${fmt(hedged,0)} 股 / 持股 ${fmt(shares,0)} 股（${fmt(ratio*100,0)}%）`;
+          if(ratio < 0.999) warn = `覆盖不足 ${fmt(ratio*100,0)}%`;
+        }
+      }
+      groups.push({sym, name:nm, kind, legs, note, warn});
+    });
+
+    /* ② 剩余期权：同到期 → 垂直价差 / 跨式，余下单腿 */
+    const byExp = new Map();
+    opts.forEach(r=>{ const k=r.expiry||'—'; if(!byExp.has(k)) byExp.set(k,[]); byExp.get(k).push(r); });
+    byExp.forEach((legs0, exp)=>{
+      const rest = legs0.slice();
+      const lift = x => { const i = rest.indexOf(x); if(i>=0) rest.splice(i,1); return x; };
+      ['CALL','PUT'].forEach(tp=>{
+        let L = rest.filter(r=>IS_LONG(r) && (PC_OF(r)===tp));
+        let S = rest.filter(r=>!IS_LONG(r) && (PC_OF(r)===tp));
+        while(L.length && S.length){
+          const a = lift(L.shift()), b = lift(S.shift());
+          groups.push({sym, name:nm, kind: tp==='CALL'?'vcall':'vput', legs:[a,b], note:`到期 ${exp}`, warn:''});
+        }
+      });
+      let LO = rest.filter(r=>IS_LONG(r) && IS_CALL(r));
+      let LP = rest.filter(r=>IS_LONG(r) && !IS_CALL(r));
+      while(LO.length && LP.length){
+        const a = lift(LO.shift()), b = lift(LP.shift());
+        groups.push({sym, name:nm, kind: a.strike===b.strike?'straddle':'strangle', legs:[a,b], note:`到期 ${exp}`, warn:''});
+      }
+      rest.forEach(r=>groups.push({sym, name:nm, kind:'single', legs:[r], note:'单腿 · 到期 '+(r.expiry||'—'), warn:''}));
+    });
+
+    /* ③ 期货 */
+    futs.forEach(r=>groups.push({sym, name:nm, kind:'fut', legs:[r], note:r.expiry?('到期 '+r.expiry):'', warn:''}));
+  });
+  /* 按组合市值绝对值排序（大仓位在前） */
+  const mv = g => g.legs.reduce((a,r)=>a+Math.abs(MV(r)),0);
+  return groups.sort((a,b)=>mv(b)-mv(a));
+}
+
+function comboRow(g){
+  const mvs = g.legs.reduce((a,r)=>a+MV(r),0);
+  const pl  = g.legs.reduce((a,r)=>a+(r.unrealized_pnl||0),0);
+  const legs = g.legs.map(r=>`<div class="sleg">
+      <span class="lab">${legLabel(r)}</span>
+      <span class="mv">${fmt$(MV(r),0)}</span>
+      <span class="pl ${pnlCls(r.unrealized_pnl)}">${pnlSign(r.unrealized_pnl)}${fmt$(r.unrealized_pnl,0)}<small>${pct(r.unrealized_pnl_percent)}</small></span>
+    </div>`).join('');
+  return `<div class="scard">
+    <div class="sh">
+      <span class="sym">${g.sym}</span>
+      <span class="sbadge">${kindText(g)}</span>
+      ${g.warn?`<span class="sbadge warn">${g.warn}</span>`:''}
+      <span class="agg ${pnlCls(pl)}">${pnlSign(pl)}${fmt$(pl,0)}<small>组合市值 ${fmt$(mvs,0)}</small></span>
+    </div>
+    ${g.name?`<div class="meta">${g.name}</div>`:''}
+    ${g.note?`<div class="meta">${g.note}</div>`:''}
+    ${legs}
+    ${payBlock(g)}
+  </div>`;
+}
+
+/* ===== 盈亏曲线 + 概率（服务端已算好，前端只画） ===== */
+const fmtPct1 = v => (v===null||v===undefined||isNaN(v)) ? '—' : (v*100).toFixed(1)+'%';
+/* ===== 盈亏拆解（按腿 / 按策略组 / 标的汇总） ===== */
+function pnlSplit(b){
+  const p=b.pnl_split; if(!p||!(p.groups||[]).length) return '';
+  const line=(r)=>`<div class="ps-r"><span class="ps-l">${r.label}</span>
+     <span class="ps-c">@${fmt$(r.avg,2)} → ${fmt$(r.mkt,2)}</span>
+     <span class="ps-p ${r.pnl>=0?'up':'down'}">${pnlSign(r.pnl)}${fmt$(r.pnl,0)}</span></div>`;
+  const gs=p.groups.map(g=>`<div class="ps-g"><div class="ps-gh"><span>${g.label}</span>
+     <span class="${g.pnl>=0?'up':'down'}">${pnlSign(g.pnl)}${fmt$(g.pnl,0)}</span></div>
+     ${(g.rows||[]).map(line).join('')}</div>`).join('');
+  const showTotal = p.sym_total!==undefined && Math.abs((p.sym_total||0)-(p.total||0))>1;
+  return `<div class="ps"><div class="ps-t">盈亏拆解</div>${gs}
+    <div class="ps-sum"><span>本组小计</span><b class="${p.total>=0?'up':'down'}">${pnlSign(p.total)}${fmt$(p.total,0)}</b></div>
+    ${showTotal?`<div class="ps-sum ps-all"><span>${b.symbol} 合计（含其他到期日）</span><b class="${p.sym_total>=0?'up':'down'}">${pnlSign(p.sym_total)}${fmt$(p.sym_total,0)}</b></div>`:''}
+  </div>`;
+}
+
+function payBlock(g){
+  if(!g.legs.some(r=>r.sec_type==='OPT')) return '';   // 纯正股无到期日，不做概率分析
+  const optExp = (g.legs.find(r=>r.sec_type==='OPT')||{}).expiry || null;
+  const want = optExp ? String(optExp).slice(0,10) : null;
+  const b = (PAY||[]).find(x=>x.symbol===g.sym && (x.expiry||null)===want);
+  if(!b) return '';
+  return `<div class="pay">
+    <div class="pay-h"><span>${want?`到期 ${want.slice(0,4)}-${want.slice(4,6)}-${want.slice(6,8)} 盈亏曲线`:'当前盈亏曲线'}</span>
+      <span class="pay-sig"><b class="live">现价 ${fmt$(b.s0,2)}</b> · σ ${fmtPct1(b.sigma)} · 剩 ${fmt(b.dte_days,0)} 天</span></div>
+    ${pnlSplit(b)}
+    ${paySvg(b)}
+    <div class="pay-m">
+      <div><em>盈利概率</em><b class="${b.p_profit>=0.5?'up':'down'}">${fmtPct1(b.p_profit)}</b></div>
+      <div><em>期望盈亏</em><b class="${pnlCls(b.expect)}">${pnlSign(b.expect)}${fmt$(b.expect,0)}</b></div>
+      <div><em>最大盈利</em><b class="up">${b.max_profit===null?'无限':fmt$(b.max_profit,0)}</b></div>
+      <div><em>最大亏损</em><b class="down">${b.max_loss===null?'无限':fmt$(b.max_loss,0)}</b></div>
+      <div><em>盈亏平衡</em><b>${b.breakevens.length?b.breakevens.map(x=>fmt$(x,2)).join(' / '):'—'}</b></div>
+    </div>
+    ${(b.zones||[]).length>1?`<div class="pay-z">${b.zones.map(z=>`<span class="${z.win?'zw':'zl'}">${fmt$(z.lo,0)}~${z.hi===null?'∞':fmt$(z.hi,0)} · ${fmtPct1(z.prob)}</span>`).join('')}</div>`:''}
+    ${adviceHtml(g,b)}
+    ${b.parts?partBlock('① 领口主体', '卖购覆盖的 100 股 + 1 张卖购 + 1 张买沽', b.parts.core, 'core', groupPnl(b,'core')):''}
+    ${b.parts?rollTable((ROLL||{})[g.sym]):''}
+    ${b.parts&&b.parts.extra?partBlock('② 剩余敞口', '没被卖购覆盖的部分', b.parts.extra, 'extra', groupPnl(b,'extra')):''}
+  </div>`;
+}
+
+/* ===== 上移报价表 ===== */
+function rollTable(r){
+  if(!r || r.error || !(r.expiries||[]).length) return '';
+  const exps=r.expiries, ks=r.strikes||[], cells=r.cells||{};
+  const head=`<tr><th class="rk"></th>${exps.map(e=>`<th>${e.e.slice(5,7)}/${e.e.slice(8,10)}<i>${e.days}天</i></th>`).join('')}</tr>`;
+  const rows=ks.map(k=>{
+    const tds=exps.map(e=>{
+      const c=(cells[e.e]||{})[String(k)];
+      if(!c) return '<td class="na">—</td>';
+      const cls = c.net<0 ? 'neg' : (c.net<10 ? 'mid' : 'pos');
+      return `<td class="${cls}"><b>${fmt$(c.net,2)}</b><i>${fmt$(c.cap,0)}</i></td>`;
+    }).join('');
+    return `<tr><th class="rk">${k}</th>${tds}</tr>`;
+  }).join('');
+  return `<div class="roll">
+    <div class="roll-h">上移报价表<span>买回 K${fmt$(r.strike,0)} 需 ${fmt$(r.close_ask,2)}／股（共 ${fmt$(r.close_cost,0)}）</span></div>
+    <table class="rt">${head}${rows}</table>
+    <div class="roll-n">上＝每股净付（<b class="gn">绿</b>＝反而收钱，<b class="rd">红</b>＝要付钱）　下＝移位后封顶价</div>
+    <div class="roll-n">不动作＝封顶 ${fmt$(r.cap_now,2)}・最大盈利 ${r.pl_now>=0?'+':''}${fmt$(r.pl_now,0)}（原成本 ${fmt$(r.base_cost,2)}）；行权价越低、到期越近，净付越少</div>
+  </div>`;
+}
+
+/* ===== 分段展示：领口主体 / 剩余敞口 ===== */
+function legTag(r){
+  if(r.t==='STK') return `正股 ${fmt(Math.abs(r.q||0),0)} 股`;
+  return `${r.q>0?'买':'卖'}${r.pc==='CALL'?'购':'沽'} K${fmt(r.k,0)} ×${fmt(Math.abs(r.q||0),0)}`;
+}
+function groupPnl(b,key){
+  const g=((b.pnl_split||{}).groups||[]).find(x=>x.key===key);
+  return g?g.pnl:null;
+}
+
+function partBlock(title, sub, b, type, curPnl){
+  if(!b) return '';
+  const a = partAdvice(b, type);
+  const curLine = curPnl==null ? '' :
+    `<div class="part-cur">当前浮动 <b class="${curPnl>=0?'up':'down'}">${pnlSign(curPnl)}${fmt$(curPnl,0)}</b>
+       ${b.max_profit!==null?`<span>／ 到期封顶 <b class="up">+${fmt$(b.max_profit,0)}</b></span>`:''}</div>`;
+  return `<div class="part">
+    <div class="part-h"><b>${title}</b><span>${sub}</span></div>
+    ${curLine}
+    <div class="part-l">${(b.legs||[]).map(r=>`<span class="pl">${legTag(r)}</span>`).join('')}</div>
+    ${paySvg(b)}
+    <div class="pay-m">
+      ${b.p_profit!=null&&b.p_profit>0?`<div><em>盈利概率</em><b class="${b.p_profit>=0.5?'up':'down'}">${fmtPct1(b.p_profit)}</b></div>`:''}
+      <div><em>最大盈利</em><b class="up">${b.max_profit===null?'无限':fmt$(b.max_profit,0)}</b></div>
+      <div><em>最大亏损</em><b class="down">${b.max_loss===null?'无限':fmt$(b.max_loss,0)}</b></div>
+      <div><em>盈亏平衡</em><b>${(b.breakevens||[]).length?b.breakevens.map(x=>fmt$(x,2)).join(' / '):'—'}</b></div>
+    </div>
+    ${a.map(x=>`<div class="adv-i ${x.l}"><b>${x.l==='warn'?'⚠ 注意':x.l==='act'?'→ 动作':x.l==='ok'?'✓':'·'}</b>${x.t}</div>`).join('')}
+  </div>`;
+}
+function partAdvice(b, type){
+  const out=[], L=b.legs||[];
+  const sc=L.find(r=>r.t==='OPT'&&(r.q||0)<0&&r.pc==='CALL');
+  const lp=L.find(r=>r.t==='OPT'&&(r.q||0)>0&&r.pc==='PUT');
+  const sh=L.find(r=>r.t==='STK');
+  const pAbove=k=>{const x=(b.kprob||[]).find(z=>Math.abs(z.k-k)<0.51);return x?x.p_above:null;};
+  if(type==='core'){
+    if(sc&&lp) out.push({l:'ok',t:`两头封住：金价涨过 ${fmt$(sc.k,0)} 收益封顶 ${fmt$(b.max_profit,0)}，跌破 ${fmt$(lp.k,0)} 亏损锁死 ${fmt$(b.max_loss,0)}。`+
+      `赔率约 1 : ${fmt(Math.abs(b.max_loss)/Math.max(b.max_profit,1),1)} —— 卖购已深度实值，上涨空间本来就小，这是领口的常态，不是出错。`});
+    const p=sc?pAbove(sc.k):null;
+    if(p!=null) out.push({l:p>0.7?'warn':'info',t:`到期被按 ${fmt$(sc.k,0)} 拿走的概率 ${fmtPct1(p)}。想保股就得在此之前把这腿处理掉（平仓或上移），过期再动就晚了。`});
+    if((b.breakevens||[]).length) out.push({l:'info',t:`这段的平衡价 ${b.breakevens.map(x=>fmt$(x,2)).join(' / ')}：现价在这之上，说明这段目前是浮盈的。`});
+  }
+  if(type==='extra'){
+    const bits=[];
+    if(sh) bits.push(`${fmt(Math.abs(sh.q||0),0)} 股裸多，金价每跌 $1 亏 $${fmt(Math.abs(sh.q||0),0)}，没有保护`);
+    if(lp) bits.push(`多出的 ${fmt(Math.abs(lp.q||0),0)} 张 K${fmt(lp.k,0)} 沽只该护 ${fmt(Math.abs(sh?sh.q:0),0)} 股，剩下的敞口实质是<b>裸买看跌（赌跌）</b>`);
+    out.push({l:'warn',t:bits.join('；')+'。'});
+    out.push({l:'act',t:`这段跟领口无关，是纯方向性仓位，两种处理：① 当投机仓单独管（跌破 ${fmt$(lp?lp.k:0,0)} 才赚钱，设好止损）；`+
+      `② 平掉 —— 现在只值约 $${fmt(Math.abs(lp?lp.q:0)*100*0.53,0)}，但能消掉"到期要交割 ${fmt(Math.abs(lp?lp.q:0)*100,0)} 股、你只有 ${fmt(Math.abs(sh?sh.q:0),0)} 股"这个麻烦。`});
+  }
+  return out;
+}
+
+/* ===== 操作建议（按结构+概率+成本算出来的，不是套话）===== */
+function adviceFor(g, b){
+  const out=[]; if(!b) return out;
+  const S=b.s0, legs=g.legs;
+  const stk=legs.find(r=>r.sec_type==='STK');
+  const shares=stk?Math.abs(stk.qty||0):0;
+  const calls=legs.filter(r=>r.sec_type==='OPT'&&IS_CALL(r));
+  const puts =legs.filter(r=>r.sec_type==='OPT'&&!IS_CALL(r));
+  const sc=calls.find(r=>!IS_LONG(r)), lc=calls.find(r=>IS_LONG(r));
+  const lp=puts.filter(r=>IS_LONG(r));
+  const pAbove=k=>{const x=(b.kprob||[]).find(z=>Math.abs(z.k-k)<0.51);return x?x.p_above:null;};
+  const closeCost=r=>Math.abs(r.qty||0)*100*Math.abs(r.market_price||0);
+
+  /* ① 卖购封顶 */
+  if(sc && shares){
+    const K=sc.strike, hedged=Math.abs(sc.qty||0)*100, free=Math.max(0,shares-hedged);
+    const p=pAbove(K);
+    if(S>K) out.push({l:'warn',t:`已被封顶：现价 ${fmt$(S,2)} 已高出卖购行权价 ${fmt$(K,2)}，超出部分不归你。`+
+      (free>0?`只剩 ${fmt(free,0)} 股还在跟涨，金价每涨 $1 你只多赚 $${fmt(free,0)}。`:`没有裸多部分，再涨你也不赚。`)});
+    else if(K-S < S*0.02) out.push({l:'info',t:`接近封顶：距 ${fmt$(K,2)} 只剩 ${fmt$(K-S,2)}（${fmtPct1((K-S)/S)}）。`});
+    if(p!==null) out.push({l: p>0.7?'warn':'info',
+      t:`到期站上 ${fmt$(K,2)} 的概率 ${fmtPct1(p)}`+(p>0.7?` → ${fmt(Math.min(shares,hedged),0)} 股大概率被按 ${fmt$(K,2)} 拿走，到手约 ${fmt$(Math.min(shares,hedged)*K,0)}`+(free>0?`，剩 ${fmt(free,0)} 股继续持有`:'')+`。`:'.')});
+    /* 平仓/上移的账 */
+    const cost=closeCost(sc);
+    if(cost>0) out.push({l:'act',t:`平掉这张卖购约 $${fmt(cost,0)}（按现价 ${fmt$(Math.abs(sc.market_price||0),2)}），可解锁 ${fmt(hedged,0)} 股；`+
+      `等价于"把已经赚到的钱退回去买股票"，只有当你看得比 ${fmt$(K+Math.abs(sc.market_price||0),2)} 高才划算。`});
+  }
+
+  /* ② 保护腿：超配 / 不足 / 快到期 */
+  if(lp.length && shares){
+    const prot=lp.reduce((a,r)=>a+Math.abs(r.qty||0)*100,0);
+    const paid=lp.reduce((a,r)=>a+Math.abs(r.qty||0)*100*Math.abs(r.avg_cost||0),0);
+    if(prot>shares*1.01) out.push({l:'warn',t:`看跌保护超配：护 ${fmt(prot,0)} 股 vs 持股 ${fmt(shares,0)} 股，多出 ${fmt(prot-shares,0)} 股的保费约 $${fmt(paid*(prot-shares)/prot,0)} 白花；`+
+      `而且到期若价内，${fmt(prot,0)} 股都要交割，你只有 ${fmt(shares,0)} 股 —— 差的 ${fmt(prot-shares,0)} 股得先买入或现金结算，否则被动做空。`});
+    else if(prot<shares*0.99) out.push({l:'warn',t:`保护不足：只护 ${fmt(prot,0)} 股，还有 ${fmt(shares-prot,0)} 股裸着。`});
+  }
+
+  /* ②b 卖出看跌进入价内 → 到期必须接股 */
+  const sp = puts.find(r=>!IS_LONG(r));
+  if(sp && S < (sp.strike||0)){
+    const K=sp.strike, n=Math.abs(sp.qty||0)*100;
+    out.push({l:'warn',t:`卖出看跌已到价内（行权价 ${fmt$(K,2)}，现价 ${fmt$(S,2)}）：到期你大概率要按 ${fmt$(K,2)} 接下 ${fmt(n,0)} 股，需现金 ${fmt$(K*n,0)}，`+
+      `持股从 ${fmt(shares,0)} 股变成 ${fmt(shares+n,0)} 股——敞口放大 ${fmtPct1(n/Math.max(shares,1))}，先确认你接得住。`});
+  }
+
+  /* ②c 深亏：说清回本距离，别让它混在"策略"里 */
+  if(stk && stk.unrealized_pnl_percent!=null && stk.unrealized_pnl_percent < -0.30){
+    const cost=Math.abs(stk.avg_cost||0);
+    out.push({l:'warn',t:`浮亏 ${fmtPct1(stk.unrealized_pnl_percent)}：成本 ${fmt$(cost,2)}，现价 ${fmt$(S,2)}，回本要涨 ${fmtPct1(cost/Math.max(S,0.01)-1)}。`+
+      `这张卡的实质问题是"认不认这笔亏/要不要换仓"，调对冲参数救不回来。`});
+  }
+
+  /* ③ 单腿期权：时间价值与回本距离 */
+  if(!stk && lc && b.dte_days>0){
+    const K=lc.strike, prem=Math.abs(lc.market_price||0), be=K+Math.abs(lc.avg_cost||prem);
+    out.push({l:'info',t:`回本要涨到 ${fmt$(be,2)}（现价 ${fmt$(S,2)}，还差 ${fmtPct1(Math.max(0,(be/S-1)))}），剩 ${fmt(b.dte_days,0)} 天。`});
+    if(prem>0 && b.dte_days>0) out.push({l:'info',t:`每张每天时间价值损耗约 $${fmt(prem*100/b.dte_days,1)}，${fmt(lc.qty,0)} 张一天约 $${fmt(Math.abs(lc.qty)*prem*100/b.dte_days,0)}。`});
+  }
+
+  /* ④ 期望与平衡点 */
+  if(b.expect!==null&&b.expect!==undefined) out.push({l: b.expect<0?'warn':'ok',
+    t:`券商口径：盈利概率 ${fmtPct1(b.p_profit)}，期望 ${b.expect>=0?'+':''}${fmt$(b.expect,0)}`+
+      (b.breakevens&&b.breakevens.length?`，平衡点 ${b.breakevens.map(x=>fmt$(x,2)).join(' / ')}`:'')+`。`});
+
+  return out;
+}
+
+function adviceHtml(g,b){
+  const a=adviceFor(g,b);
+  if(!a.length) return '';
+  return `<div class="adv"><div class="adv-h">操作建议</div>${a.map(x=>`<div class="adv-i ${x.l}"><b>${x.l==='warn'?'⚠ 注意':x.l==='act'?'→ 动作':x.l==='ok'?'✓':'·'}</b>${x.t}</div>`).join('')}</div>`;
+}
+
+function paySvg(b){
+  const W=340,H=96,PL=44,PR=8,PT=10,PB=16;
+  const xs=b.grid, ys=b.pnl;
+  const xMin=xs[0], xMax=xs[xs.length-1];
+  let yMin=Math.min(0,...ys), yMax=Math.max(0,...ys);
+  if(yMax-yMin<1){ yMax+=1; yMin-=1; }
+  const padY=(yMax-yMin)*0.08; yMin-=padY; yMax+=padY;
+  const px = x => PL + (x-xMin)/(xMax-xMin)*(W-PL-PR);
+  const py = y => H-PB - (y-yMin)/(yMax-yMin)*(H-PT-PB);
+  const d = ys.map((v,i)=>`${i?'L':'M'}${px(xs[i]).toFixed(1)} ${py(v).toFixed(1)}`).join(' ');
+  const zY = py(0);
+  const marks = (b.breakevens||[]).filter(x=>x>=xMin&&x<=xMax)
+    .map(x=>`<circle cx="${px(x).toFixed(1)}" cy="${zY.toFixed(1)}" r="2.6" fill="#fff" stroke="#1a2f8c" stroke-width="1.3"/>`).join('');
+  const curX = Math.min(Math.max(b.s0,xMin),xMax);
+  return `<svg class="pay-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <line x1="${PL}" y1="${zY.toFixed(1)}" x2="${W-PR}" y2="${zY.toFixed(1)}" stroke="#c9cdd4" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="${px(curX).toFixed(1)}" y1="${PT}" x2="${px(curX).toFixed(1)}" y2="${H-PB}" stroke="#2440b3" stroke-width="1" stroke-opacity="0.45"/>
+    <path d="${d}" fill="none" stroke="#1a2f8c" stroke-width="1.8" stroke-linejoin="round"/>
+    ${marks}
+    <text x="${(PL-4).toFixed(1)}" y="${(PT+8).toFixed(1)}" text-anchor="end" class="ax">${fmt$(yMax,0)}</text>
+    <text x="${(PL-4).toFixed(1)}" y="${(zY+3).toFixed(1)}" text-anchor="end" class="ax">0</text>
+    <text x="${(PL-4).toFixed(1)}" y="${(H-PB).toFixed(1)}" text-anchor="end" class="ax">${fmt$(yMin,0)}</text>
+    <text x="${PL}" y="${H-4}" text-anchor="start" class="ax">${fmt$(xMin,0)}</text>
+    <text x="${(W-PR)}" y="${H-4}" text-anchor="end" class="ax">${fmt$(xMax,0)}</text>
+  </svg>`;
+}
+
+function renderPos(st){
+  const el = document.getElementById('poslist');
+  if(st==='combo'){
+    const gs = buildStrategies();
+    if(!gs.length){ el.innerHTML = '<div class="empty">暂无持仓</div>'; return; }
+    el.innerHTML = gs.map(comboRow).join('');
+    return;
+  }
+  const rows = (POS && POS[st]) || [];
+  if(!rows.length){ el.innerHTML = '<div class="empty">该类别暂无持仓</div>'; return; }
+  el.innerHTML = rows.map(posRow).join('');
+}
+
+const SIDE_TXT = {BUY:'买入', SELL:'卖出'};
+const MKT_TXT = {MLEG:'组合', US:'美股', HK:'港股'};
+const MKT_ORDER_TYPE = {MKT:1, MTL:1, MOO:1, MOC:1, LOO:1, LOC:1};
+function PRICE_TXT(x){
+  if(x.price==null||x.price===0) return MKT_ORDER_TYPE[x.order_type] ? '市价' : '—';
+  return fmt(x.price,2);
+}
+function renderOrders(o){
+  const all = [
+    ...o.open.map(x=>({...x, k:'open'})),
+    ...o.filled.map(x=>({...x, k:'filled'})),
+    ...o.cancelled.map(x=>({...x, k:'canc'})),
+  ].sort((a,b)=>String(b.created_time||'').localeCompare(String(a.created_time||''))).slice(0,60);
+  const stMap = {filled:['filled','已成'], open:['open','委托中'], canc:['canc','已撤']};
+  const el = document.getElementById('orderlist');
+  if(!all.length){ el.innerHTML = '<div class="empty">近 30 天无委托记录</div>'; return; }
+  el.innerHTML = all.map(x=>`<div class="orow">
+    <div class="r1">
+      <span><span class="sym">${x.symbol||'—'}</span><span class="side ${x.side==='BUY'?'up':'down'}">${SIDE_TXT[x.side]||x.side||''}</span>
+      <span class="st ${stMap[x.k]?stMap[x.k][0]:'open'}">${stMap[x.k]?stMap[x.k][1]:x.status}</span></span>
+      <span>${x.qty==null?'—':fmt(x.qty, x.qty%1?2:0)} @ ${PRICE_TXT(x)}${x.avg_fill_price?' / 成交 '+fmt(x.avg_fill_price,2):''}</span>
+    </div>
+    <div class="r2"><span>${x.created_time||''}</span><span>${x.sec_type==='OPT'?[x.put_call==='CALL'?'认购':'认沽', x.strike, x.expiry].filter(Boolean).join(' ')+' · ':''}${x.sec_type||''} ${MKT_TXT[x.market]||x.market||''}</span></div>
+  </div>`).join('');
+  document.getElementById('orders-err').textContent = (o.errors||[]).length ? o.errors.map(e=>e.split(':')[0]).join('、')+' 部分接口不可用' : '';
+}
+
+async function loadRolls(){
+  const syms=[...new Set((POS&&POS.opt||[]).filter(r=>r.put_call==='CALL'&&(r.qty||0)<0).map(r=>r.symbol))];
+  if(!syms.length) return false;
+  let got=false;
+  for(const sy of syms){
+    try{ ROLL[sy]=await j('/api/roll?symbol='+encodeURIComponent(sy)); got=true; }catch(e){}
+  }
+  return got;
+}
+
+/* ===== 账户档案（真实 / DEMO / 本地配置文件）===== */
+let PROF = {active:null, profiles:[]};
+function profById(id){ return (PROF.profiles||[]).find(p=>p.id===id) || null; }
+function isDemoProf(p){ return !!p && (/DEMO|demo|模拟/.test(p.label||'') || p.env==='DEMO'); }
+
+function paintProfile(){
+  const p = profById(PROF.active);
+  const tag = document.getElementById('prof-tag'), warn = document.getElementById('prof-warn');
+  const badge = document.getElementById('acct-badge'), sub = document.getElementById('acct-sub');
+  const ro = !!p && p.allow_order === false;
+  if(!p){
+    badge.textContent='账户 —'; tag.textContent='未选择'; tag.className='ptag';
+    warn.style.display='none';
+  } else {
+    badge.textContent = p.account || '—';
+    tag.textContent = isDemoProf(p) ? '模拟盘' : (p.env==='PROD' ? '真实资金' : (p.env||'?'));
+    tag.className = 'ptag ' + (isDemoProf(p) ? 'demo' : (p.env==='PROD' ? 'live' : 'ro'));
+    sub.textContent = `${p.label} · 配置 ${p.props}`;
+    if(ro){
+      warn.style.display=''; warn.className='pwarn warn';
+      warn.textContent='⚠ 当前档案只读：可看持仓与行情，下单入口已禁用。';
+    } else if(isDemoProf(p)){
+      warn.style.display=''; warn.className='pwarn warn';
+      warn.textContent='⚠ 当前为 DEMO 模拟盘：下单不动用真实资金，也不会出现在真实账户里。';
+    } else if(p.env==='PROD'){
+      warn.style.display=''; warn.className='pwarn danger';
+      warn.textContent='⚠ 当前为真实账户（PROD）：此处每一笔下单都会动用真实资金。';
+    } else { warn.style.display='none'; }
+  }
+  document.querySelectorAll('#page-ops .form input, #page-ops .form button, #page-ops .bs .b')
+    .forEach(el=>{ el.disabled = ro; });
+}
+
+async function loadProfiles(){
+  try{
+    const r = await j('/api/profiles');
+    PROF = r || {active:null, profiles:[]};
+    const sel = document.getElementById('acct-sel');
+    sel.innerHTML = (PROF.profiles||[]).map(p=>
+      `<option value="${p.id}">${p.label}${p.allow_order===false?'（只读）':''}</option>`).join('')
+      || '<option value="">（accounts.json 未配置）</option>';
+    if(PROF.active) sel.value = PROF.active;
+    paintProfile();
+  }catch(e){ console.error('loadProfiles', e); }
+}
+
+document.getElementById('acct-sel').onchange = async (ev)=>{
+  const id = ev.target.value; const p = profById(id);
+  if(!id || !p) return;
+  if(p.env==='PROD' && !isDemoProf(p)){
+    if(!confirm(`切换到 ${p.label}？\n账户 ${p.account} · 配置 ${p.props}\n\n该账户下的下单会动用真实资金。`)){
+      ev.target.value = PROF.active || ''; return;
+    }
+  }
+  try{
+    const r = await fetch('/api/profile', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({id})}).then(x=>x.json());
+    if(!r.ok){ alert(r.error || '切换失败'); ev.target.value = PROF.active || ''; return; }
+    PROF.active = r.active; paintProfile();
+    await refreshAll();
+  }catch(err){ alert('切换失败：'+err); ev.target.value = PROF.active || ''; }
+};
+
+async function refreshAll(){
+  document.getElementById('refresh').innerHTML = '<span class="spin"></span>刷新中…';
+  try{
+    /* 持仓优先渲染（最快），其余接口后到后填，避免被慢接口拖住整页 */
+    const [p, s] = await Promise.all([j('/api/positions'), j('/api/summary')]);
+    POS = p; renderSummary(s);
+    const st0 = document.querySelector('#subtabs .s.on').dataset.st;
+    renderPos(st0);
+    const py = await j('/api/payoff');          // 复用上一步的持仓缓存
+    PAY = (py && py.blocks) || [];
+    renderPos(st0);
+    if(await loadRolls()) renderPos(st0);
+    renderOrders(await j('/api/orders'));
+    const t = new Date().toLocaleTimeString('zh-CN', {hour12:false});
+    document.getElementById('fetched-at').textContent = `数据时间 ${new Date().toLocaleDateString('zh-CN')} ${t}`;
+  } finally {
+    document.getElementById('refresh').innerHTML = '↻ 刷新数据';
+  }
+}
+
+document.querySelectorAll('.tabs .t').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tabs .t').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  document.getElementById('page-pos').style.display = t.dataset.tab==='pos' ? '' : 'none';
+  document.getElementById('page-ops').style.display = t.dataset.tab==='ops' ? '' : 'none';
+  document.querySelectorAll('.bnav .n').forEach(x=>x.classList.remove('on'));
+  const nav = document.querySelectorAll('.bnav .n');
+  nav[t.dataset.tab==='pos'?1:2].classList.add('on');
+});
+document.querySelectorAll('#subtabs .s').forEach(s=>s.onclick=()=>{
+  document.querySelectorAll('#subtabs .s').forEach(x=>x.classList.remove('on'));
+  s.classList.add('on'); renderPos(s.dataset.st);
+});
+let O_SIDE = 'BUY';
+document.querySelectorAll('.bs .b').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.bs .b').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); O_SIDE = b.dataset.side;
+});
+
+function oParams(){
+  const sym = (document.getElementById('o-sym').value||'').trim().toUpperCase();
+  const qty = document.getElementById('o-qty').value;
+  const px  = document.getElementById('o-px').value;
+  if(!sym) return {err:'请填代码'};
+  if(!qty || +qty <= 0) return {err:'请填数量'};
+  if(!px || +px <= 0) return {err:'请填限价（本通道不接市价单，避免滑点）'};
+  return {sym, qty:+qty, px:+px};
+}
+
+document.getElementById('o-submit').onclick = async () => {
+  const p = oParams(), out = document.getElementById('o-out'), btn = document.getElementById('o-submit');
+  if(p.err){ out.innerHTML = `<div class="o-err">${p.err}</div>`; return; }
+  btn.disabled = true;
+  out.innerHTML = '<div class="o-info"><span class="spin"></span>券商服务端试算中…</div>';
+  try{
+    const r = await j(`/api/order/preview?symbol=${encodeURIComponent(p.sym)}&side=${O_SIDE}&qty=${p.qty}&price=${p.px}`);
+    if(!r.ok){ out.innerHTML = `<div class="o-err">⛔ ${r.error||'试算失败'}</div>`; return; }
+    out.innerHTML = `<div class="o-card">
+        <div class="o-line"><b>${r.side==='BUY'?'买入':'卖出'} ${r.symbol}</b>　${r.qty} 股 @ ${fmt$(r.price,2)}</div>
+        <div class="o-line">预估金额 <b>${fmt$(r.notional,2)}</b>　手续费 ${fmt$(r.commission,2)} ${r.commission_currency||''}</div>
+        <div class="o-line">今日已用额度 ${fmt$(r.limits.used_today,2)} / ${fmt$(r.limits.max_daily,0)}　单笔上限 ${fmt$(r.limits.max_notional,0)}</div>
+        <div class="o-line ${r.is_pass?'o-ok':'o-bad'}">${r.is_pass?'✅ 券商审核通过（未提交）':'⛔ 券商不放行：'+(r.message||'无原因')}</div>
+        ${r.is_pass?`<div class="o-confirm">
+          <div>确认提交？提交后进入券商撮合，可在「委托记录」里撤单。</div>
+          <input id="o-pw" type="password" placeholder="再输一次登录密码">
+          <button id="o-go" class="o-go">确认提交</button>
+        </div>`:''}
+      </div>`;
+    if(r.is_pass) document.getElementById('o-go').onclick = () => submitOrder(p);
+  }catch(e){ out.innerHTML = `<div class="o-err">⛔ ${e}</div>`; }
+  finally{ btn.disabled = false; }
+};
+
+async function submitOrder(p){
+  const pwEl = document.getElementById('o-pw'), out = document.getElementById('o-out');
+  const pw = pwEl ? pwEl.value : '';
+  if(!pw){ out.insertAdjacentHTML('beforeend', '<div class="o-err">请输密码</div>'); return; }
+  const go = document.getElementById('o-go');
+  if(go) go.disabled = true;
+  try{
+    const r = await fetch('/api/order', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({symbol:p.sym, side:O_SIDE, qty:p.qty, price:p.px, password:pw})}).then(x=>x.json());
+    if(r.ok){
+      out.innerHTML = `<div class="o-card">
+        <div class="o-line o-ok">✅ 已提交，订单号 ${r.order_id}</div>
+        <div class="o-line">${r.side==='BUY'?'买入':'卖出'} ${r.symbol}　${r.qty} 股 @ ${fmt$(r.price,2)}　金额 ${fmt$(r.notional,2)}</div></div>`;
+      setTimeout(refreshAll, 1500);
+    } else {
+      out.innerHTML = `<div class="o-err">⛔ ${r.error||'提交失败'}</div>`;
+      if(go) go.disabled = false;
+    }
+  }catch(e){ out.innerHTML = `<div class="o-err">⛔ ${e}</div>`; if(go) go.disabled = false; }
+}
+
+document.getElementById('refresh').onclick = refreshAll;
+loadProfiles().then(refreshAll);
+</script>
+</body>
+</html>

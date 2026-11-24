@@ -1,0 +1,20 @@
+{
+  "_note": "复制成 accounts.json 后填写真实值（accounts.json 已 gitignore）。",
+  "profiles": [
+    {
+      "id": "real",
+      "label": "真实账户（PROD）",
+      "props": "/home/cx/openapicfg_dem",
+      "account": "<真实账户号>",
+      "allow_order": true,
+      "default": true
+    },
+    {
+      "id": "demo",
+      "label": "DEMO 模拟盘",
+      "props": "/home/cx/openapicfg_dem",
+      "account": "<模拟盘账户号>",
+      "allow_order": false
+    }
+  ]
+}
