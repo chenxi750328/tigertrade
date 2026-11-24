@@ -150,6 +150,11 @@ def main():
     else:
         print("=== GPU handoff acceptance ===")
         print(f"torch {torch.__version__}  cuda {torch.version.cuda}")
+        # 诊断信息，不参与判定：老 wheel 也会被驱动报成 (12,0)，但未必编了 sm120 kernel。
+        # C5 是行为判据（真跑 matmul+反传），比 arch_list 的声明式检查更硬；这行只用来排障。
+        if torch.cuda.is_available():
+            archs = torch.cuda.get_arch_list()
+            print(f"  [info] arch_list = {archs}  sm_120={'sm_120' in archs}")
         for i, w, k, d in checks:
             print(f"  [{'PASS' if k else 'FAIL'}] {i} {w}\n         {d}")
         print("VERDICT:", "ACCEPT" if not failed else f"REJECT ({len(failed)} failed)")
