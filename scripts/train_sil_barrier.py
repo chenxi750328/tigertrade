@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.strategies.tiny_moe import SEQ, TinyMoE, build_features  # noqa: E402
+from src.strategies import torch_runtime as rt  # noqa: E402
 
 MULTIPLIER = 1000.0
 COST_USD = 20.0  # ~2 ticks of entry slippage + 1 tick exit + $2.5 commission each side
@@ -122,25 +123,30 @@ def train_model(x, y, tr, va, epochs):
     w = counts.sum() / np.maximum(counts, 1.0)
     w = w / w.mean()
     torch.manual_seed(0)
-    model = TinyMoE()
+    dev = rt.get_device()
+    print(f"[device] {rt.describe(dev)}", flush=True)
+    model = TinyMoE().to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=2e-3, weight_decay=1e-2)
-    xt, yt = torch.tensor(xn[tr]), torch.tensor(y[tr])
-    xv, yv = torch.tensor(xn[va]), torch.tensor(y[va])
-    weight = torch.tensor(w)
+    amp = rt.Amp(dev)
+    xt, yt = rt.to_device(xn[tr], dev), rt.to_device(y[tr], dev)
+    xv, yv = rt.to_device(xn[va], dev), rt.to_device(y[va], dev)
+    weight = rt.to_device(w, dev)
     best, best_score = None, -1.0
     for ep in range(epochs):
         model.train()
-        perm = torch.randperm(len(xt))
+        perm = torch.randperm(len(xt), device=dev)
         for i in range(0, len(xt), 256):
             b = perm[i:i + 256]
             opt.zero_grad()
-            logits, aux = model(xt[b])
-            loss = F.cross_entropy(logits, yt[b], weight=weight) + 0.01 * aux
-            loss.backward()
-            opt.step()
+            with amp.ctx():
+                logits, aux = model(xt[b])
+                loss = F.cross_entropy(logits.float(), yt[b], weight=weight) + 0.01 * aux
+            amp.scale(loss).backward()
+            amp.step(opt)
+            amp.update()
         model.eval()
-        with torch.no_grad():
-            logits = model(xv)[0]
+        with torch.no_grad(), amp.ctx():
+            logits = model(xv)[0].float()
             acc = (logits.argmax(-1) == yv).float().mean().item()
             pr = torch.softmax(logits, -1)
             # validation score: how often the predicted side is correct when we would trade
@@ -156,19 +162,21 @@ def train_model(x, y, tr, va, epochs):
             best = {k: v.detach().clone() for k, v in model.state_dict().items()}
     if best is not None:
         model.load_state_dict(best)
+    model.eval()
     return model, mu, sd
 
 
 def predict(model, x, mu, sd):
+    dev = next(model.parameters()).device
     model.eval()
-    xn = torch.tensor((x - mu) / sd, dtype=torch.float32)
+    xn = rt.to_device(((x - mu) / sd).astype(np.float32), dev)
     preds, confs = [], []
     with torch.no_grad():
         for i in range(0, len(xn), 512):
-            logits = model(xn[i:i + 512])[0]
+            logits = model(xn[i:i + 512])[0].float()
             pr = torch.softmax(logits, -1)
-            preds.append(pr.argmax(-1).numpy())
-            confs.append(pr.max(-1).values.numpy())
+            preds.append(pr.argmax(-1).cpu().numpy())
+            confs.append(pr.max(-1).values.cpu().numpy())
     return np.concatenate(preds), np.concatenate(confs)
 
 

@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.strategies.tiny_moe import TinyMoE, build_features  # noqa: E402
+from src.strategies import torch_runtime as rt  # noqa: E402
 
 SEQ = 64
 HORIZON = 10
@@ -55,6 +56,8 @@ def make_windows(feats, future):
 
 def train(x, y, tr, va, epochs, seed=0):
     torch.manual_seed(seed)
+    dev = rt.get_device()
+    print(f"[device] {rt.describe(dev)}", flush=True)
     mu = x[tr].mean((0, 1), keepdims=True)
     sd = x[tr].std((0, 1), keepdims=True)
     sd = np.where(sd < 1e-6, 1.0, sd)
@@ -62,32 +65,38 @@ def train(x, y, tr, va, epochs, seed=0):
     counts = np.bincount(y[tr], minlength=3).astype(np.float32)
     w = counts.sum() / np.maximum(counts, 1.0)
     w = w / w.mean()
-    model = TinyMoE()
+    model = TinyMoE().to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=3e-3, weight_decay=1e-2)
-    xt = torch.tensor(xn[tr]); yt = torch.tensor(y[tr])
-    xv = torch.tensor(xn[va]); yv = torch.tensor(y[va])
+    amp = rt.Amp(dev)
+    xt = rt.to_device(xn[tr], dev); yt = rt.to_device(y[tr], dev)
+    xv = rt.to_device(xn[va], dev); yv = rt.to_device(y[va], dev)
+    wt = rt.to_device(w, dev)
     best, best_acc = None, -1
     for ep in range(epochs):
         model.train()
-        perm = torch.randperm(len(xt))
+        perm = torch.randperm(len(xt), device=dev)
         for i in range(0, len(xt), 128):
             b = perm[i:i + 128]
             opt.zero_grad()
-            logits, aux = model(xt[b])
-            loss = F.cross_entropy(logits, yt[b], weight=torch.tensor(w)) + 0.01 * aux
-            loss.backward()
-            opt.step()
+            with amp.ctx():
+                logits, aux = model(xt[b])
+                loss = F.cross_entropy(logits.float(), yt[b], weight=wt) + 0.01 * aux
+            amp.scale(loss).backward()
+            amp.step(opt)
+            amp.update()
         model.eval()
-        with torch.no_grad():
-            acc = (model(xv)[0].argmax(-1) == yv).float().mean().item()
+        with torch.no_grad(), amp.ctx():
+            acc = (model(xv)[0].float().argmax(-1) == yv).float().mean().item()
         print(f"epoch {ep+1}/{epochs} val_acc {acc:.3f}", flush=True)
         if acc > best_acc:
             best_acc, best = acc, {k: v.clone() for k, v in model.state_dict().items()}
     model.load_state_dict(best)
+    model.eval()
     return model, mu, sd, best_acc
 
 
 def input_sensitivity(model, mu, sd):
+    dev = next(model.parameters()).device
     model.eval()
     L, Fd = SEQ, mu.shape[-1]
     mats = {"zeros": np.zeros((L, Fd), np.float32),
@@ -96,18 +105,19 @@ def input_sensitivity(model, mu, sd):
     logs = {}
     with torch.no_grad():
         for k, v in mats.items():
-            t = torch.tensor(((v[None] - mu) / sd), dtype=torch.float32)
-            logs[k] = model(t)[0][0]
+            t = rt.to_device(((v[None] - mu) / sd).astype(np.float32), dev)
+            logs[k] = model(t)[0][0].float().cpu()
     return max(float((logs[k] - logs["zeros"]).norm()) for k in ("randn", "ramp"))
 
 
 def backtest(model, x, close, idxs, te, mu, sd):
+    dev = next(model.parameters()).device
     model.eval()
     with torch.no_grad():
-        xt = torch.tensor((x[te] - mu) / sd, dtype=torch.float32)
+        xt = rt.to_device(((x[te] - mu) / sd).astype(np.float32), dev)
         pred = []
         for i in range(0, len(xt), 128):
-            pred.append(model(xt[i:i + 128])[0].argmax(-1).numpy())
+            pred.append(model(xt[i:i + 128])[0].float().argmax(-1).cpu().numpy())
     pred = np.concatenate(pred)
     eq = peak = START_EQUITY
     dd, trades, pos, entry, ei = 0.0, [], 0, 0.0, -1
@@ -160,7 +170,10 @@ def main():
     ok = sent > 1e-3
     print(f"input-sensitive: {ok} ; traded: {stats['trades']}", flush=True)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"state_dict": model.state_dict(), "mu": mu, "sd": sd}, a.out)
+    # 存 CPU 张量：GPU 上训练出的 checkpoint 也要能在没有 GPU 的机器上加载
+    torch.save({"state_dict": {k: v.detach().cpu() for k, v in model.state_dict().items()},
+                "mu": mu, "sd": sd,
+                "runtime": rt.describe(next(model.parameters()).device)}, a.out)
     Path(a.out).with_suffix(".json").write_text(json.dumps(
         {"val_acc": acc, "input_sensitivity": sent, "holdout": stats}, indent=2), encoding="utf-8")
     print("saved", a.out, flush=True)
