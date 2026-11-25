@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.strategies.tiny_moe import TinyMoE, build_features  # noqa: E402
+from src.strategies.multi_feats import build_features_multi  # noqa: E402
 from src.strategies import torch_runtime as rt  # noqa: E402
 
 SEQ = 64
@@ -54,6 +55,9 @@ def make_windows(feats, future):
     return np.stack(xs), np.asarray(ps, np.float32), np.asarray(idxs)
 
 
+_MU_T = [None]   # train() 里算好的 GPU 侧归一化均值，供 main 的测试集评估复用
+
+
 def forward_chunked(model, x, ctx, batch=2048):
     """分块前向 —— 大数据集上一次性 forward 会让 Gate 的 (n_exp,B,L,d) 中间张量爆显存。"""
     outs = []
@@ -70,7 +74,10 @@ def train(x, y, tr, va, epochs, seed=0, model_cfg=None, batch=1024):
     mu = x[tr].mean((0, 1), keepdims=True)
     sd = x[tr].std((0, 1), keepdims=True)
     sd = np.where(sd < 1e-6, 1.0, sd)
-    xn = (x - mu) / sd
+    # 归一化不再在主机内存里复制一整份 x：1.84M×64×21 的特征矩阵一份就是 9.8GB，
+    # 复制后再搬到 GPU 会把 24GB 卡顶死。改为切到 GPU 之后原地归一化。
+    mu_t = rt.to_device(torch.from_numpy(mu.astype(np.float32)), dev)
+    _MU_T[0] = mu_t
     counts = np.bincount(y[tr], minlength=3).astype(np.float32)
     w = counts.sum() / np.maximum(counts, 1.0)
     w = w / w.mean()
@@ -81,8 +88,12 @@ def train(x, y, tr, va, epochs, seed=0, model_cfg=None, batch=1024):
     print(f"[model] {model_cfg} params={n_par:,}", flush=True)
     opt = torch.optim.AdamW(model.parameters(), lr=3e-3, weight_decay=1e-2)
     amp = rt.Amp(dev)
-    xt = rt.to_device(xn[tr], dev); yt = rt.to_device(y[tr], dev)
-    xv = rt.to_device(xn[va], dev); yv = rt.to_device(y[va], dev)
+    xt = (rt.to_device(x[tr], dev) - mu_t) / rt.to_device(
+        torch.from_numpy(sd.astype(np.float32)), dev)
+    yt = rt.to_device(y[tr], dev)
+    xv = (rt.to_device(x[va], dev) - mu_t) / rt.to_device(
+        torch.from_numpy(sd.astype(np.float32)), dev)
+    yv = rt.to_device(y[va], dev)
     wt = rt.to_device(w, dev)
     best, best_acc = None, -1
     for ep in range(epochs):
@@ -171,9 +182,23 @@ def main():
     ap.add_argument("--layers", type=int, default=2, help="MoE layers")
     ap.add_argument("--n-exp", dest="n_exp", type=int, default=4, help="experts per layer")
     ap.add_argument("--batch", type=int, default=1024, help="train batch size (GPU-friendly)")
+    ap.add_argument("--extra", action="append", default=None, metavar="NAME=PATH",
+                    help="cross-instrument feature source, repeatable (e.g. zn=/path/zn_1m.csv)")
     a = ap.parse_args()
     df = pd.read_csv(a.data, parse_dates=["time"]).sort_values("time").reset_index(drop=True)
-    feats, future, close = build_features_and_target(df)
+    if a.extra:
+        extras = {}
+        for spec in a.extra:
+            nm, path = spec.split("=", 1)
+            extras[nm] = pd.read_csv(path)
+            print(f"[extra] {nm} <- {path}", flush=True)
+        feats, _spine, names = build_features_multi(df, extras)
+        _c = df.sort_values("time").reset_index(drop=True)["close"].astype(float).to_numpy()
+        close = pd.Series(_c)
+        future = (close.shift(-HORIZON) / close - 1.0).to_numpy()
+        print(f"[features] cross-instrument {feats.shape[1]} dims: {names}", flush=True)
+    else:
+        feats, future, close = build_features_and_target(df)
     x, prof, idxs = make_windows(feats, future)
     n = len(x)
     tr = slice(0, int(n * .7)); va = slice(int(n * .7), int(n * .85)); te = slice(int(n * .85), n)
@@ -186,6 +211,28 @@ def main():
                                           batch=a.batch)
     sent = input_sensitivity(model, mu, sd)
     stats = backtest(model, x, close, idxs, te, mu, sd)
+
+    # 测试集指标：本脚本原先只报验证集，测试集准确率从来没算过。
+    # 训练集按分位数切三类是均衡的，但验证/测试集分布会漂移，
+    # 所以必须同时报多数类基线与平衡准确率 —— 否则「准确率」可能只是分布巧合。
+    _dev = next(model.parameters()).device
+    _xte = (rt.to_device(x[te].astype(np.float32), _dev) - mu_t) / rt.to_device(
+        torch.from_numpy(sd.astype(np.float32)), _dev)
+    _yte = torch.from_numpy(y[te]).to(_dev)
+    model.eval()
+    with torch.no_grad():
+        _pred = forward_chunked(model, _xte, rt.Amp(_dev).ctx()).argmax(-1)
+    te_acc = (_pred == _yte).float().mean().item()
+    per_cls = []
+    for _c in range(3):
+        _m = _yte == _c
+        per_cls.append((_pred[_m] == _c).float().mean().item() if bool(_m.any()) else float("nan"))
+    te_bal = float(np.nanmean(per_cls))
+    _freq = np.bincount(y[te], minlength=3) / len(y[te])
+    te_base = float(_freq.max())
+    print(f"test_acc {te_acc:.3f} balanced {te_bal:.3f} majority_baseline {te_base:.3f} "
+          f"lift {te_acc - te_base:+.3f}", flush=True)
+    print(f"test_recall 跌{per_cls[2]:.3f} 平{per_cls[0]:.3f} 涨{per_cls[1]:.3f}", flush=True)
     print(f"val_acc {acc:.3f} input_sensitivity {sent:.4f}", flush=True)
     print("holdout", json.dumps(stats), flush=True)
     ok = sent > 1e-3
@@ -198,7 +245,10 @@ def main():
                 "runtime": rt.describe(next(model.parameters()).device)}, a.out)
     Path(a.out).with_suffix(".json").write_text(json.dumps(
         {"val_acc": acc, "input_sensitivity": sent, "holdout": stats,
-         "model_cfg": model_cfg, "epochs": a.epochs}, indent=2), encoding="utf-8")
+         "model_cfg": model_cfg, "epochs": a.epochs,
+         "test_acc": te_acc, "test_balanced": te_bal,
+         "test_majority_baseline": te_base, "test_lift": te_acc - te_base}, indent=2),
+        encoding="utf-8")
     print("saved", a.out, flush=True)
     return 0 if ok else 2
 
