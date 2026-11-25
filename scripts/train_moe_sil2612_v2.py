@@ -54,7 +54,7 @@ def make_windows(feats, future):
     return np.stack(xs), np.asarray(ps, np.float32), np.asarray(idxs)
 
 
-def train(x, y, tr, va, epochs, seed=0):
+def train(x, y, tr, va, epochs, seed=0, model_cfg=None):
     torch.manual_seed(seed)
     dev = rt.get_device()
     print(f"[device] {rt.describe(dev)}", flush=True)
@@ -65,7 +65,11 @@ def train(x, y, tr, va, epochs, seed=0):
     counts = np.bincount(y[tr], minlength=3).astype(np.float32)
     w = counts.sum() / np.maximum(counts, 1.0)
     w = w / w.mean()
-    model = TinyMoE().to(dev)
+    model_cfg = dict(model_cfg or {})
+    model_cfg.setdefault("input_size", int(np.shape(x)[-1]))
+    model = TinyMoE(**model_cfg).to(dev)
+    n_par = sum(p.numel() for p in model.parameters())
+    print(f"[model] {model_cfg} params={n_par:,}", flush=True)
     opt = torch.optim.AdamW(model.parameters(), lr=3e-3, weight_decay=1e-2)
     amp = rt.Amp(dev)
     xt = rt.to_device(xn[tr], dev); yt = rt.to_device(y[tr], dev)
@@ -92,7 +96,7 @@ def train(x, y, tr, va, epochs, seed=0):
             best_acc, best = acc, {k: v.clone() for k, v in model.state_dict().items()}
     model.load_state_dict(best)
     model.eval()
-    return model, mu, sd, best_acc
+    return model, mu, sd, best_acc, model_cfg
 
 
 def input_sensitivity(model, mu, sd):
@@ -152,6 +156,9 @@ def main():
     ap.add_argument("--data", default=os.path.expanduser("~/trading_data/kline/sil2612_1m.csv"))
     ap.add_argument("--out", default=str(ROOT / "models" / "moe_sil2612_v2.pt"))
     ap.add_argument("--epochs", type=int, default=3)
+    ap.add_argument("--d", type=int, default=64, help="hidden width")
+    ap.add_argument("--layers", type=int, default=2, help="MoE layers")
+    ap.add_argument("--n-exp", dest="n_exp", type=int, default=4, help="experts per layer")
     a = ap.parse_args()
     df = pd.read_csv(a.data, parse_dates=["time"]).sort_values("time").reset_index(drop=True)
     feats, future, close = build_features_and_target(df)
@@ -162,7 +169,8 @@ def main():
     y = np.where(prof >= q[1], 1, np.where(prof <= q[0], 2, 0)).astype(np.int64)
     print(f"rows {len(df)} windows {n} train {tr.stop} test {n - te.start} "
           f"{df['time'].iloc[0]}..{df['time'].iloc[-1]}", flush=True)
-    model, mu, sd, acc = train(x, y, tr, va, a.epochs)
+    model_cfg = {"d": a.d, "layers": a.layers, "n_exp": a.n_exp}
+    model, mu, sd, acc, model_cfg = train(x, y, tr, va, a.epochs, model_cfg=model_cfg)
     sent = input_sensitivity(model, mu, sd)
     stats = backtest(model, x, close, idxs, te, mu, sd)
     print(f"val_acc {acc:.3f} input_sensitivity {sent:.4f}", flush=True)
@@ -173,9 +181,11 @@ def main():
     # 存 CPU 张量：GPU 上训练出的 checkpoint 也要能在没有 GPU 的机器上加载
     torch.save({"state_dict": {k: v.detach().cpu() for k, v in model.state_dict().items()},
                 "mu": mu, "sd": sd,
+                "model_cfg": model_cfg,
                 "runtime": rt.describe(next(model.parameters()).device)}, a.out)
     Path(a.out).with_suffix(".json").write_text(json.dumps(
-        {"val_acc": acc, "input_sensitivity": sent, "holdout": stats}, indent=2), encoding="utf-8")
+        {"val_acc": acc, "input_sensitivity": sent, "holdout": stats,
+         "model_cfg": model_cfg, "epochs": a.epochs}, indent=2), encoding="utf-8")
     print("saved", a.out, flush=True)
     return 0 if ok else 2
 
