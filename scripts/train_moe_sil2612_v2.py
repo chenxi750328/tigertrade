@@ -54,7 +54,16 @@ def make_windows(feats, future):
     return np.stack(xs), np.asarray(ps, np.float32), np.asarray(idxs)
 
 
-def train(x, y, tr, va, epochs, seed=0, model_cfg=None):
+def forward_chunked(model, x, ctx, batch=2048):
+    """分块前向 —— 大数据集上一次性 forward 会让 Gate 的 (n_exp,B,L,d) 中间张量爆显存。"""
+    outs = []
+    for i in range(0, len(x), batch):
+        with ctx:
+            outs.append(model(x[i:i + batch])[0].float())
+    return torch.cat(outs, 0) if len(outs) > 1 else outs[0]
+
+
+def train(x, y, tr, va, epochs, seed=0, model_cfg=None, batch=1024):
     torch.manual_seed(seed)
     dev = rt.get_device()
     print(f"[device] {rt.describe(dev)}", flush=True)
@@ -79,8 +88,8 @@ def train(x, y, tr, va, epochs, seed=0, model_cfg=None):
     for ep in range(epochs):
         model.train()
         perm = torch.randperm(len(xt), device=dev)
-        for i in range(0, len(xt), 128):
-            b = perm[i:i + 128]
+        for i in range(0, len(xt), batch):
+            b = perm[i:i + batch]
             opt.zero_grad()
             with amp.ctx():
                 logits, aux = model(xt[b])
@@ -89,8 +98,10 @@ def train(x, y, tr, va, epochs, seed=0, model_cfg=None):
             amp.step(opt)
             amp.update()
         model.eval()
-        with torch.no_grad(), amp.ctx():
-            acc = (model(xv)[0].float().argmax(-1) == yv).float().mean().item()
+        with torch.no_grad():
+            vlogits = forward_chunked(model, xv, amp.ctx())
+            acc = (vlogits.argmax(-1) == yv).float().mean().item()
+        del vlogits
         print(f"epoch {ep+1}/{epochs} val_acc {acc:.3f}", flush=True)
         if acc > best_acc:
             best_acc, best = acc, {k: v.clone() for k, v in model.state_dict().items()}
@@ -159,6 +170,7 @@ def main():
     ap.add_argument("--d", type=int, default=64, help="hidden width")
     ap.add_argument("--layers", type=int, default=2, help="MoE layers")
     ap.add_argument("--n-exp", dest="n_exp", type=int, default=4, help="experts per layer")
+    ap.add_argument("--batch", type=int, default=1024, help="train batch size (GPU-friendly)")
     a = ap.parse_args()
     df = pd.read_csv(a.data, parse_dates=["time"]).sort_values("time").reset_index(drop=True)
     feats, future, close = build_features_and_target(df)
@@ -170,7 +182,8 @@ def main():
     print(f"rows {len(df)} windows {n} train {tr.stop} test {n - te.start} "
           f"{df['time'].iloc[0]}..{df['time'].iloc[-1]}", flush=True)
     model_cfg = {"d": a.d, "layers": a.layers, "n_exp": a.n_exp}
-    model, mu, sd, acc, model_cfg = train(x, y, tr, va, a.epochs, model_cfg=model_cfg)
+    model, mu, sd, acc, model_cfg = train(x, y, tr, va, a.epochs, model_cfg=model_cfg,
+                                          batch=a.batch)
     sent = input_sensitivity(model, mu, sd)
     stats = backtest(model, x, close, idxs, te, mu, sd)
     print(f"val_acc {acc:.3f} input_sensitivity {sent:.4f}", flush=True)
