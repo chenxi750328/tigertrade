@@ -784,13 +784,36 @@ def _payoff_block(symbol, expiry, legs, s0, with_prob=True, label="", wide=False
                       "prob": round(prob, 4), "win": pos,
                       "pnl_mid": round(pnl_at(mid), 0)})
 
-    # 期望盈亏：对数正态数值积分
+    # 期望盈亏：对数正态数值积分（同时累计盈亏两侧的条件均值，用于分布指标）
     exp_pnl = 0.0
-    zs, dz = 2000, 10.0 / 2000
+    p_win = 0.0          # 概率加权后的盈利概率
+    win_sum = 0.0        # 盈利侧概率加权金额
+    loss_sum = 0.0       # 亏损侧概率加权金额
+    loss_prob = 0.0
+    zs, dz = 4000, 10.0 / 4000
     for i in range(zs):
         z = -5 + (i + 0.5) * dz
         s_ = s0 * math.exp((RISK_FREE - sigma * sigma / 2) * T + sigma * math.sqrt(T) * z)
-        exp_pnl += pnl_at(s_) * math.exp(-z * z / 2) * dz / math.sqrt(2 * math.pi)
+        w = math.exp(-z * z / 2) * dz / math.sqrt(2 * math.pi)   # 落在该价位的概率
+        p_ = pnl_at(s_)
+        exp_pnl += p_ * w
+        if p_ > 0:
+            p_win += w
+            win_sum += p_ * w
+        else:
+            loss_prob += w
+            loss_sum += p_ * w
+    avg_win = (win_sum / p_win) if p_win > 1e-9 else 0.0
+    avg_loss = (loss_sum / loss_prob) if loss_prob > 1e-9 else 0.0
+    # 盈亏比 = 平均盈利 / |平均亏损|；无亏损侧时为 None（无穷好）
+    payoff_ratio = (abs(avg_win / avg_loss) if avg_loss < -1e-9 else None)
+
+    # 到期价格分布（按网格分桶，用于画直方图）
+    dist = []
+    for i, g in enumerate(grid):
+        half = (grid[1] - grid[0]) / 2 if len(grid) > 1 else 1.0
+        p_ = cdf(g + half) - cdf(g - half)
+        dist.append({"s": round(g, 2), "p": round(max(p_, 0.0), 5), "pnl": pnl[i]})
 
     # 极值：在 kink（行权价/平衡点）+ 网格点 + 归零处取；右端斜率判定是否无限
     evals = [pnl_at(x) for x in grid] + [pnl_at(0.01)]
@@ -812,6 +835,10 @@ def _payoff_block(symbol, expiry, legs, s0, with_prob=True, label="", wide=False
         "expect": round(exp_pnl, 0),
         "max_profit": max_profit, "max_loss": max_loss,
         "zones": zones,
+        "dist": dist,
+        "stats": {"p_win": round(p_win, 4), "p_loss": round(loss_prob, 4),
+                  "avg_win": round(avg_win, 0), "avg_loss": round(avg_loss, 0),
+                  "payoff_ratio": (round(payoff_ratio, 3) if payoff_ratio is not None else None)},
         "kprob": [{"k": round(k, 2), "p_above": round(1 - cdf(k), 4)}
                   for k in sorted(set(strikes)) if k and k > 0],
         "legs": [{"t": r["sec_type"], "q": r.get("qty"), "k": r.get("strike"),
@@ -1183,8 +1210,12 @@ browse._want_query = True
 
 # ===== 下单通道（B 档：手工单 + 二次确认 + 限额）=====
 ORDER_LOG = os.path.join(WEB_DIR, ".orders.jsonl")
-MAX_NOTIONAL = float(os.environ.get("TG_MAX_NOTIONAL", "5000"))   # 单笔上限 USD
-MAX_DAILY = float(os.environ.get("TG_MAX_DAILY", "10000"))        # 单日上限 USD
+# 限额数值由总裁给定后填入 config/order_limits.json（台账 note L7570：开发不得自拟）。
+# 这里刻意不写任何数值默认值：缺键 / 占位符 / 非数字 一律拒绝下单，不得静默回落。
+LIMITS_PATH = os.path.join(os.path.dirname(WEB_DIR.rstrip("/")), "config", "order_limits.json")
+_LIMIT_ENV = {"single": "TG_MAX_NOTIONAL", "daily": "TG_MAX_DAILY"}
+_LIMIT_KEY = {"single": "single_limit", "daily": "daily_limit"}
+_PLACEHOLDER = "TBD_"
 MAX_QTY = 1000
 DUP_WINDOW = 60          # 同参数重复提交拦截窗口（秒）
 _recent_orders = {}      # sig -> ts
@@ -1192,6 +1223,41 @@ _recent_orders = {}      # sig -> ts
 
 class OrderError(ValueError):
     """下单前置校验失败（用户可见原因）。"""
+
+
+def _parse_limit(raw, label):
+    """限额只接受明确正数。缺值、占位符、非数字一律拒绝——不回落任何默认值。"""
+    if raw is None:
+        raise OrderError("限额 %s 未配置，禁止下单" % label)
+    text = str(raw).strip()
+    if not text:
+        raise OrderError("限额 %s 为空，禁止下单" % label)
+    if text.startswith(_PLACEHOLDER):
+        raise OrderError("限额 %s 仍是占位符 %s，需总裁给定数值后方可下单" % (label, text))
+    try:
+        val = float(text)
+    except ValueError:
+        raise OrderError("限额 %s 不是数字（%r），禁止下单" % (label, text))
+    if not (val > 0):
+        raise OrderError("限额 %s 必须大于 0，当前 %r" % (label, text))
+    return val
+
+
+def _load_limit(kind):
+    """读一个限额：环境变量优先，其次 config/order_limits.json。两者都没有 ⇒ 拒绝下单。"""
+    env_name = _LIMIT_ENV[kind]
+    if env_name in os.environ:
+        return _parse_limit(os.environ[env_name], env_name)
+    cfg = {}
+    try:
+        with open(LIMITS_PATH, encoding="utf-8") as f:
+            cfg = json.load(f)
+    except FileNotFoundError:
+        raise OrderError("限额配置文件不存在（%s），禁止下单" % LIMITS_PATH)
+    except Exception as exc:  # noqa: BLE001
+        raise OrderError("限额配置文件读取失败（%s）：%s" % (LIMITS_PATH, exc))
+    key = _LIMIT_KEY[kind]
+    return _parse_limit(cfg.get(key), "%s(%s)" % (env_name, key))
 
 
 def _audit(rec):
@@ -1239,13 +1305,15 @@ def _order_check(symbol, side, qty, price):
     if p <= 0:
         raise OrderError("限价必须大于 0（本通道只接限价单）")
 
+    max_notional = _load_limit("single")
+    max_daily = _load_limit("daily")
     notional = q * p
-    if notional > MAX_NOTIONAL:
-        raise OrderError("单笔金额 $%.2f 超过上限 $%.0f" % (notional, MAX_NOTIONAL))
+    if notional > max_notional:
+        raise OrderError("单笔金额 $%.2f 超过上限 $%.2f" % (notional, max_notional))
     used = _daily_notional()
-    if used + notional > MAX_DAILY:
-        raise OrderError("单日累计 $%.2f + 本笔 $%.2f 超过上限 $%.0f"
-                         % (used, notional, MAX_DAILY))
+    if used + notional > max_daily:
+        raise OrderError("单日累计 $%.2f + 本笔 $%.2f 超过上限 $%.2f"
+                         % (used, notional, max_daily))
 
     contract, err = _safe(_tc().get_contract, symbol, SecurityType.STK)
     if err or contract is None:
@@ -1287,7 +1355,9 @@ def order_preview(symbol, side, qty, price):
             "message": (d.get("message") or "").strip(),
             "commission": d.get("commission"), "commission_currency": d.get("commission_currency"),
             "init_margin": d.get("init_margin"), "maint_margin": d.get("maint_margin"),
-            "limits": {"max_notional": MAX_NOTIONAL, "max_daily": MAX_DAILY, "used_today": round(_daily_notional(), 2)},
+            "limits": {"max_notional": _load_limit("single"),
+                       "max_daily": _load_limit("daily"),
+                       "used_today": round(_daily_notional(), 2)},
         }
     except OrderError as e:
         rec.update({"result": "rejected", "error": str(e)})

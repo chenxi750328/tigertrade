@@ -1,0 +1,6 @@
+{
+  "_note": "限额数值由总裁给定后填入，开发不得自拟（台账 TSK-DEL-0482 note L7570）。占位期间下单通道必须拒绝。",
+  "_switched_by": "只改本文件的两个值，不改代码、不改判据",
+  "single_limit": "TBD_single_limit",
+  "daily_limit": "TBD_daily_limit"
+}
