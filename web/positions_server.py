@@ -1636,7 +1636,7 @@ class Handler(BaseHTTPRequestHandler):
         # ---- 手动选定本地配置文件（加入档案并切换）----
         if path == "/api/profile/add":
             if not self._authed():
-                return self._send(401, json.dumps({"ok": False, "error": "未登录"},
+                return self._send(401, json.dumps({"ok": False, "error": _MSG_NOT_LOGGED_IN},
                                                   ensure_ascii=False), "application/json; charset=utf-8")
             try:
                 body = json.loads(raw or "{}")
