@@ -129,17 +129,30 @@ def _static_checks():
 
     # B6 穷尽性：AST 枚举全仓每个 raise OrderError(...) 的字面量模板，逐个喂给 _reason_of，
     # 必须不落 rejected_other。新增抛出点 ⇒ 当天就红，逼着补规则（数字不写死）
+    #
+    # ★ 反缺席绿（2026-11-28 加）：本判据曾用硬编码字符串 "OrderError" 做过滤，且通过条件是
+    #   `not unmatched and not unresolved` ⇒ 一旦被测物把类名改掉，枚举到 0 个模板也照样 PASS
+    #   （实测：改名后 30 → 0 个模板，unmatched/unresolved 皆空 ⇒ 绿且空）。
+    #   修法三条：①类名从模块运行时取，不硬编码；②非空性必须显式断言；③未被过滤命中的
+    #   raise 节点（判据视野外的抛出点）必须报红，而不是被静默跳过。
     sys.path.insert(0, str(WEB))
     import positions_server as _ps
-    templates, unresolved = [], []
+    EXC_NAME = getattr(getattr(_ps, "OrderError", None), "__name__", None)
+    templates, unresolved, foreign = [], [], []
+    raise_nodes = 0
     for node in ast.walk(tree):
         if not isinstance(node, ast.Raise) or node.exc is None:
             continue
+        raise_nodes += 1
         exc = node.exc
-        if not (isinstance(exc, ast.Call) and getattr(exc.func, "id", "") == "OrderError"):
+        callee = (getattr(exc.func, "id", "") if isinstance(exc, ast.Call)
+                  else getattr(exc, "id", ""))
+        if EXC_NAME is None or callee != EXC_NAME:
+            # 判据看不见的抛出点：一旦出现，说明视野跟不上被测物（如类改名），必须红
+            foreign.append(callee or ast.dump(exc)[:40])
             continue
         if not exc.args:
-            unresolved.append("OrderError() 无参")
+            unresolved.append("%s() 无参" % EXC_NAME)
             continue
         arg = exc.args[0]
         lit = None
@@ -157,10 +170,16 @@ def _static_checks():
             templates.append(lit)
     unmatched = [t for t in templates if _ps._reason_of(t) == "rejected_other"]
     _ps._REASON_UNKNOWN.clear()
-    out.append((not unmatched and not unresolved,
-                "B6 raise 分支穷尽性：每个 OrderError 模板都能映射到原因码",
-                "枚举 %d 个字面量模板，未覆盖 %s，无法静态判定 %s"
-                % (len(templates), unmatched or "无", unresolved or "无")))
+    # 通过条件三向：非空（防空转）+ 无漏映射 + 无视野外抛出点
+    vacuous = not templates
+    foreign_txt = ("无" if not foreign else
+                   "%d 个（%s）" % (len(foreign), "、".join(sorted(set(foreign))[:3])))
+    out.append((not vacuous and not unmatched and not unresolved and not foreign,
+                "B6 raise 分支穷尽性：每个 OrderError 模板都能映射到原因码（且判据不空转）",
+                "raise 节点 %d 个｜匹配 %s 的模板 %d 个%s｜未覆盖 %d 个｜无法静态判定 %d 个｜判据视野外 %s"
+                % (raise_nodes, EXC_NAME or "<模块无 OrderError>", len(templates),
+                   "（⚠ 0 个模板 ⇒ 判据空转，非法绿）" if vacuous else "",
+                   len(unmatched), len(unresolved), foreign_txt)))
     return out
 
 
