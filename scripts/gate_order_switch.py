@@ -30,7 +30,37 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 SRV = WEB / "positions_server.py"
 
-PWD_TEXT = "密码不正确，未提交"
+# 文案不在这里复制一份：运行时从被测模块读常量。产品改文案时脚本里那份会静默过期，
+# 而 T7「受管范围命中==1」抓到的第 2 处就是本脚本自己。
+PWD_TEXT = None
+SWITCH_TEXT = None
+
+# 受管源码范围的扩展名白名单。范围由 git ls-files 决定（未跟踪目录天然排除），
+# 再按扩展名过滤掉二进制/数据文件，避免把 .csv/.pt 之类读进来。
+_SCAN_EXT = {".py", ".html", ".js", ".mjs", ".json", ".md", ".sh"}
+
+
+def _scoped_hits(needle):
+    """在受管源码范围内统计 needle 出现次数，返回 (文件数, {相对路径: 次数})。"""
+    import subprocess
+    try:
+        out = subprocess.run(["git", "ls-files"], cwd=str(ROOT),
+                             capture_output=True, text=True, timeout=60)
+        files = [f for f in out.stdout.splitlines() if f.strip()]
+    except Exception:  # noqa: BLE001
+        files = []
+    if not files:  # git 不可用时退化为只扫 web/ 下的源码
+        files = [str(p.relative_to(ROOT)) for p in (ROOT / "web").rglob("*")
+                 if p.is_file() and p.suffix in _SCAN_EXT]
+    picked = [f for f in files if Path(f).suffix in _SCAN_EXT]
+    hits = {}
+    for rel in picked:
+        fp = ROOT / rel
+        try:
+            hits[rel] = fp.read_text(encoding="utf-8", errors="ignore").count(needle)
+        except Exception:  # noqa: BLE001
+            continue
+    return len(picked), hits
 SWITCH_TEXT = "下单开关未开启"
 
 
@@ -56,6 +86,10 @@ def main():
 
     sys.path.insert(0, str(WEB))
     import positions_server as ps
+
+    global PWD_TEXT, SWITCH_TEXT
+    PWD_TEXT = ps._MSG_BAD_PASSWORD
+    SWITCH_TEXT = ps._MSG_SWITCH_OFF
 
     src = SRV.read_text(encoding="utf-8")
     results = []
@@ -97,9 +131,15 @@ def main():
     results.append((distinct, "T6 三态 reason 互不相同（逐个喂入断言）",
                     "文案→码 %s，去重后 %d 个" % (list(zip(texts, codes)), len(set(codes)))))
 
-    # T7 密码错文案全仓命中数 == 1
-    hits = src.count(PWD_TEXT)
-    results.append((hits == 1, "T7 「%s」全仓命中数 == 1" % PWD_TEXT, "命中 %d 处" % hits))
+    # T7 密码错文案在「受管源码范围」内命中数 == 1
+    # 范围必须显式限定：用 git ls-files 取受管文件（自动排除 venv/.git/node_modules/
+    # __pycache__ 等未跟踪目录），否则将来 venv 里出现同名字符串会假红。
+    # 范围也不能只有 positions_server.py 一个文件，否则别处留的第二份副本抓不到。
+    scope, hits = _scoped_hits(PWD_TEXT)
+    per_file = {f: c for f, c in hits.items() if c}
+    total = sum(per_file.values())
+    results.append((total == 1, "T7 「%s」在受管源码范围内命中数 == 1" % PWD_TEXT,
+                    "扫描范围 %d 个受管文件；命中 %d 处 %s" % (scope, total, per_file or {})))
 
     # T8 两处 _send(403 的 error 文案互不相同（AST 取表达式，Name 解析成常量值再比）
     import ast as _ast
