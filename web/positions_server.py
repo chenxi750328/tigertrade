@@ -1261,6 +1261,15 @@ def _load_limit(kind):
 
 
 _REASON_RULES = (
+    # 具体规则必须排在泛化规则之前，否则会被更宽的针脚先吃掉
+    ("限额配置文件不存在", "limit_config_missing"),
+    ("限额配置文件读取失败", "limit_config_unreadable"),
+    ("没有 tiger_openapi_config.properties", "config_missing"),
+    ("未知的账户档案", "profile_unknown"),
+    ("未选择账户档案", "profile_not_selected"),
+    ("路径不在允许范围内", "path_not_allowed"),
+    ("不是目录", "path_not_dir"),
+    ("未提供配置路径", "path_missing"),
     ("重复提交拦截", "dup_blocked"),
     ("未登录", "not_logged_in"),
     ("密码不正确", "bad_password"),
@@ -1286,12 +1295,24 @@ _REASON_RULES = (
 )
 
 
+# 落到 rejected_other 的原文样本。默认分支必须可观测：新增上游异常时它会记下原文，
+# gate_order_audit.py 的 B7 断言它在测试期间为空 —— 否则新异常会静默进「其他」而门禁仍绿。
+_REASON_UNKNOWN = []
+
+
 def _reason_of(text):
-    """把异常原文压成可判读原因码。reason 是码，error 是原文，两者语义不同、失败时都要有。"""
+    """把异常原文压成可判读原因码。reason 是码，error 是原文，两者语义不同、失败时都要有。
+
+    穷尽性保证：不靠「规则够多」，靠两项机械判据 ——
+      ① gate B6 用 AST 枚举全仓每个 `raise OrderError(...)` 的字面量模板，逐个喂进本函数，
+         必须不落 rejected_other ⇒ 新增抛出点当天门禁就红，逼着补规则
+      ② gate B7 断言本函数在测试期间从未走默认分支（_REASON_UNKNOWN 为空）
+    """
     t = str(text or "")
     for needle, code in _REASON_RULES:
         if needle in t:
             return code
+    _REASON_UNKNOWN.append(t[:120])
     return "rejected_other"
 
 

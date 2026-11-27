@@ -126,6 +126,41 @@ def _static_checks():
                         detail.append("reason 与 error 表达式不同")
     out.append((diff_ok, "B3 失败单 reason 与 error 表达式不同",
                 "；".join(detail) or "未找到同时带 reason 与 error 的审计字典"))
+
+    # B6 穷尽性：AST 枚举全仓每个 raise OrderError(...) 的字面量模板，逐个喂给 _reason_of，
+    # 必须不落 rejected_other。新增抛出点 ⇒ 当天就红，逼着补规则（数字不写死）
+    sys.path.insert(0, str(WEB))
+    import positions_server as _ps
+    templates, unresolved = [], []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Raise) or node.exc is None:
+            continue
+        exc = node.exc
+        if not (isinstance(exc, ast.Call) and getattr(exc.func, "id", "") == "OrderError"):
+            continue
+        if not exc.args:
+            unresolved.append("OrderError() 无参")
+            continue
+        arg = exc.args[0]
+        lit = None
+        if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+            lit = arg.value
+        elif isinstance(arg, ast.BinOp) and isinstance(arg.op, ast.Mod) \
+                and isinstance(arg.left, ast.Constant) and isinstance(arg.left.value, str):
+            lit = arg.left.value
+        elif isinstance(arg, ast.JoinedStr):
+            lit = "".join(v.value for v in arg.values
+                          if isinstance(v, ast.Constant) and isinstance(v.value, str))
+        if lit is None:
+            unresolved.append(ast.dump(arg)[:50])
+        else:
+            templates.append(lit)
+    unmatched = [t for t in templates if _ps._reason_of(t) == "rejected_other"]
+    _ps._REASON_UNKNOWN.clear()
+    out.append((not unmatched and not unresolved,
+                "B6 raise 分支穷尽性：每个 OrderError 模板都能映射到原因码",
+                "枚举 %d 个字面量模板，未覆盖 %s，无法静态判定 %s"
+                % (len(templates), unmatched or "无", unresolved or "无")))
     return out
 
 
@@ -186,6 +221,12 @@ def _runtime_checks():
         results.append((bad_ok, "B5 失败单 reason 与 error 都在且内容不同",
                         "who=%s reason=%s error=%s"
                         % (bad_row.get("who"), bad_row.get("reason"), bad_row.get("error"))))
+
+        # B7 默认分支可观测：整轮实跑下来不许有任何一次落进 rejected_other
+        unknown = list(getattr(ps, "_REASON_UNKNOWN", []))
+        results.append((not unknown, "B7 默认分支未被静默走到",
+                        "rejected_other 命中 %d 次%s"
+                        % (len(unknown), ("：" + str(unknown)) if unknown else "（无）")))
     return results
 
 
