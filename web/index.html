@@ -193,8 +193,14 @@ table.rt td.na{color:#c3c7ce}
 .pay-m b{font-size:12px;color:#242a33;font-weight:700}
 .pay-z{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;font-size:10px}
 .pay-z span{border-radius:5px;padding:2px 6px}
-.pay-z .zw{background:#eaf7ef;color:#0a8f47}
-.pay-z .zl{background:#fdecec;color:#c92a2a}
+.pay-z .zw{background:#eaf7ef;color:#0a8f47}.pay-z .zl{background:#fdecec;color:#c92a2a}
+.dst-h{display:flex;justify-content:space-between;font-size:11px;color:#6b7280;margin:8px 0 2px}
+.dst-svg{width:100%;height:88px;display:block}
+.dst-svg .ax{font-size:9px;fill:#9aa0aa}
+.dst-svg .db-w{fill:#0aa854;opacity:.55}
+.dst-svg .db-l{fill:#e02020;opacity:.45}
+.dst-svg .cl{fill:none;stroke:#2440b3;stroke-width:1.4;stroke-opacity:.8}
+.dst-m{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:2px}
 .o-out{margin-top:10px}
 .o-card{border:1px solid #e3e5ea;border-radius:10px;padding:10px 12px;background:#fafbfc;font-size:12.5px;line-height:1.7}
 .o-line b{font-weight:700}
@@ -522,6 +528,7 @@ function payBlock(g){
       <span class="pay-sig"><b class="live">现价 ${fmt$(b.s0,2)}</b> · σ ${fmtPct1(b.sigma)} · 剩 ${fmt(b.dte_days,0)} 天</span></div>
     ${pnlSplit(b)}
     ${paySvg(b)}
+    ${distSvg(b)}
     <div class="pay-m">
       <div><em>盈利概率</em><b class="${b.p_profit>=0.5?'up':'down'}">${fmtPct1(b.p_profit)}</b></div>
       <div><em>期望盈亏</em><b class="${pnlCls(b.expect)}">${pnlSign(b.expect)}${fmt$(b.expect,0)}</b></div>
@@ -580,6 +587,7 @@ function partBlock(title, sub, b, type, curPnl){
     ${curLine}
     <div class="part-l">${(b.legs||[]).map(r=>`<span class="pl">${legTag(r)}</span>`).join('')}</div>
     ${paySvg(b)}
+    ${distSvg(b)}
     <div class="pay-m">
       ${b.p_profit!=null&&b.p_profit>0?`<div><em>盈利概率</em><b class="${b.p_profit>=0.5?'up':'down'}">${fmtPct1(b.p_profit)}</b></div>`:''}
       <div><em>最大盈利</em><b class="up">${b.max_profit===null?'无限':fmt$(b.max_profit,0)}</b></div>
@@ -711,6 +719,43 @@ function paySvg(b){
     <text x="${PL}" y="${H-4}" text-anchor="start" class="ax">${fmt$(xMin,0)}</text>
     <text x="${(W-PR)}" y="${H-4}" text-anchor="end" class="ax">${fmt$(xMax,0)}</text>
   </svg>`;
+}
+
+function distSvg(b){
+  const d=(b.dist||[]).filter(o=>o.p>0);
+  if(d.length<3) return '';
+  const W=340,H=88,PL=44,PR=8,PT=8,PB=16;
+  const xMin=d[0].s, xMax=d[d.length-1].s;
+  const pMax=Math.max(...d.map(o=>o.p))||1;
+  const px = x => PL + (x-xMin)/((xMax-xMin)||1)*(W-PL-PR);
+  const pyBar = p => H-PB - (p/pMax)*(H-PT-PB);
+  const pyCum = c => H-PB - c*(H-PT-PB);
+  const bw = Math.max(1, (W-PL-PR)/d.length*0.82);
+  const bars = d.map(o=>{
+    const x=px(o.s)-bw/2, y=pyBar(o.p), h=(H-PB)-y;
+    return `<rect class="${o.pnl>0?'db-w':'db-l'}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.4,h).toFixed(1)}"/>`;
+  }).join('');
+  let c=0;
+  const cum = d.map((o,i)=>{ c+=o.p; return `${i?'L':'M'}${px(o.s).toFixed(1)} ${pyCum(c).toFixed(1)}`; }).join(' ');
+  const curX = Math.min(Math.max(b.s0,xMin),xMax);
+  const st = b.stats||{};
+  return `<div class="dst-h"><span>到期价格分布（柱=概率，蓝线=累计）</span>
+      <span class="pay-sig">峰值 ${fmtPct1(pMax)}</span></div>
+    <svg class="dst-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <line x1="${PL}" y1="${(H-PB)}" x2="${W-PR}" y2="${(H-PB)}" stroke="#d7dae0" stroke-width="1"/>
+    ${bars}
+    <path class="cl" d="${cum}" fill="none"/>
+    <line x1="${px(curX).toFixed(1)}" y1="${PT}" x2="${px(curX).toFixed(1)}" y2="${H-PB}" stroke="#2440b3" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="2 2"/>
+    <text x="${PL}" y="${H-4}" text-anchor="start" class="ax">${fmt$(xMin,0)}</text>
+    <text x="${(W-PR)}" y="${H-4}" text-anchor="end" class="ax">${fmt$(xMax,0)}</text>
+    <text x="${px(curX).toFixed(1)}" y="${H-4}" text-anchor="middle" class="ax">${fmt$(b.s0,0)}</text>
+  </svg>
+  <div class="pay-m dst-m">
+    <div><em>盈利概率</em><b class="${(st.p_win||0)>=0.5?'up':'down'}">${fmtPct1(st.p_win)}</b></div>
+    <div><em>平均盈利</em><b class="up">${fmt$(st.avg_win||0,0)}</b></div>
+    <div><em>平均亏损</em><b class="down">${fmt$(st.avg_loss||0,0)}</b></div>
+    <div><em>盈亏比</em><b class="${st.payoff_ratio>=1?'up':'down'}">${st.payoff_ratio===null?'—':fmt(st.payoff_ratio,2)}</b></div>
+  </div>`;
 }
 
 function renderPos(st){
@@ -987,9 +1032,16 @@ document.getElementById('o-submit').onclick = async () => {
           <div>确认提交？提交后进入券商撮合，可在「委托记录」里撤单。</div>
           <input id="o-pw" type="password" placeholder="再输一次登录密码">
           <button id="o-go" class="o-go">确认提交</button>
+          <button id="o-cancel" class="o-cancel">取消</button>
         </div>`:''}
       </div>`;
-    if(r.is_pass) document.getElementById('o-go').onclick = () => submitOrder(p);
+    if(r.is_pass){
+      document.getElementById('o-go').onclick = () => submitOrder(p);
+      // 取消：只清空本地确认区，绝不发出任何下单请求（负例夹具断言点）
+      document.getElementById('o-cancel').onclick = () => {
+        out.innerHTML = '<div class="o-info">已取消，本次未发出任何下单请求。</div>';
+      };
+    }
   }catch(e){ out.innerHTML = `<div class="o-err">⛔ ${e}</div>`; }
   finally{ btn.disabled = false; }
 };
