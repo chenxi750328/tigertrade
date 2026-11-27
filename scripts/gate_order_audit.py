@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""TSK-DEL-0482 · AC6 审计台账门禁
+
+AC6 要求：每笔下单（含失败）写审计台账 who/what/qty/price/ts/result/reason；
+补充判据：①新增 reason 且与 error 语义不同（失败时两者都要有，不得互相顶替）
+②新增 who（操作者身份，不是 mode/会话 id 顶替）③rec 由调用点构造
+③.1 每个 _audit 调用点的 rec 键并集必须含 reason 与 who（调用点数量是动态量，不写死）
+③.2 未登录路径 who 取字面量 anonymous ③.3 失败单 reason 与 error 表达式不同（AST 比较）
+④两向自证：成功单与失败单各一条真实台账行
+
+本判据**不判**什么（AC ⑧ 要求自报）：
+  - 不判 who 是不是「真人」：本页是单密码 + 用户名 Cookie，同一个人可用多个用户名登录
+  - 不判台账是否被外部篡改（append-only 由文件系统层保证，不在本脚本范围）
+  - 不判券商侧真实受理（全程 _tc 打桩）
+  - 不判 AC5 的开关三态（那是 gate_order_switch.py 的范围）
+
+用法：python3 scripts/gate_order_audit.py [--json]
+退出码：0 全绿 / 3 有红项 / 4 环境错
+"""
+import argparse
+import ast
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
+SRV = WEB / "positions_server.py"
+
+
+class FakeTC:
+    def get_contract(self, *a, **k):
+        class C:
+            symbol = "GLD"
+            market = "US"
+        return C()
+
+    def preview_order(self, order):
+        return {"is_pass": True, "message": "", "commission": 1.0, "commission_currency": "USD"}
+
+    def place_order(self, order):
+        return "TEST-ORDER-STUB-0001"
+
+
+def _dict_keys(node):
+    if isinstance(node, ast.Dict):
+        return {k.value for k in node.keys
+                if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+    return set()
+
+
+def _trace_rec(fn):
+    """在函数内追踪 rec 的键并集：初始赋值 + 所有 rec.update({...})。"""
+    keys = set()
+    for n in ast.walk(fn):
+        if isinstance(n, ast.Assign):
+            for t in n.targets:
+                if isinstance(t, ast.Name) and t.id == "rec":
+                    keys |= _dict_keys(n.value)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) \
+                and n.func.attr == "update" and isinstance(n.func.value, ast.Name) \
+                and n.func.value.id == "rec":
+            for a in n.args:
+                keys |= _dict_keys(a)
+    return keys
+
+
+def _static_checks():
+    src = SRV.read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    out = []
+
+    sites = []
+    for fn in [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]:
+        for n in ast.walk(fn):
+            if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "_audit":
+                if n.args and isinstance(n.args[0], ast.Name) and n.args[0].id == "rec":
+                    sites.append((fn.name, _trace_rec(fn), "traced"))
+                elif n.args and isinstance(n.args[0], ast.Dict):
+                    sites.append((fn.name, _dict_keys(n.args[0]), "inline"))
+
+    bad = [(name, sorted(k)) for name, k, _ in sites if not {"reason", "who"} <= k]
+    out.append((len(sites) > 0 and not bad,
+                "B1 每个 _audit 调用点的 rec 都含 reason 与 who",
+                "调用点 %d 个（动态计数，不写死）：%s。缺失项：%s"
+                % (len(sites), [n for n, _, _ in sites], bad or "无")))
+
+    # B2 未登录路径 who == 字面量 anonymous
+    anon_ok = False
+    for name, keys, kind in sites:
+        pass
+    for fn in [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]:
+        for n in ast.walk(fn):
+            if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "_audit":
+                for a in n.args:
+                    if isinstance(a, ast.Dict):
+                        pairs = {k.value: v for k, v in zip(a.keys, a.values)
+                                 if isinstance(k, ast.Constant)}
+                        if "who" in pairs and isinstance(pairs["who"], ast.Constant) \
+                                and pairs["who"].value == "anonymous":
+                            anon_ok = True
+    out.append((anon_ok, "B2 未登录路径 who 取字面量 anonymous",
+                "已找到 who=\"anonymous\" 的内联审计字典" if anon_ok
+                else "未登录路径没有留痕，或 who 不是字面量 anonymous"))
+
+    # B3 失败单 reason 与 error 表达式不同（AST 比较）
+    diff_ok, detail = True, []
+    for fn in [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]:
+        ups = [n for n in ast.walk(fn)
+               if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+               and n.func.attr == "update" and isinstance(n.func.value, ast.Name)
+               and n.func.value.id == "rec"]
+        for u in ups:
+            for a in u.args:
+                if not isinstance(a, ast.Dict):
+                    continue
+                pairs = {k.value: v for k, v in zip(a.keys, a.values) if isinstance(k, ast.Constant)}
+                if "reason" in pairs and "error" in pairs:
+                    same = ast.dump(pairs["reason"]) == ast.dump(pairs["error"])
+                    if same:
+                        diff_ok = False
+                        detail.append("失败单 reason 与 error 是同一表达式，互相顶替")
+                    else:
+                        detail.append("reason 与 error 表达式不同")
+    out.append((diff_ok, "B3 失败单 reason 与 error 表达式不同",
+                "；".join(detail) or "未找到同时带 reason 与 error 的审计字典"))
+    return out
+
+
+def _runtime_checks():
+    sys.path.insert(0, str(WEB))
+    import positions_server as ps
+
+    results = []
+    with tempfile.TemporaryDirectory() as td:
+        ledger = Path(td) / "orders.jsonl"
+        ledger.write_text("", encoding="utf-8")
+        ps.ORDER_LOG = str(ledger)
+        ps._tc = lambda: FakeTC()
+        ps._profile = lambda: {"allow_order": True, "account": "TEST", "id": "test", "label": "TEST"}
+        ps._recent_orders.clear()
+        os.environ["TG_MAX_NOTIONAL"] = "1000000"
+        os.environ["TG_MAX_DAILY"] = "1000000"
+
+        rows = []
+
+        def read_rows():
+            if not ledger.exists():
+                return []
+            got = []
+            for line in ledger.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    try:
+                        got.append(json.loads(line))
+                    except Exception:  # noqa: BLE001
+                        pass
+            return got
+
+        # 成功单
+        try:
+            ps.place_order("GLD", "BUY", 10, 335.0, who="alice")
+        except Exception as exc:  # noqa: BLE001
+            results.append((False, "B4 成功单落台账", "提交异常：%s" % exc))
+        rows = read_rows()
+        ok_row = rows[-1] if rows else {}
+        ok_ok = (ok_row.get("result") == "placed" and ok_row.get("who") == "alice"
+                 and ok_row.get("reason") == "placed")
+        results.append((ok_ok, "B4 成功单含 who 与 reason",
+                        "result=%s who=%s reason=%s"
+                        % (ok_row.get("result"), ok_row.get("who"), ok_row.get("reason"))))
+
+        # 失败单（限额）
+        os.environ["TG_MAX_NOTIONAL"] = "1"
+        ps._recent_orders.clear()
+        try:
+            ps.place_order("GLD", "BUY", 10, 335.0, who="bob")
+        except Exception:  # noqa: BLE001
+            pass
+        rows = read_rows()
+        bad_row = rows[-1] if rows else {}
+        bad_ok = (bad_row.get("result") == "rejected" and bad_row.get("who") == "bob"
+                  and bool(bad_row.get("reason")) and bool(bad_row.get("error"))
+                  and bad_row.get("reason") != bad_row.get("error"))
+        results.append((bad_ok, "B5 失败单 reason 与 error 都在且内容不同",
+                        "who=%s reason=%s error=%s"
+                        % (bad_row.get("who"), bad_row.get("reason"), bad_row.get("error"))))
+    return results
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args()
+    if not SRV.exists():
+        print("环境错：找不到 %s" % SRV)
+        return 4
+    results = _static_checks() + _runtime_checks()
+    passed = sum(1 for ok, _, _ in results if ok)
+    total = len(results)
+    if a.json:
+        print(json.dumps({"passed": passed, "total": total,
+                          "items": [{"ok": o, "name": n, "detail": d} for o, n, d in results]},
+                         ensure_ascii=False, indent=2))
+    else:
+        print("=== TSK-DEL-0482 AC6 审计台账门禁 ===")
+        for ok, name, detail in results:
+            print("  [%s] %s\n         %s" % ("PASS" if ok else "FAIL", name, detail))
+        print("\n%d/%d 通过" % (passed, total))
+        print("不判：who 是否真人、台账是否被外部篡改、券商真实受理、AC5 开关三态")
+    return 0 if passed == total else 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())

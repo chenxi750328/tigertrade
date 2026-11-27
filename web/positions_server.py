@@ -1260,6 +1260,41 @@ def _load_limit(kind):
     return _parse_limit(cfg.get(key), "%s(%s)" % (env_name, key))
 
 
+_REASON_RULES = (
+    ("重复提交拦截", "dup_blocked"),
+    ("未登录", "not_logged_in"),
+    ("密码不正确", "bad_password"),
+    ("开关未开启", "switch_off"),
+    ("只读", "profile_readonly"),
+    ("仍是占位符", "limit_placeholder"),
+    ("未配置", "limit_missing"),
+    ("为空", "limit_empty"),
+    ("不是数字", "limit_not_number"),
+    ("必须大于 0", "limit_not_positive"),
+    ("超过上限", "limit_exceeded"),
+    ("单日累计", "limit_daily_exceeded"),
+    ("只开放美股", "market_not_us"),
+    ("找不到标的", "symbol_unknown"),
+    ("代码不合法", "bad_symbol"),
+    ("方向只能是", "bad_side"),
+    ("数量/价格", "bad_number"),
+    ("数量须在", "bad_qty"),
+    ("限价必须", "bad_price"),
+    ("券商未放行", "broker_reject"),
+    ("试算失败", "broker_preview_fail"),
+    ("下单失败", "broker_place_fail"),
+)
+
+
+def _reason_of(text):
+    """把异常原文压成可判读原因码。reason 是码，error 是原文，两者语义不同、失败时都要有。"""
+    t = str(text or "")
+    for needle, code in _REASON_RULES:
+        if needle in t:
+            return code
+    return "rejected_other"
+
+
 def _audit(rec):
     rec = dict(rec)
     rec["ts"] = datetime.now().isoformat(timespec="seconds")
@@ -1335,7 +1370,7 @@ def _make_order(contract, side, qty, price):
                  quantity=qty, limit_price=round(price, 2), time_in_force="DAY")
 
 
-def order_preview(symbol, side, qty, price):
+def order_preview(symbol, side, qty, price, who="anonymous"):
     """只试算不提交（券商侧 preview_order，返回是否可通过/手续费/保证金）。"""
     prof = _profile()
     rec = {"mode": "preview", "symbol": symbol, "side": side, "qty": qty, "price": price,
@@ -1346,7 +1381,8 @@ def order_preview(symbol, side, qty, price):
         if err:
             raise OrderError("试算失败：%s" % err)
         d = r.to_dict() if hasattr(r, "to_dict") else dict(r or {})
-        rec.update({"result": "previewed", "notional": notional, "is_pass": d.get("is_pass")})
+        rec.update({"result": "previewed", "notional": notional, "is_pass": d.get("is_pass"),
+                    "who": who, "reason": "preview_pass" if d.get("is_pass") else "preview_blocked"})
         _audit(rec)
         return {
             "ok": True, "symbol": contract.symbol, "side": side, "qty": q, "price": p,
@@ -1360,12 +1396,13 @@ def order_preview(symbol, side, qty, price):
                        "used_today": round(_daily_notional(), 2)},
         }
     except OrderError as e:
-        rec.update({"result": "rejected", "error": str(e)})
+        rec.update({"result": "rejected", "error": str(e),
+                    "who": who, "reason": _reason_of(e)})
         _audit(rec)
         raise
 
 
-def place_order(symbol, side, qty, price):
+def place_order(symbol, side, qty, price, who="anonymous"):
     """真实下单。调用方必须先过密码二次确认。"""
     prof = _profile()
     if not prof.get("allow_order"):
@@ -1385,12 +1422,14 @@ def place_order(symbol, side, qty, price):
         if err or not oid:
             raise OrderError("下单失败：%s" % (err or "券商未返回订单号"))
         _recent_orders["%s|%s|%d|%.2f" % (contract.symbol, side, q, p)] = time.time()
-        rec.update({"result": "placed", "notional": notional, "order_id": str(oid)})
+        rec.update({"result": "placed", "notional": notional, "order_id": str(oid),
+                    "who": who, "reason": "placed"})
         _audit(rec)
         return {"ok": True, "order_id": str(oid), "symbol": contract.symbol, "side": side,
                 "qty": q, "price": p, "notional": round(notional, 2)}
     except OrderError as e:
-        rec.update({"result": "rejected", "error": str(e)})
+        rec.update({"result": "rejected", "error": str(e),
+                    "who": who, "reason": _reason_of(e)})
         _audit(rec)
         raise
 
@@ -1425,6 +1464,13 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     # ---------- 认证 ----------
+    def _who(self):
+        """操作者身份：登录会话里的用户名；未登录一律字面量 anonymous。"""
+        try:
+            return tgauth.verify_token(self._cookie()) or "anonymous"
+        except Exception:  # noqa: BLE001
+            return "anonymous"
+
     def _cookie(self):
         raw = self.headers.get("Cookie", "") or ""
         for part in raw.split(";"):
@@ -1555,6 +1601,14 @@ class Handler(BaseHTTPRequestHandler):
         # ---- 真实下单：需登录会话 + 二次密码 + 限额校验 ----
         if path == "/api/order":
             if not self._authed():
+                # 未登录也是一次下单尝试，必须留痕：who 取字面量 anonymous（不是空串、不是会话 id）
+                try:
+                    _b = json.loads(raw or "{}")
+                except Exception:  # noqa: BLE001
+                    _b = {}
+                _audit({"mode": "submit", "symbol": _b.get("symbol", ""), "side": _b.get("side", ""),
+                        "qty": _b.get("qty"), "price": _b.get("price"), "result": "rejected",
+                        "error": "未登录", "reason": "not_logged_in", "who": "anonymous"})
                 return self._send(401, json.dumps({"ok": False, "error": "未登录"},
                                                   ensure_ascii=False), "application/json; charset=utf-8")
             try:
@@ -1565,11 +1619,14 @@ class Handler(BaseHTTPRequestHandler):
             if not tgauth.check_password(str(body.get("password") or "")):
                 tgauth.note_fail(ip)
                 self.log_message("ORDER 403 bad-password ip=%s", ip)
+                _audit({"mode": "submit", "symbol": body.get("symbol", ""), "side": body.get("side", ""),
+                        "qty": body.get("qty"), "price": body.get("price"), "result": "rejected",
+                        "error": "密码不正确，未提交", "reason": "bad_password", "who": self._who()})
                 return self._send(403, json.dumps({"ok": False, "error": "密码不正确，未提交"},
                                                   ensure_ascii=False), "application/json; charset=utf-8")
             try:
                 out = place_order(body.get("symbol", ""), body.get("side", ""),
-                                  body.get("qty"), body.get("price"))
+                                  body.get("qty"), body.get("price"), who=self._who())
                 code = 200
             except OrderError as e:
                 out, code = {"ok": False, "error": str(e)}, 400
