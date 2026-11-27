@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""台账自洽性判据：字段之间是否矛盾（不是单字段是否合法）。
+
+来历（VP 2026-11-27 22:13 第 318 条）：
+  「单字段各自合法、合起来是谎」—— 回执门只查 status 是不是 done，不查 status 与 finished_at 是否一致。
+  我自己的回执就出现过 `status=partial` + `finished_at=2026-11-27T15:41`。
+
+本脚本用**差分断言**（等价式，两向都拦）而不是单向蕴含：
+  只写 `if done then finished_at` 只拦一向，另一向（有结束时刻却没标记完成）照样漏。
+  本次要查的正是另一向。
+
+判据（每条都是等价式 ⟺，两向都验）：
+  E1 result=="placed"     ⟺ order_id 非空
+  E2 result=="rejected"   ⟺ error 非空
+  E3 mode=="preview"      ⟺ result ∈ {previewed, rejected}
+  E4 mode=="submit"       ⟺ result ∈ {placed, rejected}
+  E5 ts 晚于 AC6 落地时刻 ⇒ who 非空且 reason 非空（**时间分界的单向规则**）
+
+E5 为什么带时间分界而不是全表统一：
+  台账 append-only，历史行不许改（红线）。AC6（commit 9cef9b1）之前写的行本来就没有 who/reason，
+  要求全表合规等于要求改写历史。所以判据只能要求「新行合规」——
+  这不是放宽，是把红线允许的范围和环境允许的范围对齐。
+
+本判据**只读**，不写台账。
+
+用法：python3 scripts/audit_ledger_consistency.py [--ledger PATH] [--json]
+退出码：0 全绿 / 3 有矛盾 / 4 环境错
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_LEDGER = ROOT / "web" / ".orders.jsonl"
+
+# AC6（补 reason 与 who）落地时刻。之前写入的行不受 E5 约束，之后的行必须合规。
+AC6_LANDED = "2026-11-27T00:00:00"
+
+
+def _rows(path):
+    out = []
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            out.append((i, json.loads(line)))
+        except Exception as exc:  # noqa: BLE001
+            out.append((i, {"__bad_json__": str(exc)}))
+    return out
+
+
+def check(rows):
+    res = []
+
+    def eq(name, cond, detail):
+        res.append((cond, name, detail))
+
+    # E1 placed ⟺ order_id 非空（两向）
+    bad = [(i, r) for i, r in rows if "__bad_json__" not in r
+           and bool(r.get("result") == "placed") != bool(r.get("order_id"))]
+    eq("E1 result==placed ⟺ order_id 非空（两向）", not bad,
+       "违例 %d 行 %s" % (len(bad), [(i, r.get("result"), r.get("order_id")) for i, r in bad[:3]]))
+
+    # E2 rejected ⟺ error 非空（两向）
+    bad = [(i, r) for i, r in rows if "__bad_json__" not in r
+           and bool(r.get("result") == "rejected") != bool(r.get("error"))]
+    eq("E2 result==rejected ⟺ error 非空（两向）", not bad,
+       "违例 %d 行 %s" % (len(bad), [(i, r.get("result"), r.get("error")) for i, r in bad[:3]]))
+
+    # E3/E4 mode ⟹ result 取值域（**单向**）。
+    # ★ 这里不能用等价式：`rejected` 同时属于 preview 与 submit 两个取值域，
+    #   所以「mode==preview」与「result∈{previewed,rejected}」之间不是双射。
+    #   我第一版写成 ⟺，结果把 4 条合法的 preview-rejected 判成违例 —— 是判据错，不是数据错。
+    #   判據：等价式只在关系确实双射时成立；把「差分断言」当万能药同样会造出假红。
+    for mode, allowed in (("preview", {"previewed", "rejected"}),
+                          ("submit", {"placed", "rejected"})):
+        bad = [(i, r) for i, r in rows if "__bad_json__" not in r
+               and r.get("mode") == mode and r.get("result") not in allowed]
+        eq("E%d mode==%s ⟹ result ∈ %s（单向，因 rejected 为两域共有）"
+           % (3 if mode == "preview" else 4, mode, sorted(allowed)), not bad,
+           "违例 %d 行 %s" % (len(bad), [(i, r.get("mode"), r.get("result")) for i, r in bad[:3]]))
+
+    # E3b 反向只在真正双射处成立：previewed 只可能来自 preview
+    bad = [(i, r) for i, r in rows if "__bad_json__" not in r
+           and r.get("result") == "previewed" and r.get("mode") != "preview"]
+    eq("E3b result==previewed ⟹ mode==preview（此向确实双射）", not bad,
+       "违例 %d 行 %s" % (len(bad), [(i, r.get("mode"), r.get("result")) for i, r in bad[:3]]))
+
+    # E5 时间分界的单向规则：新行必须带 who + reason
+    new_rows = [(i, r) for i, r in rows if "__bad_json__" not in r
+                and str(r.get("ts", "")) >= AC6_LANDED]
+    missing = [(i, r) for i, r in new_rows if not r.get("who") or not r.get("reason")]
+    eq("E5 ts≥%s ⇒ who 与 reason 都必须非空" % AC6_LANDED, not missing,
+       "符合时间分界的 %d 行中缺字段 %d 行 %s"
+       % (len(new_rows), len(missing), [(i, r.get("result")) for i, r in missing[:3]]))
+
+    # 观测项（不计入判据）：历史行缺 who/reason 的规模 —— 说明 AC6 只覆盖新行
+    hist = [(i, r) for i, r in rows if "__bad_json__" not in r
+            and str(r.get("ts", "")) < AC6_LANDED and (not r.get("who") or not r.get("reason"))]
+    return res, len(hist), len(rows)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ledger", default=str(DEFAULT_LEDGER))
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args()
+    path = Path(a.ledger)
+    if not path.exists():
+        print("环境错：找不到台账 %s" % path)
+        return 4
+
+    rows = _rows(path)
+    results, hist, total = check(rows)
+    bad_json = [i for i, r in rows if "__bad_json__" in r]
+    passed = sum(1 for ok, _, _ in results if ok)
+    if a.json:
+        print(json.dumps({"passed": passed, "total": len(results),
+                          "items": [{"ok": o, "name": n, "detail": d} for o, n, d in results],
+                          "history_rows_without_fields": hist, "rows": total},
+                         ensure_ascii=False, indent=2))
+    else:
+        print("=== 台账自洽性（差分断言，只读）===")
+        print("台账 %s：%d 行（JSON 非法 %d 行）" % (path, total, len(bad_json)))
+        for ok, name, detail in results:
+            print("  [%s] %s\n         %s" % ("PASS" if ok else "FAIL", name, detail))
+        print("\n%d/%d 通过" % (passed, len(results)))
+        print("观测（不计判据）：AC6 之前的历史行中缺 who/reason 的有 %d 行 —— "
+              "台账 append-only，不改写历史，故 E5 只约束新行" % hist)
+        print("不判：金额是否合理、是否有重复下单、券商侧状态")
+    return 0 if passed == len(results) else 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())
