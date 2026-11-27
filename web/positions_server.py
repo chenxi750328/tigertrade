@@ -1260,6 +1260,36 @@ def _load_limit(kind):
     return _parse_limit(cfg.get(key), "%s(%s)" % (env_name, key))
 
 
+# 用户可见的三态文案：各只出现一次，避免改文案时留下第二份陈本
+_MSG_NOT_LOGGED_IN = "未登录"
+_MSG_BAD_PASSWORD = "密码不正确，未提交"
+_MSG_SWITCH_OFF = "下单开关未开启"
+
+TRADING_CFG = os.path.join(os.path.dirname(WEB_DIR.rstrip("/")), "config", "trading.json")
+
+
+def _order_enabled():
+    """功能开关 trading.order_enabled，返回 (是否开启, 说明)。
+
+    fail-closed：文件不存在 / 读取失败 / 缺键 / 键整体不存在 ⇒ 一律按 False。
+    只认 JSON 字面量 true（字符串 "true"、数字 1 都不算），避免配置写错被当成已开启。
+    注意：本函数只判「按什么默认值处理」，不决定「要不要开」——开启需总裁签。
+    """
+    try:
+        with open(TRADING_CFG, encoding="utf-8") as f:
+            cfg = json.load(f)
+    except FileNotFoundError:
+        return False, "config/trading.json 不存在，按未开启处理"
+    except Exception as exc:  # noqa: BLE001
+        return False, "config/trading.json 读取失败（%s），按未开启处理" % exc
+    val = cfg.get("order_enabled")
+    if val is None:
+        inner = cfg.get("trading")
+        if isinstance(inner, dict):
+            val = inner.get("order_enabled")
+    return (val is True), "order_enabled=%r" % (val,)
+
+
 _REASON_RULES = (
     # 具体规则必须排在泛化规则之前，否则会被更宽的针脚先吃掉
     ("限额配置文件不存在", "limit_config_missing"),
@@ -1585,7 +1615,7 @@ class Handler(BaseHTTPRequestHandler):
         # ---- 切换账户档案（服务端全局状态；页面顶部选择器调用）----
         if path == "/api/profile":
             if not self._authed():
-                return self._send(401, json.dumps({"ok": False, "error": "未登录"},
+                return self._send(401, json.dumps({"ok": False, "error": _MSG_NOT_LOGGED_IN},
                                                   ensure_ascii=False), "application/json; charset=utf-8")
             try:
                 body = json.loads(raw or "{}")
@@ -1629,7 +1659,8 @@ class Handler(BaseHTTPRequestHandler):
                     _b = {}
                 _audit({"mode": "submit", "symbol": _b.get("symbol", ""), "side": _b.get("side", ""),
                         "qty": _b.get("qty"), "price": _b.get("price"), "result": "rejected",
-                        "error": "未登录", "reason": "not_logged_in", "who": "anonymous"})
+                        "error": _MSG_NOT_LOGGED_IN, "reason": "not_logged_in",
+                        "who": "anonymous"})
                 return self._send(401, json.dumps({"ok": False, "error": "未登录"},
                                                   ensure_ascii=False), "application/json; charset=utf-8")
             try:
@@ -1642,8 +1673,18 @@ class Handler(BaseHTTPRequestHandler):
                 self.log_message("ORDER 403 bad-password ip=%s", ip)
                 _audit({"mode": "submit", "symbol": body.get("symbol", ""), "side": body.get("side", ""),
                         "qty": body.get("qty"), "price": body.get("price"), "result": "rejected",
-                        "error": "密码不正确，未提交", "reason": "bad_password", "who": self._who()})
-                return self._send(403, json.dumps({"ok": False, "error": "密码不正确，未提交"},
+                        "error": _MSG_BAD_PASSWORD, "reason": "bad_password",
+                        "who": self._who()})
+                return self._send(403, json.dumps({"ok": False, "error": _MSG_BAD_PASSWORD},
+                                                  ensure_ascii=False), "application/json; charset=utf-8")
+            # 开关判定：独立分支，不复用上面的密码分支，文案也另起一句
+            enabled, why = _order_enabled()
+            if not enabled:
+                _audit({"mode": "submit", "symbol": body.get("symbol", ""), "side": body.get("side", ""),
+                        "qty": body.get("qty"), "price": body.get("price"), "result": "rejected",
+                        "error": _MSG_SWITCH_OFF, "reason": "switch_off", "who": self._who()})
+                return self._send(403, json.dumps({"ok": False, "error": _MSG_SWITCH_OFF,
+                                                   "detail": why},
                                                   ensure_ascii=False), "application/json; charset=utf-8")
             try:
                 out = place_order(body.get("symbol", ""), body.get("side", ""),
