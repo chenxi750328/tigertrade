@@ -34,6 +34,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from probe_guard import ProbeNotApplied, require_patched, require_route  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 REAL_LEDGER = WEB / ".orders.jsonl"
@@ -133,7 +136,6 @@ def main():
     ps._recent_orders.clear()
     # 功能开关：走产品自带机制 —— 直接改进程内函数，config/trading.json 仍是 order_enabled=false。
     # 不这样做，③b/③c 会被开关挡在限额与网络分支之前，演练就只测了开关、没测失败路径。
-    ps._order_enabled = lambda: (True, "drill")  # 真实返回是 (enabled, why) 元组
     # 限额：**不打桩**，用产品自带的环境变量覆盖（_LIMIT_ENV），走真实的 _parse_limit 解析逻辑。
     # config/order_limits.json 仍是 TBD_single_limit/TBD_daily_limit 占位，本演练不修改它。
     os.environ["TG_MAX_NOTIONAL"] = "1000000"
@@ -141,8 +143,19 @@ def main():
     tgauth.check_password = lambda pw: True          # 演练内恒真，已在文档头声明
     ps.tgauth.check_password = tgauth.check_password
 
+    # 探针守卫：今晚四次「注入打错目标」，这里在打桩后立刻断言真的生效。
+    _orig_enabled = ps._order_enabled
+    ps._order_enabled = lambda: (True, "drill")
+    require_patched(ps, "_order_enabled", _orig_enabled, "演练：打开功能开关")
+
+    _orig_tc = ps._tc
     broker = StubBroker()
     ps._tc = lambda: broker
+    require_patched(ps, "_tc", _orig_tc, "演练：桩住券商")
+
+    # 断言 /api/order/preview 真的是 do_GET 路由（POST 会 404，我曾差点当成产品缺陷）
+    require_route(ps, "/api/order/preview", "GET", "演练：试算请求")
+    require_route(ps, "/api/order", "POST", "演练：提交请求")
 
     from http.server import ThreadingHTTPServer
     srv = ThreadingHTTPServer(("127.0.0.1", 0), ps.Handler)
@@ -252,4 +265,11 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except ProbeNotApplied as exc:
+        # 探针没打到被测物上 ⇒ 这次演练无效，不是产品缺陷。必须与红项区分开，
+        # 否则「我打错了」会被当成「产品坏了」上报（今晚 AC1 的 404 就差一点这样）。
+        print("\n[探针无效 · 演练作废] %s" % exc)
+        print("退出码 4 = 环境/脚本错，不是产品缺陷。先修探针，再看判据。")
+        sys.exit(4)
