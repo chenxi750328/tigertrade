@@ -1011,6 +1011,7 @@ function oParams(){
   const px  = document.getElementById('o-px').value;
   if(!sym) return {err:'请填代码'};
   if(!qty || +qty <= 0) return {err:'请填数量'};
+  if(!Number.isInteger(+qty)) return {err:'数量必须是整数股'};
   if(!px || +px <= 0) return {err:'请填限价（本通道不接市价单，避免滑点）'};
   return {sym, qty:+qty, px:+px};
 }

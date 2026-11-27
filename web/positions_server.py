@@ -1317,6 +1317,7 @@ _REASON_RULES = (
     ("代码不合法", "bad_symbol"),
     ("方向只能是", "bad_side"),
     ("数量/价格", "bad_number"),
+    ("数量必须是整数股", "bad_qty_fraction"),
     ("数量须在", "bad_qty"),
     ("限价必须", "bad_price"),
     ("券商未放行", "broker_reject"),
@@ -1382,10 +1383,14 @@ def _order_check(symbol, side, qty, price):
     if side not in ("BUY", "SELL"):
         raise OrderError("方向只能是 BUY / SELL")
     try:
-        q = int(float(qty))
+        q_raw = float(qty)
+        q = int(q_raw)
         p = float(price)
     except (TypeError, ValueError):
         raise OrderError("数量/价格必须是数字")
+    if q_raw != q:
+        # 不静默截断：10.7 股不是可成交数量，必须让用户知道（原来 int(float()) 会悄悄砍成 10）
+        raise OrderError("数量必须是整数股，收到 %r" % qty)
     if q <= 0 or q > MAX_QTY:
         raise OrderError("数量须在 1~%d 之间" % MAX_QTY)
     if p <= 0:
