@@ -95,10 +95,19 @@ def check(rows):
        "符合时间分界的 %d 行中缺字段 %d 行 %s"
        % (len(new_rows), len(missing), [(i, r.get("result")) for i, r in missing[:3]]))
 
+    # E6 「记录残缺」与「事实残缺」必须分开判 —— 二者字面形状相同，只有元信息能区分。
+    #   键不存在 ⇒ 记录残缺：写入路径当时没有这个字段（schema 未覆盖）。
+    #   键存在但为空 ⇒ 事实残缺 or 写入未取到：字段有位置但没值。
+    # 对历史行这只作**观测**（append-only 不许改历史）；对新行合入 E5 的诊断文案。
+    lack_key = [(i, r) for i, r in rows if "__bad_json__" not in r
+                and ("who" not in r or "reason" not in r)]
+    null_val = [(i, r) for i, r in rows if "__bad_json__" not in r
+                and "who" in r and "reason" in r and (not r.get("who") or not r.get("reason"))]
+
     # 观测项（不计入判据）：历史行缺 who/reason 的规模 —— 说明 AC6 只覆盖新行
     hist = [(i, r) for i, r in rows if "__bad_json__" not in r
             and str(r.get("ts", "")) < AC6_LANDED and (not r.get("who") or not r.get("reason"))]
-    return res, len(hist), len(rows)
+    return res, len(hist), len(rows), lack_key, null_val
 
 
 def main():
@@ -112,7 +121,7 @@ def main():
         return 4
 
     rows = _rows(path)
-    results, hist, total = check(rows)
+    results, hist, total, lack_key, null_val = check(rows)
     bad_json = [i for i, r in rows if "__bad_json__" in r]
     passed = sum(1 for ok, _, _ in results if ok)
     if a.json:
@@ -128,6 +137,11 @@ def main():
         print("\n%d/%d 通过" % (passed, len(results)))
         print("观测（不计判据）：AC6 之前的历史行中缺 who/reason 的有 %d 行 —— "
               "台账 append-only，不改写历史，故 E5 只约束新行" % hist)
+        print("  其中【记录残缺】%d 行（连 who/reason 键都不存在 ⇒ 写入路径当时没有这两个字段）"
+              % len(lack_key))
+        print("  其中【事实残缺】%d 行（键存在但为空 ⇒ 有位置没值）" % len(null_val))
+        print("  ⇒ 两者字面形状相同，只有元信息（键在不在）能区分；"
+              "把前者说成「当时不知道是谁」是错的定性。")
         print("不判：金额是否合理、是否有重复下单、券商侧状态")
     return 0 if passed == len(results) else 3
 
