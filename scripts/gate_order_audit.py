@@ -170,16 +170,47 @@ def _static_checks():
             templates.append(lit)
     unmatched = [t for t in templates if _ps._reason_of(t) == "rejected_other"]
     _ps._REASON_UNKNOWN.clear()
-    # 通过条件三向：非空（防空转）+ 无漏映射 + 无视野外抛出点
+
+    # ★ 范围断言（2026-11-28 加）：本函数只解析 SRV 一个文件，而 B6 的名字是「全仓」。
+    #   今天全仓只有 SRV 抛这个类 —— 但那是**恰好成立**，不是**被断言成立**。
+    #   别处一旦也抛同类异常，B6 静默看不见它，而「模板 30｜未覆盖 0」看起来完全正常。
+    #   所以把「视野 = 全仓」变成一条断言：视野外文件的同类抛出点必须报红。
+    out_of_scope = []
+    if EXC_NAME:
+        try:
+            import subprocess
+            cand = subprocess.run(["git", "-C", str(ROOT), "grep", "-l", EXC_NAME, "--", "*.py"],
+                                  capture_output=True, text=True, timeout=120).stdout.split()
+        except Exception:  # noqa: BLE001  git 不可用时不阻断，但要在输出里体现
+            cand = []
+            out_of_scope.append("<git 不可用：无法断言全仓视野>")
+        for rel in cand:
+            p = ROOT / rel
+            if p.resolve() == SRV.resolve():
+                continue
+            try:
+                t2 = ast.parse(p.read_text(encoding="utf-8", errors="replace"))
+            except SyntaxError:
+                continue
+            for n2 in ast.walk(t2):
+                if (isinstance(n2, ast.Raise) and isinstance(n2.exc, ast.Call)
+                        and getattr(n2.exc.func, "id", "") == EXC_NAME):
+                    out_of_scope.append(rel)
+                    break
+
     vacuous = not templates
     foreign_txt = ("无" if not foreign else
                    "%d 个（%s）" % (len(foreign), "、".join(sorted(set(foreign))[:3])))
-    out.append((not vacuous and not unmatched and not unresolved and not foreign,
-                "B6 raise 分支穷尽性：每个 OrderError 模板都能映射到原因码（且判据不空转）",
-                "raise 节点 %d 个｜匹配 %s 的模板 %d 个%s｜未覆盖 %d 个｜无法静态判定 %d 个｜判据视野外 %s"
+    out.append((not vacuous and not unmatched and not unresolved and not foreign
+                and not out_of_scope,
+                "B6 raise 分支穷尽性：每个 OrderError 模板都能映射到原因码（且判据不空转、视野=全仓）",
+                "raise 节点 %d 个｜匹配 %s 的模板 %d 个%s｜未覆盖 %d 个｜无法静态判定 %d 个"
+                "｜判据视野外(类名) %s｜判据视野外(文件) %s"
                 % (raise_nodes, EXC_NAME or "<模块无 OrderError>", len(templates),
                    "（⚠ 0 个模板 ⇒ 判据空转，非法绿）" if vacuous else "",
-                   len(unmatched), len(unresolved), foreign_txt)))
+                   len(unmatched), len(unresolved), foreign_txt,
+                   "无" if not out_of_scope else "%d 个（%s）"
+                   % (len(out_of_scope), "、".join(sorted(set(out_of_scope))[:5])))))
     return out
 
 
