@@ -182,6 +182,51 @@ def main():
                     lo_ok, lo_m = False, "G5b 未超限竟被拒（%s）" % exc
                 results.append((lo_ok, "G5b 未超单笔上限必须放行", lo_m))
 
+            # ---- G8 两向自证：拒绝文案必须含**实时金额**，且数字随输入变化 ----
+            # 「含金额」不够：写死的文案也会含一个金额。真正的判据是**数字跟着输入动** ——
+            # 同一模板喂不同本笔金额，文案里的数必须随之改变；若不改变，说明文案是写死的。
+            def _msg_for(qty, price):
+                ps._recent_orders.clear()
+                try:
+                    ps._order_check("GLD", "BUY", qty, price)
+                except ps.OrderError as exc:
+                    return str(exc)
+                return ""
+
+            if lim:
+                px = lim * 1.01
+                n1, n2 = 1 * px, 2 * px
+                m1, m2 = _msg_for(1, px), _msg_for(2, px)
+                live = (("%.2f" % n1) in m1 and ("%.2f" % n2) in m2
+                        and ("%.2f" % n1) not in m2 and ("%.2f" % lim) in m1)
+                results.append((live, "G8a 单笔拒绝文案含实时金额且随本笔金额变化",
+                                "本笔 %.2f → 「%s」；本笔 %.2f → 「%s」" % (n1, m1, n2, m2)))
+
+                # 日累计方向：塞一笔今日已成交，再让本笔撞日限额（走产品自带 TG_MAX_DAILY 通道）
+                used = 4321.00
+                import datetime as _dt
+                with open(ledger, "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"mode": "submit", "symbol": "GLD", "side": "BUY",
+                                        "qty": 1, "price": used, "result": "placed",
+                                        "notional": used, "order_id": "SEED-G8",
+                                        "ts": _dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")},
+                                       ensure_ascii=False) + "\n")
+                dl = used * 1.5            # 日限额：已用 4321 + 本笔 > 上限
+                this_n = used * 0.6
+                os.environ["TG_MAX_DAILY"] = "%.2f" % dl
+                try:
+                    ps._recent_orders.clear()
+                    try:
+                        ps._order_check("GLD", "BUY", 1, this_n)
+                        d_ok, d_msg = False, "日限额未拦截（本笔 %.2f，已用 %.2f，上限 %.2f）" % (this_n, used, dl)
+                    except ps.OrderError as exc:
+                        d_msg = str(exc)
+                        d_ok = all(("%.2f" % v) in d_msg for v in (used, this_n, dl))
+                finally:
+                    del os.environ["TG_MAX_DAILY"]
+                results.append((d_ok, "G8b 日累计拒绝文案同时含 已用/本笔/上限 三个实时金额",
+                                "已用 %.2f 本笔 %.2f 上限 %.2f → 「%s」" % (used, this_n, dl, d_msg)))
+
             results += [(ok, n, d) for ok, n, d in _source_checks()]
             ok7, n7, d7 = _cross_restart(ps, ledger)
             results.append((ok7, n7, d7))
