@@ -109,15 +109,22 @@ def check(rows):
     #   实测缺失恰好落在**不该有这两个字段的行**上：error 只属于 rejected，
     #   notional 只属于非 rejected。所以 5/10 不是缺陷，是**完全正确**。
     #   ⇒ 判據：数字必须自带「这算不算问题」的标注；判据化之后，5/10 就从"可疑"变成"证毕"。
+    # ★ 每条判据都输出「应有 / 实有」两列。
+    #   理由（2026-11-27 我自己撞出来的 bug）：统计块写成 `f in (行号, dict)` 恒为 False ⇒ 全部显示 0/10，
+    #   而 who/reason 本来就该是 0 ⇒ **bug 与真值在若干项上重合，被掩护了**。
+    #   旧输出只有「实测」一列，所以"0 与 0 相等"这件事没人能看见。
+    #   加上「应有」列之后，`error 应有 5 / 实有 0` 一眼就是矛盾 —— 不需要人记得去怀疑。
     for field, pred, desc in (
             ("error", lambda r: r.get("result") == "rejected", "result==rejected"),
             ("notional", lambda r: r.get("result") != "rejected", "result!=rejected"),
             ("is_pass", lambda r: r.get("result") == "previewed", "result==previewed"),
     ):
-        bad = [(i, r.get("result"), field in r) for i, r in rows if "__bad_json__" not in r
-               and (field in r) != pred(r)]
+        ok_rows = [(i, r) for i, r in rows if "__bad_json__" not in r]
+        should = sum(1 for _i, r in ok_rows if pred(r))          # 应有：由谓词独立算出
+        actual = sum(1 for _i, r in ok_rows if field in r)       # 实有：由键存在性算出
+        bad = [(i, r.get("result"), field in r) for i, r in ok_rows if (field in r) != pred(r)]
         eq("E7 %s 键存在 ⟺ %s（两向）" % (field, desc), not bad,
-           "违例 %d 行（行号, result, 键是否存在）%s" % (len(bad), bad[:4]))
+           "应有 %d / 实有 %d ｜违例 %d 行 %s" % (should, actual, len(bad), bad[:3]))
 
     # 观测项（不计入判据）：历史行缺 who/reason 的规模 —— 说明 AC6 只覆盖新行
     hist = [(i, r) for i, r in rows if "__bad_json__" not in r
@@ -158,17 +165,18 @@ def main():
         print("  ⇒ 两者字面形状相同，只有元信息（键在不在）能区分；"
               "把前者说成「当时不知道是谁」是错的定性。")
         print("  按字段看「缺得算不算问题」（E7 已把条件性字段判成证毕，下面的 raw count 不作缺陷读）：")
-        for f, why in (("error", "条件性：只属于 rejected ⇒ 缺 5 行全是非 rejected，正确"),
-                       ("notional", "条件性：只属于非 rejected ⇒ 缺 5 行全是 rejected，正确"),
-                       ("is_pass", "条件性：只属于 previewed ⇒ 缺的 6 行含 5 rejected + 1 placed，正确"),
-                       ("order_id", "条件性：只属于 placed ⇒ 缺 9 行正确（E1 已判）"),
-                       ("who", "**无条件应有** ⇒ 10 行全缺 = 记录残缺，E5 已约束新行"),
-                       ("reason", "**无条件应有** ⇒ 10 行全缺 = 记录残缺，E5 已约束新行")):
-            # 注意：rows 的元素是 (行号, dict) 元组，不是 dict。
-            # 我第一版写成 `for r in rows ... f in r`，`f in (i, dict)` 恒为 False ⇒ 全部显示 0/10。
-            # 而 who/reason 本来确实是 0/10，于是两个正确结果把 bug 盖住了，只有 error 的 0/10 是破绽。
-            n = sum(1 for _i, r in rows if "__bad_json__" not in r and f in r)
-            print("    %-9s %2d/%d  %s" % (f, n, total, why))
+        _ok = [(i, r) for i, r in rows if "__bad_json__" not in r]
+        for f, pred, why in (
+                ("error", lambda r: r.get("result") == "rejected", "条件性：只属 rejected"),
+                ("notional", lambda r: r.get("result") != "rejected", "条件性：只属非 rejected"),
+                ("is_pass", lambda r: r.get("result") == "previewed", "条件性：只属 previewed"),
+                ("order_id", lambda r: r.get("result") == "placed", "条件性：只属 placed"),
+                ("who", lambda r: True, "**无条件应有** ⇒ 全缺=记录残缺，E5 约束新行"),
+                ("reason", lambda r: True, "**无条件应有** ⇒ 全缺=记录残缺，E5 约束新行")):
+            should = sum(1 for _i, r in _ok if pred(r))
+            actual = sum(1 for _i, r in _ok if f in r)
+            mark = "" if should == actual else "  ← 应有≠实有，矛盾"
+            print("    %-9s 应有 %2d / 实有 %2d  %s%s" % (f, should, actual, why, mark))
         print("不判：金额是否合理、是否有重复下单、券商侧状态")
     return 0 if passed == len(results) else 3
 
