@@ -1301,7 +1301,7 @@ _REASON_RULES = (
     ("不是目录", "path_not_dir"),
     ("未提供配置路径", "path_missing"),
     ("重复提交拦截", "dup_blocked"),
-    ("未登录", "not_logged_in"),
+    (_MSG_NOT_LOGGED_IN, "not_logged_in"),
     ("密码不正确", "bad_password"),
     ("开关未开启", "switch_off"),
     ("只读", "profile_readonly"),
@@ -1661,7 +1661,7 @@ class Handler(BaseHTTPRequestHandler):
                         "qty": _b.get("qty"), "price": _b.get("price"), "result": "rejected",
                         "error": _MSG_NOT_LOGGED_IN, "reason": "not_logged_in",
                         "who": "anonymous"})
-                return self._send(401, json.dumps({"ok": False, "error": "未登录"},
+                return self._send(401, json.dumps({"ok": False, "error": _MSG_NOT_LOGGED_IN},
                                                   ensure_ascii=False), "application/json; charset=utf-8")
             try:
                 body = json.loads(raw or "{}")

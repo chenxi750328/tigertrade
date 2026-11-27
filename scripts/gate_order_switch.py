@@ -40,8 +40,17 @@ SWITCH_TEXT = None
 _SCAN_EXT = {".py", ".html", ".js", ".mjs", ".json", ".md", ".sh"}
 
 
-def _scoped_hits(needle):
-    """在受管源码范围内统计 needle 出现次数，返回 (文件数, {相对路径: 次数})。"""
+def _scoped_hits(needles):
+    """统计每个 needle 作为**字符串常量**在受管源码里出现的次数（精确相等，非子串）。
+
+    为什么用 AST 精确相等而不是文本子串：
+      · 子串统计会把判据/注释里的中文说明也算进去（"C1 未登录返回 401" 含"未登录"），
+        造成假红；且"因缩进不同没命中"这类漏说明文本匹配本身不可靠。
+      · 精确相等才对应「同一句文案是否被抄了第二份」这个真实问题。
+    范围由 git ls-files 决定（未跟踪目录天然排除 venv/.git/node_modules），
+    再按扩展名白名单过滤。返回 (受管文件数, {needle: {相对路径: 次数}})。
+    """
+    import ast as _ast
     import subprocess
     try:
         out = subprocess.run(["git", "ls-files"], cwd=str(ROOT),
@@ -49,19 +58,27 @@ def _scoped_hits(needle):
         files = [f for f in out.stdout.splitlines() if f.strip()]
     except Exception:  # noqa: BLE001
         files = []
-    if not files:  # git 不可用时退化为只扫 web/ 下的源码
+    if not files:
         files = [str(p.relative_to(ROOT)) for p in (ROOT / "web").rglob("*")
                  if p.is_file() and p.suffix in _SCAN_EXT]
     picked = [f for f in files if Path(f).suffix in _SCAN_EXT]
-    hits = {}
+    want = set(needles)
+    hits = {n: {} for n in needles}
     for rel in picked:
-        fp = ROOT / rel
+        if Path(rel).suffix != ".py":
+            continue  # AST 只能解析 Python；前端文案由 gate_order_confirm 的结构判据覆盖
         try:
-            hits[rel] = fp.read_text(encoding="utf-8", errors="ignore").count(needle)
+            tree = _ast.parse((ROOT / rel).read_text(encoding="utf-8", errors="ignore"))
         except Exception:  # noqa: BLE001
             continue
+        for node in _ast.walk(tree):
+            if isinstance(node, _ast.Constant) and isinstance(node.value, str) \
+                    and node.value in want:
+                hits[node.value][rel] = hits[node.value].get(rel, 0) + 1
     return len(picked), hits
-SWITCH_TEXT = "下单开关未开启"
+
+
+SWITCH_TEXT = None
 
 
 def _with_cfg(ps, payload):
@@ -125,21 +142,23 @@ def main():
     results.append((nest_ok, "T5 支持嵌套 trading.order_enabled", "嵌套 true → %r" % nest_ok))
 
     # T6 三态 reason 互不相同（逐个喂真实文案，断言三个码两两不同）
-    texts = ["未登录", PWD_TEXT, SWITCH_TEXT]
+    texts = [ps._MSG_NOT_LOGGED_IN, PWD_TEXT, SWITCH_TEXT]
     codes = [ps._reason_of(t) for t in texts]
     distinct = len(set(codes)) == 3
     results.append((distinct, "T6 三态 reason 互不相同（逐个喂入断言）",
                     "文案→码 %s，去重后 %d 个" % (list(zip(texts, codes)), len(set(codes)))))
 
-    # T7 密码错文案在「受管源码范围」内命中数 == 1
-    # 范围必须显式限定：用 git ls-files 取受管文件（自动排除 venv/.git/node_modules/
-    # __pycache__ 等未跟踪目录），否则将来 venv 里出现同名字符串会假红。
-    # 范围也不能只有 positions_server.py 一个文件，否则别处留的第二份副本抓不到。
-    scope, hits = _scoped_hits(PWD_TEXT)
-    per_file = {f: c for f, c in hits.items() if c}
-    total = sum(per_file.values())
-    results.append((total == 1, "T7 「%s」在受管源码范围内命中数 == 1" % PWD_TEXT,
-                    "扫描范围 %d 个受管文件；命中 %d 处 %s" % (scope, total, per_file or {})))
+    # T7 每个 _MSG_* 用户可见文案常量，在受管源码范围内只能出现 1 次（即只有定义那一处）。
+    # 常量集合从被测模块枚举（dir(ps)），不在此维护清单 —— 新增文案当天自动纳入校验，
+    # 与 gate_order_audit.py 的 B6 同源：清单来自被测物，不来自判据自己。
+    msg_names = sorted(n for n in dir(ps) if n.startswith("_MSG_"))
+    msg_vals = {n: getattr(ps, n) for n in msg_names}
+    scope, hitmap = _scoped_hits(list(msg_vals.values()))
+    dup = {n: hitmap[msg_vals[n]] for n in msg_names if sum(hitmap[msg_vals[n]].values()) != 1}
+    results.append((bool(msg_names) and not dup,
+                    "T7 每个 _MSG_* 文案在受管范围内只出现 1 次",
+                    "枚举到 %d 个 _MSG_* 常量，扫描 %d 个受管文件；重复项 %s"
+                    % (len(msg_names), scope, dup or "无")))
 
     # T8 两处 _send(403 的 error 文案互不相同（AST 取表达式，Name 解析成常量值再比）
     import ast as _ast
