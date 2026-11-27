@@ -54,6 +54,29 @@ def require_file_changed(path, before, label=""):
             % (label or "注入", path, str(before)[:12]))
 
 
+def require_unique_anchor(source, anchor, label=""):
+    """断言要替换的锚在源文本里**恰好出现 1 次**。
+
+    治「锚不唯一」这一类：同一行/同一句在多个分支里都出现时，`str.replace(..., 1)`
+    会改到第一个 —— 而第一个往往不是你要改的那个分支。
+    症状与前一类不同：锚不存在是**静默**（文件没变、rc 全绿），
+    锚不唯一是**报一个不相干的错**（如 UnboundLocalError）。
+    后者好发现一点，但前提是你知道「这个错不该出现在这里」本身就是线索。
+    """
+    n = source.count(anchor)
+    if n == 1:
+        return 1
+    if n == 0:
+        raise ProbeNotApplied(
+            "%s：锚不存在 —— 待替换文本在源文件里出现 0 次，"
+            "replace 会静默无效（文件不变、判据照常跑、什么都不报）。锚前 60 字：%r"
+            % (label or "注入", anchor[:60]))
+    raise ProbeNotApplied(
+        "%s：锚不唯一 —— 该文本出现 %d 次，str.replace(..., 1) 会改到第一处，"
+        "而第一处未必是你要改的分支。请用更长的上下文把锚唯一化。"
+        % (label or "注入", n))
+
+
 def require_patched(module, name, original, label=""):
     """断言打桩真的替换了目标对象。original 必须是打桩前取到的值。"""
     now = getattr(module, name, "<缺失>")

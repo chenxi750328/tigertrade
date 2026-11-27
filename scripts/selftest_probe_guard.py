@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""probe_guard 的自证：三类事故各给「该拦」和「不该拦」两个样本。
+"""probe_guard 的自证：四类事故各给「该拦」和「不该拦」两个样本。
 
 ★ 这是判据的自证，不是产品测试。
   每一类都必须是：
@@ -19,7 +19,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "web"))
 
 from probe_guard import (ProbeNotApplied, require_file_changed,  # noqa: E402
-                         require_patched, require_route, snapshot)
+                         require_patched, require_route, require_unique_anchor,
+                         snapshot)
 
 
 def _expect_block(label, fn):
@@ -72,6 +73,16 @@ def main():
     mod._order_enabled = lambda: (True, "drill")  # 打对了
     results.append(_expect_pass("事故① · 不该拦（打到目标属性）",
                                 lambda: require_patched(mod, "_order_enabled", orig, "演练")))
+
+    # ---------- 事故④ 锚不唯一（两个分支都有同一行） ----------
+    two_branch = "def a():\n    x = f()\n    return x\ndef b():\n    x = f()\n    return x\n"
+    one_branch = "def a():\n    x = f()\n    return x\n"
+    results.append(_expect_block("事故④ · 该拦（同一行出现在两个分支）",
+                                 lambda: require_unique_anchor(two_branch, "x = f()", "G8 插入")))
+    results.append(_expect_block("事故④ · 该拦（锚根本不存在 ⇒ 静默无效那类）",
+                                 lambda: require_unique_anchor(one_branch, "y = g()", "G8 插入")))
+    results.append(_expect_pass("事故④ · 不该拦（唯一锚）",
+                                lambda: require_unique_anchor(one_branch, "x = f()", "G8 插入")))
 
     # ---------- 事故③ 路由打错方法 ----------
     import positions_server as ps
