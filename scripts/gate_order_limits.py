@@ -183,7 +183,17 @@ def main():
                     _c, _q, _p, _n = ps._order_check("GLD", "BUY", 1, lim * 1.01)
                     hi_ok, hi_m = False, "G5a 超限未拒绝：notional=%.2f > 上限 %.2f" % (_n, lim)
                 except ps.OrderError as exc:
-                    hi_ok, hi_m = True, "G5a 超限已拒绝（%s）" % exc
+                    # ★ 2026-11-29：只验"被拒"不够 —— 接受任何 OrderError 等于允许
+                    #   「因为别的原因被拒」冒充「因为超限被拒」。占位符就是这样冒充通过的：
+                    #   明细写着「仍是占位符 TBD_single_limit」却报 PASS。
+                    #   故断言拒绝**理由**必须含上限金额本身。
+                    _m = str(exc)
+                    _amt = "%.2f" % lim
+                    if _amt in _m:
+                        hi_ok, hi_m = True, "G5a 超限已拒绝（%s）" % _m
+                    else:
+                        hi_ok, hi_m = False, (
+                            "G5a 被拒但理由不含上限金额 %s ⇒ 不是超限拒绝（%s）" % (_amt, _m))
                 results.append((hi_ok, "G5a 超过单笔上限必须拒绝", hi_m))
 
                 ps._recent_orders.clear()
