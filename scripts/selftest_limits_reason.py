@@ -17,6 +17,7 @@
 
 退出码：0 两向均符合预期 / 3 有方向不符（判据或被测物变了）/ 4 探针无效（锚点失效）/ 5 环境不可用
 """
+import argparse
 import json
 import re
 import subprocess
@@ -62,6 +63,12 @@ def _g5a(out):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--meta", action="store_true",
+                    help="复跑判据自身的反例：把变体 A 的预期故意写反，本次运行必须因此**不自洽**"
+                         "（证明它是真的在判别，而不是恒过）。此模式不改任何文件。")
+    a = ap.parse_args()
+
     if not GATE.exists():
         print("环境错：找不到 %s" % GATE)
         return 5
@@ -107,7 +114,9 @@ def main():
             rc, out = _run([PY, "scripts/gate_order_limits.py", "--config", str(cfgfile)], wt)
             return rc, out
 
-        for label, strip, want_g5a in (("A 无原因断言", True, "PASS"), ("B 有原因断言", False, "FAIL")):
+        # --meta：只用把 A 向的预期写反，judge 逻辑一个字不改 —— 若仍判"自洽"，说明它恒过
+        _want_a = "FAIL" if a.meta else "PASS"
+        for label, strip, want_g5a in (("A 无原因断言", True, _want_a), ("B 有原因断言", False, "FAIL")):
             r = variant(label, strip)
             if r is None:
                 print("探针无效：变体 %s 的锚点失配" % label)
@@ -138,6 +147,14 @@ def main():
 
     bad = [r for r in results if not r[0]]
     print()
+    if a.meta:
+        # meta 期望的恰恰是"不自洽"：预期被写反后仍报自洽 ⇒ 判别逻辑恒过 ⇒ 判据无效
+        if bad:
+            print("结论(meta)：预期写反后已不自洽 %d/2 符合预期 ⇒ 判别有效（此红即通过）"
+                  % (2 - len(bad)))
+            return 0
+        print("结论(meta)：预期写反后仍报自洽 ⇒ **判别恒过，判据无效**")
+        return 3
     if bad:
         print("结论：两向不自洽 —— 假绿没被抓到，或断言没牙。%d/2 符合预期" % (2 - len(bad)))
         return 3
