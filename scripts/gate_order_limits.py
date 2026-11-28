@@ -116,17 +116,29 @@ def _cross_restart(ps, ledger):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
+    # ★ 2026-11-29 加：--config 让「给定数值后转 7/7」变成可复算的判定路径，
+    #   而不需要改动产品配置 config/order_limits.json（改真文件再还原，中途失败会留下数值）。
+    ap.add_argument("--config", default=None,
+                    help="限额配置文件路径（默认读产品配置；复算数值模式请指向 /tmp 下的副本）")
     a = ap.parse_args()
 
-    if not CFG.exists():
-        print("环境错：找不到 %s" % CFG)
+    cfg_path = Path(a.config) if a.config else CFG
+    if not cfg_path.exists():
+        print("环境错：找不到 %s" % cfg_path)
         return 4
-    cfg = json.loads(CFG.read_text(encoding="utf-8"))
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     single = str(cfg.get("single_limit", ""))
     daily = str(cfg.get("daily_limit", ""))
 
     placeholder_mode = single.startswith(PLACEHOLDER) or daily.startswith(PLACEHOLDER)
 
+    # ★ 2026-11-29 加：--config 必须**同时**驱动被测模块，否则会出现混合状态 ——
+    #   判据读数值、模块读占位符 ⇒ 模块把一切都拒，G5a「超限必须拒绝」变成**假绿**
+    #   （它拒绝的理由是占位符，不是超限）。模块是环境变量优先（_LIMIT_ENV），
+    #   所以这里把配置里的数值同步进环境，使"判据阈值"与"模块限额"同源同值。
+    if a.config and not placeholder_mode:
+        os.environ["TG_MAX_NOTIONAL"] = single
+        os.environ["TG_MAX_DAILY"] = daily
     ps = _load_mod()
     results = []
     with tempfile.TemporaryDirectory() as td:
