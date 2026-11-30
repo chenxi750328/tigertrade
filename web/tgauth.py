@@ -173,7 +173,7 @@ _FORM = """<form method="post" action="/api/login">
   <button type="submit">登录</button>
 </form>
 __ERR__
-<div class="tip">⚠️ 本页为<b>只读视图</b>：登录仅放行数据访问，<b>不含下单权限</b>。</div>"""
+<div class="tip">⚠️ 登录仅放行数据访问；下单需功能开关开启 + 二次确认密码，且受单笔/单日限额约束（超限会被拒并说明原因）。</div>"""
 
 _SETUP = """<div class="err">首次使用：先给本页设一个访问密码。</div>
 <form method="post" action="/api/setup">

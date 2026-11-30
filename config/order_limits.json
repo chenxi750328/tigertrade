@@ -1,6 +1,9 @@
 {
   "_note": "限额数值由总裁给定后填入，开发不得自拟（台账 TSK-DEL-0482 note L7570）。占位期间下单通道必须拒绝。",
   "_switched_by": "只改本文件的两个值，不改代码、不改判据",
-  "single_limit": "TBD_single_limit",
-  "daily_limit": "TBD_daily_limit"
+  "single_limit": 10000,
+  "daily_limit": 50000,
+  "_filled_by": "陈正霞（chenzhengxia/PL）· TSK-DEL-0482",
+  "_filled_at": "2026-11-30T12:03+08:00",
+  "_source": "限额依据：TSK-DEC-0459 note（总裁 2026-11-24T13:03:20+08:00 裁 A：单笔 1 万 / 单日 5 万）+ 本次落地取值 10000/50000；载体 reviews-site/data/ruling-signs.jsonl；功能开放依据 TSK-DEC-0448 裁 B（2026-11-24T01:12:21+08:00）"
 }

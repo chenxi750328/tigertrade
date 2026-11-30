@@ -300,12 +300,12 @@ table.rt td.na{color:#c3c7ce}
       <div class="frow"><span>有效期</span><select disabled><option>当日有效 DAY</option></select></div>
       <button class="submit" id="o-submit">预演这一笔（不提交）</button>
       <div id="o-out" class="o-out"></div>
-      <div class="redline">⚠️ 本通道为<b>手工单</b>：只接美股限价单；单笔 ≤ $5,000、单日 ≤ $10,000；提交需<b>再输一次密码</b>。试算由券商服务端执行，与真实审核同一套规则。</div>
+      <div class="redline">⚠️ 本通道为<b>手工单</b>：只接美股限价单；单笔/单日限额以系统配置为准（见试算卡片的额度提示，超限会被拒并说明实时金额）；提交需<b>再输一次密码</b>。试算由券商服务端执行，与真实审核同一套规则。</div>
     </div>
   </div>
 
   <div class="foot">
-    数据源：Tiger OpenAPI 实时查询（真实综合账户）· 本页面只读，不下单<br>
+    数据源：Tiger OpenAPI 实时查询（真实综合账户）· 手工单：持仓→操作页签（试算+二次确认+密码，受单笔/单日限额约束）<br>
     生成：chenzhengxia · <span id="fetched-at">—</span><br>
     <span class="refresh" id="refresh">↻ 刷新数据</span>
   </div>

@@ -1310,8 +1310,10 @@ _REASON_RULES = (
     ("为空", "limit_empty"),
     ("不是数字", "limit_not_number"),
     ("必须大于 0", "limit_not_positive"),
-    ("超过上限", "limit_exceeded"),
+    # 「单日累计…超过上限…」同时含两个针脚，日累计（具体）必须排在「超过上限」（泛化）之前，
+    # 否则日累计拒绝会被误记为 limit_exceeded（2026-11-30 TSK-DEL-0482 验收实测抓到）
     ("单日累计", "limit_daily_exceeded"),
+    ("超过上限", "limit_exceeded"),
     ("只开放美股", "market_not_us"),
     ("找不到标的", "symbol_unknown"),
     ("代码不合法", "bad_symbol"),
