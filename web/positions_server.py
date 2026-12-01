@@ -20,12 +20,6 @@ from urllib.parse import parse_qs, urlsplit
 
 import urllib3
 
-from tigeropen.common.consts import Market
-from tigeropen.tiger_open_config import TigerOpenClientConfig
-from tigeropen.trade.trade_client import TradeClient
-from tigeropen.quote.quote_client import QuoteClient
-import tigeropen.common.util.web_utils as _wu
-
 import tgauth
 
 # 账户号一律不写死在代码里：见 accounts.json（本地，已 gitignore）与页面顶部切换器。
@@ -70,15 +64,33 @@ def _proxy_alive(proxy):
 
 PROXY = _pick_proxy()
 if PROXY and _proxy_alive(PROXY):
-    # urllib3 的 PoolManager 不读 HTTP_PROXY 环境变量，必须显式换成 ProxyManager，
-    # 否则请求直连出境（国内 IP），券商按“境内投资者”限制只允许平仓/减仓。
-    _wu.http_pool = urllib3.ProxyManager(PROXY, timeout=urllib3.Timeout(connect=10, read=30))
     EGRESS = "proxy(%s)" % PROXY
 elif PROXY:
     EGRESS = "DIRECT(!) 代理 %s 不可达，已回落直连" % PROXY
     PROXY = ""
 else:
     EGRESS = "DIRECT"
+
+_EGRESS_POOL_READY = False
+
+
+def _ensure_egress_pool():
+    """把 tigeropen 的 http_pool 换成代理池（懒加载 import，2026-12-01 TSK-DEL-0482）。
+
+    原来在模块顶层换：模块顶层的 5 个 tigeropen import 会让只依赖 _order_check /
+    _reason_of 的判据/门禁层在干净解释器下 import 失败，「环境死」与「判据红」
+    不可区分（CTO 红线：红证必须住在可重建环境里）。
+    urllib3 的 PoolManager 不读 HTTP_PROXY 环境变量，必须显式换成 ProxyManager，
+    否则请求直连出境（国内 IP），券商按“境内投资者”限制只允许平仓/减仓。
+    线程安全：_clients_for 在 _LOCK 内调用；--egress 探针单线程调用。
+    """
+    global _EGRESS_POOL_READY
+    if _EGRESS_POOL_READY:
+        return
+    _EGRESS_POOL_READY = True
+    if PROXY:
+        import tigeropen.common.util.web_utils as _wu
+        _wu.http_pool = urllib3.ProxyManager(PROXY, timeout=urllib3.Timeout(connect=10, read=30))
 
 # ================= 账户档案（多账户 / 本地配置文件选择）=================
 # 设计口径（2026-11-24）：
@@ -248,6 +260,10 @@ def _clients_for(prof):
     with _LOCK:
         key = prof["props"]
         if key not in _CLIENTS:
+            from tigeropen.tiger_open_config import TigerOpenClientConfig
+            from tigeropen.trade.trade_client import TradeClient
+            from tigeropen.quote.quote_client import QuoteClient
+            _ensure_egress_pool()
             cfg = TigerOpenClientConfig(props_path=key)
             _CLIENTS[key] = (TradeClient(cfg), QuoteClient(cfg))
         return _CLIENTS[key]
@@ -610,6 +626,7 @@ def _order_row(o):
 
 
 def get_orders(days=30):
+    from tigeropen.common.consts import Market
     now = datetime.now()
     start = (now - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
     end = now.strftime("%Y-%m-%d %H:%M:%S")
@@ -1376,8 +1393,6 @@ def _daily_notional():
 
 def _order_check(symbol, side, qty, price):
     """参数与前置换算：返回 (contract, qty_int, price_f, notional)。"""
-    from tigeropen.common.consts import SecurityType
-
     symbol = (symbol or "").strip().upper()
     side = (side or "").strip().upper()
     if not symbol or len(symbol) > 12 or not symbol.replace(".", "").isalnum():
@@ -1408,6 +1423,10 @@ def _order_check(symbol, side, qty, price):
         raise OrderError("单日累计 $%.2f + 本笔 $%.2f 超过上限 $%.2f"
                          % (used, notional, max_daily))
 
+    # SDK import 放在所有限额/参数检查之后（2026-12-01 TSK-DEL-0482，陈正霞）：
+    # 拒绝路径（单笔/单日限额、参数非法）语义上零 SDK 依赖，
+    # 判据/门禁层可在无 tigeropen 的干净解释器下跑（「环境死」与「判据红」分离）。
+    from tigeropen.common.consts import SecurityType
     contract, err = _safe(_tc().get_contract, symbol, SecurityType.STK)
     if err or contract is None:
         raise OrderError("找不到标的 %s（%s）" % (symbol, err or "无合约"))
@@ -1757,6 +1776,8 @@ def main():
     if "--egress" in sys.argv:
         # 打印真实出口 IP（确认走的是美线还是直连）
         try:
+            _ensure_egress_pool()
+            import tigeropen.common.util.web_utils as _wu
             body = _wu.http_pool.request("GET", "https://ifconfig.me", timeout=15).data.decode().strip()
         except Exception as e:  # noqa: BLE001
             body = "ERR %s: %s" % (type(e).__name__, e)

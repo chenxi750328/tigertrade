@@ -194,14 +194,31 @@ def main():
                     else:
                         hi_ok, hi_m = False, (
                             "G5a 被拒但理由不含上限金额 %s ⇒ 不是超限拒绝（%s）" % (_amt, _m))
+                except ModuleNotFoundError as exc:  # noqa: BLE001
+                    if "tigeropen" in (getattr(exc, "name", "") or ""):
+                        # 超限单穿过了限额检查、落到 broker 层（SDK import 失败/被打桩受理）
+                        # ⇒ 限额没有拒它 ⇒ 正是 G5a 该红的信号（干净环境下 SDK 死、语义相同）
+                        hi_ok, hi_m = False, (
+                            "G5a 超限未被限额拒绝（穿透到 broker 层；环境无 SDK：%s）" % exc)
+                    else:
+                        raise
                 results.append((hi_ok, "G5a 超过单笔上限必须拒绝", hi_m))
 
                 ps._recent_orders.clear()
+                # G5b「放行」需走到合约解析（import SDK 类型 SecurityType）；
+                # 环境无 tigeropen SDK 时本项机械判「不判」而非「判据红」
+                # （「环境死」与「判据红」分离，2026-12-01 TSK-DEL-0482）
+                lo_ok, lo_m = None, None
                 try:
                     _c, _q, _p, _n = ps._order_check("GLD", "BUY", 1, lim * 0.5)
                     lo_ok, lo_m = True, "G5b 未超限已放行（notional=%.2f ≤ %.2f）" % (_n, lim)
                 except ps.OrderError as exc:
                     lo_ok, lo_m = False, "G5b 未超限竟被拒（%s）" % exc
+                except ModuleNotFoundError as exc:  # noqa: BLE001
+                    if "tigeropen" in (getattr(exc, "name", "") or ""):
+                        lo_m = "不判（环境：无 tigeropen SDK）"
+                    else:
+                        raise
                 results.append((lo_ok, "G5b 未超单笔上限必须放行", lo_m))
 
             # ---- G8 两向自证：拒绝文案必须含**实时金额**，且数字随输入变化 ----
@@ -213,6 +230,11 @@ def main():
                     ps._order_check("GLD", "BUY", qty, price)
                 except ps.OrderError as exc:
                     return str(exc)
+                except ModuleNotFoundError as exc:  # noqa: BLE001
+                    if "tigeropen" in (getattr(exc, "name", "") or ""):
+                        # 穿透到 broker 层 ⇒ 限额没有拒 ⇒ 无拒绝文案 ⇒ 判红（与 SDK 环境一致）
+                        return ""
+                    raise
                 return ""
 
             if lim:
@@ -244,6 +266,13 @@ def main():
                     except ps.OrderError as exc:
                         d_msg = str(exc)
                         d_ok = all(("%.2f" % v) in d_msg for v in (used, this_n, dl))
+                    except ModuleNotFoundError as exc:  # noqa: BLE001
+                        if "tigeropen" in (getattr(exc, "name", "") or ""):
+                            # 穿透到 broker 层 ⇒ 日限额没有拦 ⇒ 判红（与 SDK 环境语义一致）
+                            d_msg = "穿透到 broker 层（日限额未拦截；环境无 SDK：%s）" % exc
+                            d_ok = False
+                        else:
+                            raise
                 finally:
                     del os.environ["TG_MAX_DAILY"]
                 results.append((d_ok, "G8b 日累计拒绝文案同时含 已用/本笔/上限 三个实时金额",
@@ -253,12 +282,16 @@ def main():
             ok7, n7, d7 = _cross_restart(ps, ledger)
             results.append((ok7, n7, d7))
 
-    passed = sum(1 for ok, _, _ in results if ok)
-    total = len(results)
+    # ok=None = 不判（环境缺件，如无 tigeropen SDK），不计入分母——
+    # 「环境死」与「判据红」机械分离（rc 仍 0=全绿 / 3=判据红 / 4=环境错）
+    judged = [r for r in results if r[0] is not None]
+    passed = sum(1 for ok, _, _ in judged if ok)
+    total = len(judged)
+    skipped = len(results) - total
     if a.json:
         print(json.dumps({"mode": "placeholder" if placeholder_mode else "values",
                           "config": {"single_limit": single, "daily_limit": daily},
-                          "passed": passed, "total": total,
+                          "passed": passed, "total": total, "skipped": skipped,
                           "items": [{"ok": o, "name": n, "detail": d} for o, n, d in results]},
                          ensure_ascii=False, indent=2))
     else:
@@ -266,8 +299,10 @@ def main():
         print("模式：%s   single=%r  daily=%r"
               % ("占位（应红）" if placeholder_mode else "已给值（应绿）", single, daily))
         for ok, name, detail in results:
-            print("  [%s] %s\n         %s" % ("PASS" if ok else "FAIL", name, detail))
-        print("\n%d/%d 通过" % (passed, total))
+            print("  [%s] %s\n         %s"
+                  % ("PASS" if ok else ("SKIP" if ok is None else "FAIL"), name, detail))
+        print("\n%d/%d 通过%s" % (passed, total,
+                                 "，%d 项不判（环境）" % skipped if skipped else ""))
         print("本判据不判：页面视觉、额度是否合理、券商真实受理、二次确认交互")
     return 0 if passed == total else 3
 

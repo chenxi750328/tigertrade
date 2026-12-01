@@ -243,18 +243,29 @@ def _runtime_checks():
                         pass
             return got
 
-        # 成功单
+        # 成功单（走真实下单构造路径，需 import SDK 类型 SecurityType/Order。
+        # 环境无 tigeropen SDK 时，本项机械判「不判」而非「判据红」——
+        # 「环境死」与「判据红」分离，2026-12-01 TSK-DEL-0482）
+        b4_skip = None
         try:
             ps.place_order("GLD", "BUY", 10, 335.0, who="alice")
+        except ModuleNotFoundError as exc:  # noqa: BLE001
+            if "tigeropen" in (getattr(exc, "name", "") or ""):
+                b4_skip = "不判（环境：无 tigeropen SDK）"
+            else:
+                results.append((False, "B4 成功单落台账", "提交异常：%s" % exc))
         except Exception as exc:  # noqa: BLE001
             results.append((False, "B4 成功单落台账", "提交异常：%s" % exc))
         rows = read_rows()
         ok_row = rows[-1] if rows else {}
         ok_ok = (ok_row.get("result") == "placed" and ok_row.get("who") == "alice"
                  and ok_row.get("reason") == "placed")
-        results.append((ok_ok, "B4 成功单含 who 与 reason",
-                        "result=%s who=%s reason=%s"
-                        % (ok_row.get("result"), ok_row.get("who"), ok_row.get("reason"))))
+        if b4_skip is not None:
+            results.append((None, "B4 成功单含 who 与 reason", b4_skip))
+        else:
+            results.append((ok_ok, "B4 成功单含 who 与 reason",
+                            "result=%s who=%s reason=%s"
+                            % (ok_row.get("result"), ok_row.get("who"), ok_row.get("reason"))))
 
         # 失败单（限额）
         os.environ["TG_MAX_NOTIONAL"] = "1"
@@ -288,17 +299,23 @@ def main():
         print("环境错：找不到 %s" % SRV)
         return 4
     results = _static_checks() + _runtime_checks()
-    passed = sum(1 for ok, _, _ in results if ok)
-    total = len(results)
+    # ok=None = 不判（环境缺件，如无 tigeropen SDK），不计入分母——
+    # 「环境死」与「判据红」机械分离（rc 仍 0=全绿 / 3=判据红 / 4=环境错）
+    judged = [r for r in results if r[0] is not None]
+    passed = sum(1 for ok, _, _ in judged if ok)
+    total = len(judged)
+    skipped = len(results) - total
     if a.json:
-        print(json.dumps({"passed": passed, "total": total,
+        print(json.dumps({"passed": passed, "total": total, "skipped": skipped,
                           "items": [{"ok": o, "name": n, "detail": d} for o, n, d in results]},
                          ensure_ascii=False, indent=2))
     else:
         print("=== TSK-DEL-0482 AC6 审计台账门禁 ===")
         for ok, name, detail in results:
-            print("  [%s] %s\n         %s" % ("PASS" if ok else "FAIL", name, detail))
-        print("\n%d/%d 通过" % (passed, total))
+            print("  [%s] %s\n         %s"
+                  % ("PASS" if ok else ("SKIP" if ok is None else "FAIL"), name, detail))
+        print("\n%d/%d 通过%s" % (passed, total,
+                                 "，%d 项不判（环境）" % skipped if skipped else ""))
         print("不判：who 是否真人、台账是否被外部篡改、券商真实受理、AC5 开关三态")
     return 0 if passed == total else 3
 

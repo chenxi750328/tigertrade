@@ -8,16 +8,19 @@
 
 三条负控：
   N1 放开限额（模块变异：单笔 + 日累计两个 raise 分支前置 `False and`）
-     ⇒ gate_order_limits 必须 rc=3，红指纹 {G5a, G8a, G8b}（与 2026-11-30 原 /tmp 负控的
-        「4/7、G5a/G8a/G8b 红」观测逐位一致）
+     ⇒ gate_order_limits 必须 rc=3，红指纹 {G5a, G8a, G8b} 与环境无关
+        （SDK 环境=4/7 且 G5b 绿，与 2026-11-30 原 /tmp 负控逐位一致；
+         无 SDK 环境 G5b「不判」、3/6，超限探针穿透 broker 层仍按「未拒」判红）
   N2 配置回退占位（TBD_）⇒ 占位模式必须 rc=3，唯一红项 G5「总裁给定数值后应变绿」
      （出厂契约：占位必须红，总裁给值后同一份判据不改一字转绿）
   N3 规则序对调（_REASON_RULES 里「单日累计」与「超过上限」换位）
      ⇒ 精确码探针必须落到错误码 limit_exceeded（穷尽性门禁仍全绿）
         —— 「穷尽性 ≠ 选择性」的可复算证明：泛化项静默吞掉具体项，穷尽性断言一路是绿的
 
-运行（需要能 import tigeropen 的 python；本机已知可用解释器：
-      /root/miniconda3/envs/emb-ai/bin/python）：
+运行（2026-12-01 懒加载重构后，判据层顶层不再 import SDK —— 任何能 import
+      web/positions_server 的 python3 即可；系统 python3 与
+      /root/miniconda3/envs/emb-ai/bin/python 均已验证）：
+  /usr/bin/python3 scripts/negctl_order_0482.py
   /root/miniconda3/envs/emb-ai/bin/python scripts/negctl_order_0482.py
 退出码：0 基线全绿且三条负控全部按预期红 / 1 有负控未按预期（判据或模块坏了）/ 4 环境错
 """
@@ -33,6 +36,15 @@ ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
 KNOWN_GOOD = "/root/miniconda3/envs/emb-ai/bin/python"
 
+
+def _has_sdk() -> bool:
+    """当前解释器是否装 tigeropen（决定 N1 指纹里 G5b 是判绿还是不判）。"""
+    return subprocess.run([PY, "-c", "import tigeropen"],
+                          capture_output=True).returncode == 0
+
+
+HAS_SDK = _has_sdk()
+
 GATE_LIMITS = "scripts/gate_order_limits.py"
 GATE_AUDIT = "scripts/gate_order_audit.py"
 SRV = "web/positions_server.py"
@@ -44,9 +56,13 @@ def log(msg: str) -> None:
 
 
 def check_env() -> None:
-    r = subprocess.run([PY, "-c", "import tigeropen"], capture_output=True, text=True)
+    # 判据层真实需求 = positions_server 可 import（2026-12-01 懒加载重构后，
+    # SDK 只在真实下单/行情路径内 import，判据层顶层不再需要）。
+    # 保持 rc=4「环境死」与 rc=3「判据红」机械分离（判据口径，不合并）。
+    code = "import sys; sys.path.insert(0, %r); import positions_server" % str(ROOT / "web")
+    r = subprocess.run([PY, "-c", code], capture_output=True, text=True)
     if r.returncode != 0:
-        log("环境错(rc=4)：当前解释器无法 import tigeropen")
+        log("环境错(rc=4)：当前解释器无法 import web/positions_server")
         log("  解释器：%s" % PY)
         log("  本机已知可用：%s" % KNOWN_GOOD)
         log("  报错：%s" % (r.stderr.strip() or r.stdout.strip())[:200])
@@ -108,14 +124,22 @@ def n1(sbx: Path):
         for rid in N1_RED:
             if not (rid in ids and ids[rid]["ok"] is False):
                 bad.append("%s 未按预期红（%s）" % (rid, ids.get(rid, {}).get("detail", "缺失")))
-        for rid in N1_GREEN:
+        # 红指纹 {G5a,G8a,G8b} 与环境无关；绿集环境相关：
+        # G5b（未超限放行）需穿透到 broker 层 ⇒ 无 SDK 环境判「不判」(ok=None) 而非绿
+        green = N1_GREEN if HAS_SDK else tuple(g for g in N1_GREEN if g != "G5b")
+        for rid in green:
             if not (rid in ids and ids[rid]["ok"] is True):
                 bad.append("%s 意外变红（%s）" % (rid, ids.get(rid, {}).get("detail", "缺失")))
-        if j.get("passed") != 7 - len(N1_RED) or j.get("total") != 7:
-            bad.append("通过数 %s/%s ≠ 4/7" % (j.get("passed"), j.get("total")))
+        exp_passed, exp_total = len(green), 7 if HAS_SDK else 6
+        if j.get("passed") != exp_passed or j.get("total") != exp_total:
+            bad.append("通过数 %s/%s ≠ %s/%s" % (j.get("passed"), j.get("total"), exp_passed, exp_total))
+        if not HAS_SDK and not (ids.get("G5b", {}).get("ok") is None):
+            bad.append("无 SDK 环境 G5b 应不判(ok=None)，实际 %s" % ids.get("G5b", {}).get("ok"))
     else:
         bad.append("gate 输出不可解析：%s" % (err or out)[:200])
-    return rc, bad, "放开单笔+日累计限额 ⇒ 期望 4/7、红={G5a,G8a,G8b}（原 /tmp 负控指纹）"
+    env_note = "SDK 环境" if HAS_SDK else "无 SDK 环境（G5b 不判）"
+    return rc, bad, ("放开单笔+日累计限额 ⇒ 红={G5a,G8a,G8b}（%s；原 /tmp 负控指纹在 SDK 环境为 4/7）"
+                     % env_note)
 
 
 # ---------------------------------------------------------------- N2 配置回退占位
