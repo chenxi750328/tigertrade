@@ -79,7 +79,7 @@
   <div class="wrap">
     <header class="hero">
       <h1>🐯 TigerTrade</h1>
-      <p class="meta">状态 <strong style="color:var(--wip)">开发中</strong> · <strong>第一目标：盈利</strong>（月 20%、胜率&gt;60%，见 <a href="盈利目标和风险控制.md" style="color:var(--accent)">盈利目标</a>） · <strong>今日收益率：<span id="today-yield">—</span></strong>（老虎后台） · <strong>订单</strong>：后台成交 <span id="order-success">—</span> 笔 · 日志实单失败 <span id="order-fail">—</span>（本地拦 <span id="order-local-reject">—</span> / API拒 <span id="order-api-reject">—</span>） · 回测 grid 27.92% / moe/lstm～7%（目标&gt;15%） · 置信度 0.55 · <a href="STATUS.md" style="color:var(--accent)">STATUS</a> · 内容更新 2026-04-02 · 刷新 <span id="updated">--</span></p>
+      <p class="meta">状态 <strong style="color:var(--wip)">开发中</strong> · <strong>第一目标：盈利</strong>（月 20%、胜率&gt;60%，见 <a href="盈利目标和风险控制.md" style="color:var(--accent)">盈利目标</a>） · <strong>期货分段：<span id="today-yield">—</span></strong>（老虎后台，自基准） · <strong>订单</strong>：后台成交 <span id="order-success">—</span> 笔 · 日志实单失败 <span id="order-fail">—</span>（本地拦 <span id="order-local-reject">—</span> / API拒 <span id="order-api-reject">—</span>） · 达标只看该净值 · 置信度 0.55 · <a href="STATUS.md" style="color:var(--accent)">STATUS</a> · 内容更新 2026-04-02 · 刷新 <span id="updated">--</span></p>
     </header>
 
     <!-- 特性 × 需求/设计/开发/测试 矩阵 -->
@@ -205,7 +205,7 @@
         <span class="routine-name">问题解决</span>
         <span class="routine-date" id="r3-date">04-02</span>
         <span class="routine-status">已跑</span>
-        <span class="cell-link"><a href="https://github.com/chenxi750328ai/tigertrade/blob/main/AGENT_TASKS.md" target="_blank" rel="noopener">查</a></span>
+        <span class="cell-link"><a href="https://github.com/chenxi750328ai/tigertrade/blob/main/docs/AGENT_TASKS.md" target="_blank" rel="noopener">查</a></span>
         <span class="cell-link"><a href="https://github.com/chenxi750328ai/tigertrade/blob/main/shared_rag/best_practices/陈正霞陈正与协作分工_20260201.md" target="_blank" rel="noopener">责</a></span>
       </div>
       <div class="routine-row">
@@ -230,7 +230,7 @@
         <span class="cell-link"><a href="https://github.com/chenxi750328ai/tigertrade/blob/main/shared_rag/best_practices/陈正霞陈正与协作分工_20260201.md" target="_blank" rel="noopener">责</a></span>
       </div>
       <div class="routine-row">
-        <span class="routine-name">今日收益率（DEMO/回测）</span>
+        <span class="routine-name">期货分段（自基准）</span>
         <span class="routine-date" id="r-yield-date">04-02</span>
         <span class="routine-status" id="today-yield-value">—</span>
         <span class="cell-link"><a href="https://github.com/chenxi750328ai/tigertrade/blob/main/scripts/optimize_algorithm_and_profitability.py" target="_blank" rel="noopener">收益与算法</a> · <a href="https://github.com/chenxi750328ai/tigertrade/blob/main/docs/DEMO运行状态查询指南.md" target="_blank" rel="noopener">DEMO LOG</a></span>
@@ -258,7 +258,7 @@
         <a href="https://github.com/chenxi750328ai/tigertrade">仓库</a>
         <a href="https://github.com/chenxi750328ai/tigertrade/blob/main/README.md">README</a>
         <a href="https://github.com/chenxi750328ai/tigertrade/blob/main/docs/PL.md">PL</a>
-        <a href="https://github.com/chenxi750328ai/tigertrade/blob/main/AGENT_TASKS.md">Agent</a>
+        <a href="https://github.com/chenxi750328ai/tigertrade/blob/main/docs/AGENT_TASKS.md">Agent</a>
         <a href="https://github.com/chenxi750328ai/tigertrade/blob/main/docs/STATUS.md">STATUS</a>
         <a href="reports/strategy_reports_index.html">策略算法与运行效果</a>
         <a href="https://github.com/chenxi750328ai/tigertrade/tree/main/docs">文档</a>
@@ -273,9 +273,19 @@
       var val = document.getElementById('today-yield-value');
       var pct = (d && (d.yield_pct != null && d.yield_pct !== '')) ? String(d.yield_pct).trim() : '';
       var note = (d && (d.yield_note != null && d.yield_note !== '')) ? String(d.yield_note).trim() : '';
-      var show = pct || note || '—';
-      if (el) el.textContent = show;
-      if (val) val.textContent = show;
+      var comm = d && d.commodity_return_since_baseline_pct;
+      var show = '—';
+      if (comm != null && comm !== '' && isFinite(Number(comm))) {
+        show = Number(comm).toFixed(2) + '%';
+      } else if (pct && pct !== '—') {
+        show = pct;
+      } else if (note) {
+        show = note;
+      }
+      if (el) { el.textContent = show; if (note) el.title = note; }
+      if (val) { val.textContent = show; if (note) val.title = note; }
+      var ydate = document.getElementById('r-yield-date');
+      if (ydate && d && d.date) ydate.textContent = String(d.date).slice(5);
     }).catch(function(){ if (document.getElementById('today-yield')) document.getElementById('today-yield').textContent = '—'; });
     fetch('order_execution_status.json' + q).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       if (d && document.getElementById('order-success')) document.getElementById('order-success').textContent = d.real_success_count != null ? d.real_success_count : '—';

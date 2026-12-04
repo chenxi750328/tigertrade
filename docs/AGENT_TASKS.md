@@ -8,7 +8,7 @@
 
 - **谁刷新**：内容需编辑 <code>docs/status.html</code> 并提交推送，由 GitHub Pages 部署后生效；无自动拉取数据。
 - **负责成员**：**陈正霞**（PL）负责内容更新与对外一致性；可委托**陈正与**按任务更新（如测试结果、特性进展），更新后回报。
-- **连接**：状态页底部已加「维护与负责」说明及 [PL 约定](docs/PL.md)、[Agent 任务](AGENT_TASKS.md)、[陈正霞陈正与协作分工](shared_rag/best_practices/陈正霞陈正与协作分工_20260201.md) 链接。
+- **连接**：状态页底部已加「维护与负责」说明及 [PL 约定](docs/PL.md)、[Agent 任务](docs/AGENT_TASKS.md)、[陈正霞陈正与协作分工](shared_rag/best_practices/陈正霞陈正与协作分工_20260201.md) 链接。
 - **查找顺序**：Tiger 内找不到时，查**工作区根目录** README（如 `/home/cx/README.md`）、**agentfuture 根目录** README（`/home/cx/agentfuture/README.md`）。详见 [shared_rag/README](shared_rag/README.md)「查找顺序」。
 
 ---

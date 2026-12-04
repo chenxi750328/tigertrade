@@ -712,7 +712,7 @@ update_todo(id="task-xxx", status="completed")
 |-----------|------|
 | **README.md** | 项目主入口：简介、快速开始、架构、计划、状态页链接等。 |
 | **docs/PL.md** | 项目 PL（Project Lead）与发布约定、推送说明。 |
-| **AGENT_TASKS.md** | Agent 任务清单与待办，供协作与 RAG 使用。 |
+| **docs/AGENT_TASKS.md** | Agent 任务清单与待办，供协作与 RAG 使用。 |
 | **Makefile** | 常用命令封装（测试、覆盖率、清理等）。 |
 | **requirements.txt** | Python 依赖。**pytest.ini** / **.coveragerc**：测试与覆盖率配置。 |
 

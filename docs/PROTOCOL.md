@@ -357,7 +357,7 @@ Master拒绝Worker提议的任务
       "新增Agent间自由讨论",
       "新增分布式RAG支持"
     ],
-    "documentation": "/home/cx/tigertrade/PROTOCOL.md",
+    "documentation": "/home/cx/tigertrade/docs/PROTOCOL.md",
     "breaking_changes": false,
     "action_required": "建议更新以使用新功能"
   }
