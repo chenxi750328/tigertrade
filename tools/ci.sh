@@ -10,7 +10,7 @@ ZONES_PROJECT="tigertrade"
 ZONES_CHECK_CMD=""
 PROD_VERSION_CMD=""
 # 全树 pytest 收集有 59 个错误（56 个缺 pandas，2 个缺 tigeropen）。这里只跑不依赖这两者的协调器用例。
-CI_TEST_CMD="python3 -m pytest tests/test_design_completeness_dfx_gate.py -q --tb=line"
+CI_TEST_CMD="python3 -m pytest tests/test_design_completeness_dfx_gate.py -q --tb=line && bash tools/_test-ci.sh"
 # ══════════ 变量区完 ══════════
 
 
