@@ -7,6 +7,7 @@
 PROJECT_NAME="TigerTrade"
 PROJECT_ROOT="/home/cx/tigertrade"
 ZONES_CHECK_CMD="python3 /home/cx/dptest/.worktrees/tsk-0969/tools/zones-check.py --policy /home/cx/dptest/.worktrees/tsk-0969/data/git-policy.json --project tigertrade"
+PROD_VERSION_CMD="python3 /home/cx/dptest/.worktrees/tsk-0969/tools/prod-version-check.py --policy /home/cx/dptest/.worktrees/tsk-0969/data/git-policy.json --project tigertrade"
 # 全树 pytest 收集有 59 个错误（56 个缺 pandas，2 个缺 tigeropen）。这里只跑不依赖这两者的协调器用例。
 CI_TEST_CMD="python3 -m pytest tests/test_design_completeness_dfx_gate.py -q --tb=line"
 # ══════════ 变量区完 ══════════
@@ -30,6 +31,7 @@ run "Shell 语法（tools/*.sh scripts/*.sh）" bash -c 'n=0; for f in tools/*.s
 
 echo "[2] 四区声明机检（zones-check）"
 if [ -n "$ZONES_CHECK_CMD" ]; then run "zones-check（$PROJECT_NAME）" bash -c "$ZONES_CHECK_CMD"; else skip "zones-check 未配置（变量区 ZONES_CHECK_CMD）"; fi
+if [ -n "$PROD_VERSION_CMD" ]; then run "prod-version-check（$PROJECT_NAME）" bash -c "$PROD_VERSION_CMD"; else skip "prod-version-check 未配置（变量区 PROD_VERSION_CMD）"; fi
 
 echo "[3] 项目测试（单元/固定冒烟）"
 if [ -n "$CI_TEST_CMD" ]; then run "$PROJECT_NAME 测试集" bash -c "$CI_TEST_CMD"; else skip "项目测试未配置（变量区 CI_TEST_CMD）"; fi
