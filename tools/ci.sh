@@ -6,7 +6,7 @@
 # ══════════ 变量区（项目只填这里） ══════════
 PROJECT_NAME="TigerTrade"
 PROJECT_ROOT="/home/cx/tigertrade"
-ZONES_CHECK_CMD="python3 /tmp/wt-0969-0974/tools/zones-check.py --policy /tmp/wt-0969-0974/data/git-policy.json --project tigertrade"
+ZONES_CHECK_CMD="python3 /home/cx/dptest/.worktrees/tsk-0969/tools/zones-check.py --policy /home/cx/dptest/.worktrees/tsk-0969/data/git-policy.json --project tigertrade"
 # 全树 pytest 收集有 59 个错误（56 个缺 pandas，2 个缺 tigeropen）。这里只跑不依赖这两者的协调器用例。
 CI_TEST_CMD="python3 -m pytest tests/test_coordinator.py -q"
 # ══════════ 变量区完 ══════════
