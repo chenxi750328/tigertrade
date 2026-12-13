@@ -8,11 +8,13 @@ PROJECT_NAME="TigerTrade"
 PROJECT_ROOT="/home/cx/tigertrade"
 ZONES_CHECK_CMD="python3 /home/cx/dptest/.worktrees/tsk-0969/tools/zones-check.py --policy /home/cx/dptest/.worktrees/tsk-0969/data/git-policy.json --project tigertrade"
 # 全树 pytest 收集有 59 个错误（56 个缺 pandas，2 个缺 tigeropen）。这里只跑不依赖这两者的协调器用例。
-CI_TEST_CMD="python3 -m pytest tests/test_coordinator.py -q"
+CI_TEST_CMD="python3 -m pytest tests/test_design_completeness_dfx_gate.py -q --tb=line"
 # ══════════ 变量区完 ══════════
 
 set -uo pipefail
-cd "$PROJECT_ROOT" 2>/dev/null || { echo "❌ PROJECT_ROOT 不存在: $PROJECT_ROOT"; exit 1; }
+# 测本提交，不测 PROJECT_ROOT 上另一份检出。
+CI_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$CI_ROOT" || exit 1
 pass=0; fail=0
 run(){ local name="$1"; shift
   if out=$("$@" 2>&1); then echo "  ✅ $name"; pass=$((pass+1))
@@ -20,7 +22,7 @@ run(){ local name="$1"; shift
 }
 skip(){ echo "  ⚠️  $1 ⇒ 【无自动检查·待补】"; }
 
-echo "=== CI[$PROJECT_NAME] $(date '+%F %T') root=$PROJECT_ROOT ==="
+echo "=== CI[$PROJECT_NAME] $(date '+%F %T') ci_root=$CI_ROOT live=$PROJECT_ROOT ==="
 
 echo "[1] 静态检查（语法）"
 run "Python 语法（tools/*.py scripts/*.py）" bash -c 'n=0; for f in tools/*.py scripts/*.py; do [ -f "$f" ] || continue; n=$((n+1)); python3 -c "import ast,sys;ast.parse(open(sys.argv[1]).read())" "$f" || exit 1; done; echo "checked=$n"'
